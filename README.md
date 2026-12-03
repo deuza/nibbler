@@ -11,6 +11,7 @@ It is the same Nibbler, with the same menus, keyboard shortcuts and settings fil
 * **board coordinates**;
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`);
 * the **opening book reloaded at startup**;
+* **games loaded from Lichess**: your latest games, or a single game from its URL;
 * two **fixes to the PGN export**;
 * **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key.
 
@@ -37,7 +38,7 @@ Electron 44 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later ([
 
 ## Optional features
 
-All of them are off by default. Each one is a single menu checkbox, saved in `config.json` like any other Nibbler setting.
+All of them are off by default. Each one is a single menu checkbox, saved in `config.json` like any other Nibbler setting, except the Lichess games: those are two menu commands, which do nothing until you run one.
 
 | Feature | Where to switch it on | `config.json` key |
 | --- | --- | --- |
@@ -45,6 +46,7 @@ All of them are off by default. Each one is a single menu checkbox, saved in `co
 | Board coordinates | Display > Coordinates | `coordinates` |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` |
+| Games from Lichess | File > Load my Lichess games, File > Load Lichess game from clipboard | none (uses the existing `lichess_token`) |
 
 ### Evaluation bar
 
@@ -73,6 +75,15 @@ When you open a PGN file with the option on, these values go back onto the graph
 Nibbler forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. Book loads are now written to the log, and if the file has been moved or deleted, Nibbler says so in red and stops trying.
 
 ![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
+
+### Games from Lichess
+
+Two commands in the File menu load games from Lichess directly into Nibbler, with no PGN file to download first:
+
+* **Load my Lichess games** loads your 100 most recent games, meaning those of the owner of the Lichess API token. It needs the token that Nibbler already uses for the Lichess opening explorer (Display > Online API > Set Lichess API token), with no specific permission. Variants that Nibbler cannot play are left out.
+* **Load Lichess game from clipboard** loads one game, from its URL (`lichess.org/<id>` or `lichess.org/game/<id>`, with or without `/white`, `/black` or a `#` and a ply number) or from its ID alone. It works with or without a token.
+
+Unlike the options above, these are commands, so nothing is switched on or saved, and they contact lichess.org only when you run them. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
 
 ## PGN export fixes
 
