@@ -11,6 +11,7 @@ Vous y retrouvez le même Nibbler, avec les mêmes menus, les mêmes raccourcis 
 * les **coordonnées** sur l'échiquier ;
 * des **évaluations qui survivent à l'enregistrement et à la réouverture d'un PGN** (`[%eval]`) ;
 * le **livre d'ouverture rechargé au démarrage** ;
+* des **parties chargées depuis Lichess** : vos dernières parties, ou une seule à partir de son URL ;
 * deux **corrections de l'export PGN** ;
 * des **versions vérifiables** : archives construites de façon reproductible, avec des sommes de contrôle signées par la clé OpenPGP du mainteneur.
 
@@ -37,7 +38,7 @@ Electron 44 demande un système 64 bits (x64 ou arm64), macOS 13 (Ventura) ou pl
 
 ## Fonctionnalités optionnelles
 
-Elles sont toutes désactivées par défaut. Chacune correspond à une simple case à cocher dans un menu, enregistrée dans `config.json` comme n'importe quel autre réglage de Nibbler. Les menus de Nibbler sont en anglais, d'où les libellés ci-dessous.
+Elles sont toutes désactivées par défaut. Chacune correspond à une simple case à cocher dans un menu, enregistrée dans `config.json` comme n'importe quel autre réglage de Nibbler, sauf les parties Lichess : ce sont deux commandes de menu, qui ne font rien tant que vous n'en lancez pas une. Les menus de Nibbler sont en anglais, d'où les libellés ci-dessous.
 
 | Fonctionnalité | Où l'activer | Clé de `config.json` |
 | --- | --- | --- |
@@ -45,6 +46,7 @@ Elles sont toutes désactivées par défaut. Chacune correspond à une simple ca
 | Coordonnées | Display > Coordinates | `coordinates` |
 | `[%eval]` dans le PGN enregistré, relu à l'ouverture | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` |
 | Livre d'ouverture rechargé au démarrage | Play > Reload book at startup | `book_reload_at_startup` |
+| Parties Lichess | File > Load my Lichess games, File > Load Lichess game from clipboard | aucune (utilise la clé existante `lichess_token`) |
 
 ### Barre d'évaluation
 
@@ -73,6 +75,15 @@ Quand vous ouvrez un fichier PGN avec l'option activée, ces valeurs reviennent 
 Nibbler oublie le livre d'ouverture à chaque fermeture. Avec cette option, le dernier livre chargé avec succès, Polyglot ou PGN, est rechargé au démarrage. Les chargements de livre sont désormais inscrits dans le journal, et si le fichier a été déplacé ou supprimé, Nibbler l'indique en rouge et cesse de le chercher.
 
 ![Messages du journal quand le livre est rechargé, puis quand le fichier a disparu](files/misc/screenshots/fork-book-reload.png)
+
+### Parties Lichess
+
+Deux commandes du menu File chargent des parties de Lichess directement dans Nibbler, sans fichier PGN à télécharger au préalable :
+
+* **Load my Lichess games** charge vos 100 parties les plus récentes, c'est-à-dire celles du propriétaire du jeton d'API Lichess. Il faut pour cela le jeton que Nibbler utilise déjà pour l'explorateur d'ouvertures de Lichess (Display > Online API > Set Lichess API token), sans permission particulière. Les variantes que Nibbler ne sait pas jouer sont écartées.
+* **Load Lichess game from clipboard** charge une seule partie, à partir de son URL (`lichess.org/<id>` ou `lichess.org/game/<id>`, avec ou sans `/white`, `/black` ou un `#` suivi d'un numéro de demi-coup) ou de son seul identifiant. Cela fonctionne avec ou sans jeton.
+
+Contrairement aux options ci-dessus, ce sont des commandes : rien n'est activé ni enregistré, et elles ne contactent lichess.org que lorsque vous les lancez. "Load FEN / PGN from clipboard" et son raccourci ne changent pas.
 
 ## Corrections de l'export PGN
 
