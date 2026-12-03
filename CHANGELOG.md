@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two commands in the File menu to load games from Lichess: "Load my Lichess games" (the 100 most recent games of the owner of the Lichess API token) and "Load Lichess game from clipboard" (one game, from its URL or its ID). They are commands, not options: they do nothing until used. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
 - README: what gpg's warning about an uncertified key means when verifying a release, and how to certify the key locally.
 
+### Changed
+
+- README: "Status upstream" now says that the Lichess commands have not been offered to the official project.
+
 ### Fixed
 
 - `install.sh`: two warnings from shellcheck, inherited from upstream: the overwrite prompt uses `read -r`, and the folders to create are quoted.

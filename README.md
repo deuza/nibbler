@@ -100,7 +100,7 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 ## Status upstream
 
-Everything here has been offered to the official project as pull requests, each one tested on Windows 11, Debian and macOS. As of 23 November 2026:
+Everything here, except the Lichess commands, has been offered to the official project as pull requests, each one tested on Windows 11, Debian and macOS. As of 23 November 2026:
 
 | Pull request | Subject | Status upstream |
 | --- | --- | --- |
@@ -113,6 +113,8 @@ Everything here has been offered to the official project as pull requests, each 
 | [#306](https://github.com/rooklift/nibbler/pull/306) | Missing PGN statistics (fixes #274) | Open, no review |
 
 Two contributions from this fork have already been merged upstream, and are of course included here: several Syzygy folders at once (#296), and a fix for the "Object has been destroyed" error on quit (#304).
+
+The Lichess commands have not been offered upstream: they exist only in this fork.
 
 The fork follows upstream: every change made to the official Nibbler is merged here as well.
 
