@@ -37,6 +37,8 @@ Electron 9 no longer receives any fix, security fixes included. In this fork, `b
 
 Electron 45 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later and Windows 10 or later ([platform support of Electron 45](https://github.com/electron/electron/blob/v45.6.1/README.md#platform-support), [Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)).
 
+Electron is updated regularly. Each update of Electron is a new release of this fork and increments the third number of its version (3.1.1, 3.1.2, ...); a release that brings new features increments the second number (3.2.0). The first number changes only if the configuration files stop being readable or if the minimum system requirements are raised; no 4.0.0 is planned.
+
 ## Optional features
 
 All of them are off by default. Each one is a single menu checkbox, saved in `config.json` like any other Nibbler setting, except the Lichess games: those are two menu commands, which do nothing until you run one.
@@ -129,10 +131,10 @@ The fork follows upstream: every change made to the official Nibbler is merged h
 
 ## Installation
 
-The archives are attached to each release, in the Releases section of this repository. For version 3.0.0:
+The archives are attached to each release, in the Releases section of this repository. For version 3.1.0:
 
-* **Windows**: `nibbler-3.0.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
-* **Linux**: `nibbler-3.0.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.0.0-linux.tar.gz` and run `nibbler-3.0.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release, checks it against the signed list of checksums of the release, and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`).
+* **Windows**: `nibbler-3.1.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
+* **Linux**: `nibbler-3.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.1.0-linux.tar.gz` and run `nibbler-3.1.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release, checks it against the signed list of checksums of the release, and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
 
 The fork uses the same settings folder as the official Nibbler, so your existing `config.json` and `engines.json` (engines, weights, options) are picked up as they are.
@@ -156,7 +158,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-3.0.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
+`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-3.1.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
 
 gpg may add a warning that the key "is not certified with a trusted signature". It does not concern the signature, which is valid: it means that nothing on your machine yet states that this key really belongs to the maintainer, since anyone can create a key with any name. That is what the fingerprint is for. Compare the one shown by gpg with the one above, which is also given in the release notes. If they match and you have an OpenPGP key of your own, you can certify this key on your machine only, and the warning goes away:
 
@@ -173,8 +175,8 @@ You don't have to take the archives on trust either: you can build them yourself
 ```bash
 git clone https://github.com/deuza/nibbler.git
 cd nibbler
-git verify-tag v3.0.0
-git checkout v3.0.0
+git verify-tag v3.1.0
+git checkout v3.1.0
 sh files/scripts/release.sh
 ```
 
@@ -188,8 +190,8 @@ Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are id
 
 ```bash
 mkdir published mine
-tar -xzf /path/to/the/downloaded/nibbler-3.0.0-linux.tar.gz -C published
-tar -xzf files/scripts/dist/nibbler-3.0.0-linux.tar.gz -C mine
+tar -xzf /path/to/the/downloaded/nibbler-3.1.0-linux.tar.gz -C published
+tar -xzf files/scripts/dist/nibbler-3.1.0-linux.tar.gz -C mine
 diff -r published mine && echo "Identical contents"
 ```
 
