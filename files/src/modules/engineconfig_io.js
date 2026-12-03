@@ -47,10 +47,14 @@ function fix(cfg) {
 }
 
 exports.newentry = () => {
+
+	// Fork: a new engine starts with a node limit of 1, not unlimited (null, i.e. "go infinite"), so that
+	// the first search cannot run away with the CPU. hub.engine_start() then asks the user for the value.
+
 	return {
 		"args": [],
 		"options": {},
-		"search_nodes": null,
+		"search_nodes": 1,
 		"search_nodes_special": 10000,
 		"limit_by_time": false,
 	};

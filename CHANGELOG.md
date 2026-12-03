@@ -10,11 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Two commands in the File menu to load games from Lichess: "Load my Lichess games" (the 100 most recent games of the owner of the Lichess API token) and "Load Lichess game from clipboard" (one game, from its URL or its ID). They are commands, not options: they do nothing until used. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
+- A box that asks for the node limit when a new engine is added (Engine > Choose engine...): 1, 1,000, 10,000, 100,000, 1,000,000, 10,000,000 or Unlimited. Closing it without choosing keeps the limit of 1.
 - README: what gpg's warning about an uncertified key means when verifying a release, and how to certify the key locally.
 
 ### Changed
 
 - README: "Status upstream" now says that the Lichess commands have not been offered to the official project.
+- **Safe defaults** (not options, and not offered to the official project): a new engine starts with a node limit of 1 instead of Unlimited, so that its first search cannot run away with the CPU, and `disable_hw_accel` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box. Engines already listed in `engines.json`, and a `config.json` that already has `disable_hw_accel`, keep their values. The formats of both files are unchanged.
+- README: out of the box, the fork now differs from the official Nibbler by the two safe defaults; a new "Safe defaults" section describes them, and "Status upstream" says they have not been offered to the official project.
 
 ### Fixed
 

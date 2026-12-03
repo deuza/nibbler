@@ -28,7 +28,7 @@ exports.defaults = {
 	"args_unused": null,
 	"options_unused": null,
 
-	"disable_hw_accel": false,
+	"disable_hw_accel": true,			// Fork: true by default, the official default is false.
 
 	"width": 1280,
 	"height": 835,

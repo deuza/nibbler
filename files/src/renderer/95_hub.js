@@ -17,6 +17,7 @@ function NewHub() {
 	hub.book = null;									// Either a Polyglot buffer, or an array of {key, move, weight}.
 	hub.pgndata = null;									// Object representing the loaded PGN file.
 	hub.engine_choices = [];							// Made by show_fast_engine_chooser() when needed.
+	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
 	hub.fullbox_web_link = null;						// Web link which can be clicked on in the config editor.
 	hub.pgn_choices_start = 0;							// Where we are in the PGN Chooser screen.
@@ -1441,9 +1442,12 @@ let hub_props = {
 		this.engine.shutdown();
 		this.engine = new_engine;					// Don't reuse engine objects, not even the dummy object. There are sync issues due to fake "go"s.
 
+		let new_entry = false;
+
 		if (!engineconfig[this.engine.filepath]) {
 			engineconfig[this.engine.filepath] = engineconfig_io.newentry();
 			console.log(`Creating new entry in engineconfig for ${filepath}`);
+			new_entry = true;
 		}
 
 		this.engine.send("uci");
@@ -1455,6 +1459,10 @@ let hub_props = {
 
 		this.info_handler.reset_engine_info();
 		this.info_handler.must_draw_infobox();		// To display the new stderr log that appears.
+
+		if (new_entry) {
+			this.show_node_limit_chooser();			// The new entry has a node limit of 1 (see engineconfig_io.newentry()). Offer to change it.
+		}
 
 		return true;
 	},
@@ -2305,6 +2313,19 @@ let hub_props = {
 			}
 			return;
 		}
+
+		// Node limit chooser (shown for a new engine)...
+
+		n = EventPathN(event, "node_limit_chooser_");
+		if (typeof n === "number") {
+			if (event.button !== 2) {											// Right-click does nothing
+				if (this.engine.filepath === this.node_limit_chooser_path) {	// Not if the engine has changed since the box was shown
+					this.set_node_limit(n);										// 0 (Unlimited) becomes null
+				}
+				this.hide_fullbox();
+			}
+			return;
+		}
 	},
 
 	promotiontable_click: function(event) {
@@ -2985,6 +3006,33 @@ let hub_props = {
 			divs.push(`<div>No engines known yet.</div>`);
 		} else {
 			divs.unshift(`<div class="infoline green">Click to load.<br>Right-click to remove from ${engineconfig_io.filename}.</div>`);
+		}
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+	},
+
+	show_node_limit_chooser: function() {
+
+		// Shown by engine_start() when it has just made a new entry in engineconfig, which has a node limit of 1.
+		// Closing the box without a click (Escape, or a search starting) just leaves that limit as it is.
+
+		this.node_limit_chooser_path = this.engine.filepath;
+
+		let dirname = SafeStringHTML(path.dirname(this.engine.filepath));
+		let basename = SafeStringHTML(path.basename(this.engine.filepath));
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Node limit for this new engine:<br><span class="gray">${dirname}</span>` +
+				  `<br>    ${basename}</div>`);
+
+		divs.push(`<div class="infoline">Click a value. Unlimited means that a search never stops by itself.<br>` +
+				  `Closing this box (Escape) keeps 1, so that a search stops at once.<br>` +
+				  `You can change it at any time in Engine > Limit - normal.</div>`);
+
+		for (let n of [1, 1000, 10000, 100000, 1000000, 10000000, 0]) {			// 0 is Unlimited
+			divs.push(`<div class="enginechooser" id="node_limit_chooser_${n}">${n > 0 ? CommaNum(n) : "Unlimited"}</div>`);
 		}
 
 		fullbox_content.innerHTML = divs.join("");
