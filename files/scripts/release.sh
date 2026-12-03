@@ -9,7 +9,9 @@
 # What it does:
 #
 #   1. Reads the Nibbler version from files/src/package.json and the Electron
-#      version from files/scripts/builder.py.
+#      version from files/scripts/builder.py, and checks that
+#      files/scripts/install_mac.sh, which builds the macOS version on the
+#      user's Mac, names the same two versions.
 #   2. Downloads the official Electron archives for Windows and Linux (x64),
 #      with Electron's own SHA256SUMS list, and checks them against it.
 #   3. Runs builder.py, which assembles the Windows and Linux versions.
@@ -73,6 +75,15 @@ electron_windows=$(sed -n 's/.*electron-v\([0-9][0-9.]*\)-win32-x64\.zip.*/\1/p'
 [ -n "$electron_linux" ] || die "cannot read the Electron version from builder.py"
 [ "$electron_linux" = "$electron_windows" ] || die "builder.py uses Electron $electron_windows for Windows but $electron_linux for Linux"
 electron=$electron_linux
+
+# install_mac.sh builds the macOS application on the user's Mac, so it carries
+# its own copy of both versions: they must be those of this release.
+mac_version=$(sed -n 's/^VERSION="\([^"]*\)".*/\1/p' files/scripts/install_mac.sh)
+mac_electron=$(sed -n 's/^ELECTRON_VERSION="\([^"]*\)".*/\1/p' files/scripts/install_mac.sh)
+[ -n "$mac_version" ] || die "cannot read VERSION from install_mac.sh"
+[ -n "$mac_electron" ] || die "cannot read ELECTRON_VERSION from install_mac.sh"
+[ "$mac_version" = "$version" ] || die "install_mac.sh installs Nibbler $mac_version but package.json says $version"
+[ "$mac_electron" = "$electron" ] || die "install_mac.sh uses Electron $mac_electron but builder.py uses $electron"
 
 # The reference date of the build: the one given by the caller, or the date
 # of the commit being built.
