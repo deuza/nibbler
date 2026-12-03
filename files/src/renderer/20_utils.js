@@ -689,6 +689,20 @@ function StringIsNumeric(s) {
 	return true;
 }
 
+function LichessGameID(s) {			// If s is the URL or the ID of a Lichess game, return the game's ID. Otherwise return null.
+
+	// The URL can be .../ID or .../game/ID, optionally followed by /white or /black, or by a #ply, etc. The ID is 8 characters,
+	// but we also accept 12 (the game ID followed by a player ID), in which case we only want the first 8.
+
+	let m = s.match(/^(?:https?:\/\/)?(?:www\.)?lichess\.org\/(?:game\/)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:\/(?:white|black))?\/?(?:[?#].*)?$/);
+
+	if (!m) {
+		m = s.match(/^([A-Za-z0-9]{8})$/);			// Or just the ID.
+	}
+
+	return m ? m[1] : null;
+}
+
 function FileExceedsGigabyte(filename, multiplier = 1) {
 	try {
 		let filesize = fs.statSync(filename).size;

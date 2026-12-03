@@ -1888,7 +1888,7 @@ let hub_props = {
 		}
 	},
 
-	load_pgn_from_string: function(s) {
+	load_pgn_from_string: function(s, source = "From clipboard") {
 
 		if (typeof s !== "string") {
 			return;
@@ -1905,7 +1905,7 @@ let hub_props = {
 
 		let loader = NewFastPGNLoader(buf, (err, pgndata) => {
 			if (!err) {
-				pgndata.source = "From clipboard";
+				pgndata.source = source;
 				this.handle_loaded_pgndata(pgndata);
 			} else {
 				console.log(err);
@@ -1978,6 +1978,97 @@ let hub_props = {
 		}
 
 		this.load_fen(s, abnormal);
+	},
+
+	// ---------------------------------------------------------------------------------------------------------------------
+	// Loading from Lichess...
+
+	lichess_fetch: function(url, accept) {			// Returns a promise for the text of the response. Sends the API token if we have one.
+
+		// No User-Agent header here: Authorization makes the request get a CORS preflight, and lichess.org doesn't allow that header.
+
+		let headers = {"Accept": accept};
+
+		if (config.lichess_token) {
+			headers["Authorization"] = `Bearer ${config.lichess_token}`;
+		}
+
+		return fetch(url, {headers}).catch(err => {
+			console.log(err);
+			throw new Error("Could not reach Lichess.");
+		}).then(response => {
+			if (response.status === 401) {
+				throw new Error("Lichess rejected the API token.");
+			}
+			if (response.status === 404) {
+				throw new Error("Lichess says: not found.");
+			}
+			if (response.status === 429) {
+				throw new Error("Lichess says: too many requests. Please wait a minute.");
+			}
+			if (!response.ok) {												// ok means status in range 200-299
+				throw new Error(`Lichess replied with HTTP status ${response.status}.`);
+			}
+			return response.text();
+		});
+	},
+
+	load_lichess_game: function(id) {				// The id must have come from LichessGameID(), so it's known to be safe.
+
+		this.set_special_message("Loading game from Lichess...", "blue", 5000);
+
+		this.lichess_fetch(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, "application/x-chess-pgn").then(pgn => {
+			this.load_pgn_from_string(pgn, "Lichess");
+		}).catch(err => {
+			alert(err.message);
+		});
+	},
+
+	load_lichess_game_from_string: function(s) {	// For the menu item. The string is the URL of a game, or just its ID.
+
+		if (typeof s !== "string") {
+			return;
+		}
+
+		let id = LichessGameID(s.trim());
+
+		if (!id) {
+			alert("The clipboard does not contain the URL or the ID of a Lichess game.");
+			return;
+		}
+
+		this.load_lichess_game(id);
+	},
+
+	load_lichess_games: function() {				// The recent games of whoever owns the API token (which is how we learn the username).
+
+		if (!config.lichess_token) {
+			alert("Please set a Lichess API token first (Display > Online API > Set Lichess API token).");
+			return;
+		}
+
+		this.set_special_message("Loading games from Lichess...", "blue", 5000);
+
+		let username = "";
+
+		this.lichess_fetch("https://lichess.org/api/account", "application/json").then(text => {
+
+			username = JSON.parse(text).username;
+
+			if (typeof username !== "string" || username === "") {
+				throw new Error("Lichess did not say who the API token belongs to.");
+			}
+
+			let url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=100&opening=true`;
+			url += "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence,chess960";			// Not the other variants.
+
+			return this.lichess_fetch(url, "application/x-chess-pgn");
+
+		}).then(pgn => {
+			this.load_pgn_from_string(pgn, `Lichess: ${username}`);
+		}).catch(err => {
+			alert(err.message);
+		});
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
