@@ -418,6 +418,24 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Load Lichess game from clipboard"),
+					click: () => {
+						// electron.clipboard.readText() may or may not return a promise (Electron 44+ does)
+						Promise.resolve(electron.clipboard.readText()).then((s) => {
+							win.webContents.send("call", {
+								fn: "load_lichess_game_from_string",
+								args: [s]
+							});
+						});
+					}
+				},
+				{
+					label: translate.t("Load my Lichess games"),
+					click: () => {
+						win.webContents.send("call", "load_lichess_games");
+					}
+				},
+				{
 					type: "separator"
 				},
 				{
