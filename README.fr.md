@@ -100,7 +100,7 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 ## Où en est le dépôt officiel
 
-Tout ce qui précède a été proposé au projet officiel sous forme de pull requests, chacune testée sous Windows 11, Debian et macOS. Au 23 novembre 2026 :
+Tout ce qui précède, à l'exception des commandes Lichess, a été proposé au projet officiel sous forme de pull requests, chacune testée sous Windows 11, Debian et macOS. Au 23 novembre 2026 :
 
 | Pull request | Objet | État dans le dépôt officiel |
 | --- | --- | --- |
@@ -113,6 +113,8 @@ Tout ce qui précède a été proposé au projet officiel sous forme de pull req
 | [#306](https://github.com/rooklift/nibbler/pull/306) | Statistiques PGN manquantes (corrige #274) | Ouverte, aucune revue |
 
 Deux contributions de ce fork ont déjà été fusionnées dans le dépôt officiel, et sont bien sûr présentes ici : la sélection de plusieurs dossiers Syzygy à la fois (#296), et la correction de l'erreur "Object has been destroyed" à la fermeture (#304).
+
+Les commandes Lichess n'ont pas été proposées au projet officiel : elles n'existent que dans ce fork.
 
 Le fork suit le dépôt officiel : chaque modification apportée au Nibbler officiel est également fusionnée ici.
 
