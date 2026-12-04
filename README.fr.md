@@ -1,3 +1,13 @@
+[![License: GPL v3](https://img.shields.io/badge/license-GPL_v3-blue.svg?style=plastic)](https://www.gnu.org/licenses/gpl-3.0.html)
+![Hack The Planet](https://img.shields.io/badge/hack-the--planet-black?style=plastic&logo=Debian&logoColor=white)
+![Built With Love](https://img.shields.io/badge/built%20with-%E2%9D%A4%20by%20DeuZa-red?style=plastic)
+
+![GitHub release](https://img.shields.io/github/v/release/deuza/nibbler?label=release&style=plastic)
+![Electron](https://img.shields.io/badge/Electron-45.6.1-47848F?style=plastic&logo=electron&logoColor=white)
+[![GitHub last commit](https://img.shields.io/github/last-commit/deuza/nibbler?style=plastic)](https://github.com/deuza/nibbler/commits/integration)
+![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler?style=plastic)
+![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler?style=plastic)
+
 # Nibbler, le fork de deuza
 
 [English](README.md) | **Français**
@@ -325,3 +335,5 @@ Nibbler a été créé par [rooklift](https://github.com/rooklift/nibbler) et es
 Les pièces viennent de Lichess (lichess.org). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
 Les captures d'écran montrent Stockfish 16 sur la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858.
+
+<p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
