@@ -6,7 +6,7 @@ This is a maintained fork of [rooklift/nibbler](https://github.com/rooklift/nibb
 
 It is the same Nibbler, with the same menus, keyboard shortcuts and settings files, plus:
 
-* a **current Electron**: 44.11.5, where the official builds still ship Electron 9.4.4, out of support since March 2021;
+* a **current Electron**: 45.6.1, where the official builds still ship Electron 9.4.4, out of support since March 2021;
 * an **evaluation bar** next to the board;
 * **board coordinates**;
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`);
@@ -27,14 +27,14 @@ Nibbler is an Electron application: Electron bundles the Chromium browser engine
 
 | | Official Nibbler (Windows, Linux) | This fork |
 | --- | --- | --- |
-| Electron | 9.4.4 | 44.11.5 |
-| Chromium | 83.0.4103.122 | 152.0.7977.169 |
-| Node.js | 12.14.1 | 24.22.3 |
-| Support | [ended on 3 March 2021](https://releases.electronjs.org/release/v9.4.4) | Electron 44 line [supported until 2 March 2027](https://endoflife.date/electron) |
+| Electron | 9.4.4 | 45.6.1 |
+| Chromium | 83.0.4103.122 | 156.0.8078.129 |
+| Node.js | 12.14.1 | 24.23.0 |
+| Support | [ended on 3 March 2021](https://releases.electronjs.org/release/v9.4.4) | Electron 45 line [supported until 27 April 2027](https://endoflife.date/electron) |
 
-Electron 9 no longer receives any fix, security fixes included. In this fork, `builder.py` builds the Windows and Linux versions with Electron 44.11.5. This version has been tested on Windows 11, Debian Trixie and macOS on Apple Silicon, analysis with Lc0 included.
+Electron 9 no longer receives any fix, security fixes included. In this fork, `builder.py` builds the Windows and Linux versions with Electron 45.6.1. This version has been tested on Windows 11, Debian Trixie and macOS on Apple Silicon, analysis with Lc0 included.
 
-Electron 44 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later ([Electron 44 release notes](https://electronjs.org/blog/electron-44-0)), and Windows 10 or later ([Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)).
+Electron 45 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later and Windows 10 or later ([platform support of Electron 45](https://github.com/electron/electron/blob/v45.6.1/README.md#platform-support), [Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)).
 
 ## Optional features
 
@@ -105,7 +105,7 @@ Everything here, except the Lichess commands, has been offered to the official p
 | Pull request | Subject | Status upstream |
 | --- | --- | --- |
 | [#295](https://github.com/rooklift/nibbler/pull/295) | Board coordinates | Open: reworked as the maintainer asked, no answer since |
-| [#299](https://github.com/rooklift/nibbler/pull/299) | Electron 44 on all platforms (now 44.11.5) | Open, no review |
+| [#299](https://github.com/rooklift/nibbler/pull/299) | Electron 45 on all platforms (now 45.6.1) | Open, no review |
 | [#301](https://github.com/rooklift/nibbler/pull/301) | Opening book reloaded at startup | Open, no review |
 | [#302](https://github.com/rooklift/nibbler/pull/302) | `[%eval]` in saved PGN | Open, no review |
 | [#303](https://github.com/rooklift/nibbler/pull/303) | Evaluation bar | Open, no review |
@@ -128,7 +128,7 @@ The archives are attached to each release, in the Releases section of this repos
 
 The fork uses the same settings folder as the official Nibbler, so your existing `config.json` and `engines.json` (engines, weights, options) are picked up as they are.
 
-To run it straight from the sources instead, install Electron 44.11.5 (for instance `npm install -g electron@44.11.5`), then run `electron .` in `files/src`.
+To run it straight from the sources instead, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`.
 
 ## Verifying a release
 

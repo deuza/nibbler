@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Electron 45.6.1 (Chromium 156, Node.js 24) on all platforms, instead of 44.11.5. The system requirements are unchanged. The Windows build also renames `electron_wer.dll` to `nibbler_wer.dll`, next to `nibbler.exe`.
 - README: "Status upstream" now says that the Lichess commands have not been offered to the official project.
 
 ### Fixed
