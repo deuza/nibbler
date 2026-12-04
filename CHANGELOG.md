@@ -13,17 +13,23 @@ This release starts the regular updates of Electron. From now on, the third numb
 
 ### Added
 
-- Two commands in the File menu to load games from Lichess: "Load my Lichess games" (the 100 most recent games of the owner of the Lichess API token) and "Load Lichess game from clipboard" (one game, from its URL or its ID). They are commands, not options: they do nothing until used. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
+- Two commands in the File menu to load games from Lichess: "Load my Lichess games" (up to the 100 most recent games of the owner of the Lichess API token, which is required) and "Load Lichess game from clipboard" (one game, from its URL or its ID; no token needed). They are commands, not options: they do nothing until used. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
 - A box that asks for the node limit when a new engine is added (Engine > Choose engine...): 1, 1,000, 10,000, 100,000, 1,000,000, 10,000,000 or Unlimited. Closing it without choosing keeps the limit of 1.
-- README: what gpg's warning about an uncertified key means when verifying a release, and how to certify the key locally.
+- README: what gpg's warning about an uncertified key means when verifying a release, and how to certify the key locally. How to check the signature of a tag with `git verify-tag`, and where to get the key: the Web Key Directory of deuza.net, or keys.openpgp.org.
+- README: the address for questions, bug reports and suggestions, <github@deuza.net>.
 
 ### Changed
 
 - Electron 45.6.1 (Chromium 156, Node.js 24) on all platforms, instead of 44.11.5. The system requirements are unchanged. The Windows build also renames `electron_wer.dll` to `nibbler_wer.dll`, next to `nibbler.exe`.
-- README: "Status upstream" now says that the Lichess commands have not been offered to the official project.
-- **Safe defaults** (not options, and not offered to the official project): a new engine starts with a node limit of 1 instead of Unlimited, so that its first search cannot run away with the CPU, and `disable_hw_accel` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box. Engines already listed in `engines.json`, and a `config.json` that already has `disable_hw_accel`, keep their values. The formats of both files are unchanged.
-- README: out of the box, the fork now differs from the official Nibbler by the two safe defaults; a new "Safe defaults" section describes them, and "Status upstream" says they have not been offered to the official project.
+- **Safe defaults** (not options): a new engine starts with a node limit of 1 instead of Unlimited, so that its first search cannot run away with the CPU, and `disable_hw_accel` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box. Engines already listed in `engines.json`, and a `config.json` that already has `disable_hw_accel`, keep their values. The formats of both files are unchanged.
 - `release.sh` also checks that `install_mac.sh` names the same Nibbler version as `package.json` and the same Electron version as `builder.py`, and stops with an error otherwise, so that a release cannot ship a macOS install script that builds another version.
+- README: rewritten as the documentation of the fork itself, in English and in French. Installation now comes first, followed by first steps, what Nibbler can do, engine options and tips, all written for this fork. A new "Lichess" chapter describes the Lichess API token and how it is stored, the two new commands, the opening explorer and the frequency arrows, what is sent to Lichess, and the error messages. Out of the box, the fork now differs from the official Nibbler by the two safe defaults and the two additional entries in the File menu. A new "Safe defaults" section describes the two safe defaults.
+- README: four statements corrected. `install.sh` checks the archive against the `SHA256SUMS` list of the release, but not the OpenPGP signature of that list, and the menu entry it creates starts Nibbler with `--no-sandbox`. The archives built by `release.sh` carry the date of the commit, unless `SOURCE_DATE_EPOCH` is set. The list of tools that `release.sh` needs is complete, and the script is said to be tested on Debian only. The maintainer's key signs the tags of the repository and its commits since 3.0.0, not all its commits: four earlier merge commits, made on the GitHub web interface, carry the signature of GitHub.
+
+### Removed
+
+- The official README that followed the README of the fork, with its links to the official repository, its install one-liners (which installed the official version, not this fork), its link to a Discord server and its list of third-party macOS builds.
+- README: the "Status upstream" section, which listed the pull requests offered to the official project and stated that every change of the official Nibbler is merged here.
 
 ### Fixed
 
