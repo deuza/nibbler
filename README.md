@@ -2,25 +2,71 @@
 
 **English** | [Français](README.fr.md)
 
-This is a maintained fork of [rooklift/nibbler](https://github.com/rooklift/nibbler), the real-time analysis GUI for Leela Chess Zero (Lc0) and for traditional engines such as Stockfish.
+Nibbler is a real-time analysis GUI for chess engines. It runs [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) in the background and constantly shows what the engine thinks of the current position, and it also works with traditional engines such as [Stockfish](https://stockfishchess.org/). You can load and analyse games, make the engine look at chosen moves, play against it, and let it play against itself.
 
-It is the same Nibbler, with the same menus, keyboard shortcuts and settings files, plus:
+This repository is a maintained fork of [rooklift/nibbler](https://github.com/rooklift/nibbler), released under the same GPL-3.0 licence. It has its own version numbers, its own releases and its own documentation, which you are reading. It keeps the same menus, keyboard shortcuts and settings files as the official Nibbler, plus:
 
 * a **current Electron**: 45.6.1, where the official builds still ship Electron 9.4.4, out of support since March 2021;
 * an **evaluation bar** next to the board;
 * **board coordinates**;
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`);
 * the **opening book reloaded at startup**;
-* **games loaded from Lichess**: your latest games, or a single game from its URL;
+* **games loaded from Lichess**: your 100 most recent games (with your Lichess API token), or a single game from its URL or its ID;
 * two **fixes to the PGN export**;
 * two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface;
 * **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key.
 
-**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler, except for two safe defaults, described below: you switch on what you want from the menus, and nothing else changes.
+**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler, except for two safe defaults and two additional entries in the File menu, described below: you switch on what you want from the menus, and nothing else changes.
 
 ![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
+
+## Installation
+
+The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler/releases) section of this repository. For version 3.1.0:
+
+* **Windows**: `nibbler-3.1.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
+* **Linux**: `nibbler-3.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.1.0-linux.tar.gz` and run `nibbler-3.1.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`). The script checks the archive against the `SHA256SUMS` list of the release, but it does not check the OpenPGP signature of that list: see "Verifying a release". The menu entry it creates starts Nibbler with `--no-sandbox`, a Chromium option that turns off the sandbox of the browser engine.
+* **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
+
+The fork uses the same settings folder as the official Nibbler, so your existing `config.json` and `engines.json` (engines, weights, options) are picked up as they are. The Dev menu shows you where they are (Dev > Show config.json, Dev > Show engines.json).
+
+To run it straight from the sources instead, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`.
+
+## Using Nibbler
+
+The menu names below are those of the English menus, which are the default.
+
+### First steps
+
+1. **Add an engine.** Engine > Choose engine..., then select the executable of Lc0, Stockfish or any other UCI engine. Nibbler remembers it in `engines.json`. For Lc0, choose the network in Engine > Weights, unless Lc0 already finds one by itself.
+2. **Choose a node limit.** In this fork, Nibbler asks for it as soon as you add an engine: Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
+3. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game; Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing.
+4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Games can also come straight from Lichess: see "Lichess".
+
+### What Nibbler can do
+
+* **Live analysis.** The best moves of the engine are drawn on the board as arrows, with their evaluations and lines in the panel on the right, and a graph follows the evaluation through the game.
+* **Statistics.** Display > Infobox stats shows, for each move and as far as the engine reports them: nodes (N), policy (P), static evaluation (V), evaluation (Q), uncertainty (U), search priority (S), moves left (M) and win / draw / loss (WDL).
+* **Focus on chosen moves.** Analysis > Show focus (searchmoves) buttons lets you pick one or more moves for the engine to concentrate on (the UCI `searchmoves` command), useful when it neglects a move you care about.
+* **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line; Auto-evaluate line, backwards (Shift+F12) goes the other way. The search limit it uses is set in Engine > Limit - auto-eval / play.
+* **Playing.** Play > Play this colour (F9) makes the engine play the side that is to move in the current position, and you play the other side; Play > Start self-play (F11) lets the engine play both sides.
+* **Games.** PGN files, PGN or FEN from the clipboard, variations, Chess960 (if the engine supports it), and File > Write PGN to clipboard (Ctrl/Cmd+K) to copy the game as PGN.
+* **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once); Play > Use Polyglot book... and Play > Use PGN book..., with the arrows of Display > Book frequency arrows.
+* **Online data.** Display > Online API: ChessDB.cn evaluations and the Lichess opening explorer. See "Lichess" for the second one.
+* **Languages.** The Language menu changes the language of the menus. The entries added by this fork are not translated and stay in English in every language.
+
+### Engine options
+
+The Engine menu covers the common settings: threads, hash, MultiPV, the Syzygy path, the weights file (Lc0 WeightsFile, Stockfish EvalFile), the backend and the node limits. For a traditional engine such as Stockfish, set MultiPV to 1, and set Threads and Hash (more is better), for maximum strength.
+
+Any other UCI option goes in the `options` of the engine's entry in `engines.json`: Nibbler sends them to the engine when it starts it. Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
+
+### Tips
+
+* An engine loses part of what it has computed when the position changes. Display > Draw PV on mouseover (Ctrl/Cmd+D) lets you hover a line of the panel on the right to see it played on the board without changing the position being analysed. You may want to halt the engine while you look, so that the lines do not change under your cursor.
+* Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
 ## A current Electron
 
@@ -33,9 +79,9 @@ Nibbler is an Electron application: Electron bundles the Chromium browser engine
 | Node.js | 12.14.1 | 24.23.0 |
 | Support | [ended on 3 March 2021](https://releases.electronjs.org/release/v9.4.4) | Electron 45 line [supported until 27 April 2027](https://endoflife.date/electron) |
 
-Electron 9 no longer receives any fix, security fixes included. In this fork, `builder.py` builds the Windows and Linux versions with Electron 45.6.1. This version has been tested on Windows 11, Debian Trixie and macOS on Apple Silicon, analysis with Lc0 included.
+Electron 9 no longer receives any fix, security fixes included. In this fork, `builder.py` builds the Windows and Linux versions with Electron 45.6.1. This version has been tested with Lc0 and Stockfish on Windows 11, Debian Trixie and macOS on Apple Silicon.
 
-Electron 45 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later and Windows 10 or later ([platform support of Electron 45](https://github.com/electron/electron/blob/v45.6.1/README.md#platform-support), [Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)).
+Electron 45 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later and Windows 10 or later ([platform support of Electron 45](https://github.com/electron/electron/blob/v45.6.1/README.md#platform-support), [Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)). On Windows and Linux, the archives of this fork are built for x64 processors only, and Electron on arm64 has not been tested with this fork.
 
 Electron is updated regularly. Each update of Electron is a new release of this fork and increments the third number of its version (3.1.1, 3.1.2, ...); a release that brings new features increments the second number (3.2.0). The first number changes only if the configuration files stop being readable or if the minimum system requirements are raised; no 4.0.0 is planned.
 
@@ -49,7 +95,7 @@ All of them are off by default. Each one is a single menu checkbox, saved in `co
 | Board coordinates | Display > Coordinates | `coordinates` |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` |
-| Games from Lichess | File > Load my Lichess games, File > Load Lichess game from clipboard | none (uses the existing `lichess_token`) |
+| Games from Lichess | File > Load my Lichess games, File > Load Lichess game from clipboard | none (the first command needs the existing `lichess_token`) |
 
 ### Evaluation bar
 
@@ -81,12 +127,109 @@ Nibbler forgets the opening book every time it closes. With this option, the las
 
 ### Games from Lichess
 
-Two commands in the File menu load games from Lichess directly into Nibbler, with no PGN file to download first:
+Two commands of the File menu load games from Lichess directly into Nibbler, with no PGN file to download first. They are described, with everything else that connects Nibbler to Lichess, in the next chapter.
 
-* **Load my Lichess games** loads your 100 most recent games, meaning those of the owner of the Lichess API token. It needs the token that Nibbler already uses for the Lichess opening explorer (Display > Online API > Set Lichess API token), with no specific permission. Variants that Nibbler cannot play are left out.
-* **Load Lichess game from clipboard** loads one game, from its URL (`lichess.org/<id>` or `lichess.org/game/<id>`, with or without `/white`, `/black` or a `#` and a ply number) or from its ID alone. It works with or without a token.
+## Lichess
 
-Unlike the options above, these are commands, so nothing is switched on or saved, and they contact lichess.org only when you run them. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
+Nibbler uses Lichess in four places. The first two are the commands of this fork; the other two come from the official Nibbler, which does not document them.
+
+| Function | Where | Lichess API token | Contacts Lichess |
+| --- | --- | --- | --- |
+| Load my Lichess games | File > Load my Lichess games | required | when you run the command |
+| Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
+| Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one; Nibbler warns that it likely will not work without | at startup and at every new position, once you have chosen one |
+| Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
+
+They share one setting, the Lichess API token, described next.
+
+### The Lichess API token
+
+A personal API token tells Lichess which account a request comes from. Nibbler needs it to find out whose games to load, and it also sends it with the requests of the opening explorer.
+
+1. **Create it** on Lichess, on the page that Lichess documents for personal API tokens: <https://lichess.org/account/oauth/token>. No permission needs to be ticked: a token created without any works for Load my Lichess games.
+2. **Set it** in Nibbler: Display > Online API > Set Lichess API token, paste the token, Save. To remove it, empty the box and click Save: there is no confirmation.
+3. Nibbler does not test the token when you save it. The first command that uses it tells you if Lichess rejects it.
+
+**Where it is kept.** The token is stored as plain text in `config.json`, in the settings folder of Nibbler (Dev > Show config.json opens that folder), like every other setting. It is not encrypted and it is not put in a system keychain. The box where you enter it shows it in clear, twice (the "Current:" line and the input field), so do not share a screenshot of that box. The token reaches the disk only when Nibbler closes normally: a token you have just entered is lost if Nibbler crashes before.
+
+**Protecting it.** Treat it like a password. Nibbler does not restrict the permissions of `config.json`: with the usual umask (022) the file is created with mode 644, which lets the other accounts of a Linux or macOS machine read it, unless its folder is protected. If other people use the machine, run `chmod 600` on it; Nibbler rewrites the file in place, so the permissions stay. Do not share `config.json`. If you think the token has leaked, revoke it on the Lichess page above.
+
+**A wrong token causes trouble elsewhere.** If a token is saved, Nibbler sends it with every request to Lichess, including those that do not need one. A token that Lichess rejects (wrong, expired or revoked) therefore also makes Load Lichess game from clipboard fail. Fix it in Set Lichess API token, or empty it.
+
+### Load my Lichess games
+
+File > Load my Lichess games loads your latest games from Lichess. It needs the token: without one, Nibbler says so and sends nothing.
+
+1. Nibbler asks Lichess to whom the token belongs.
+2. It then asks for the games of that account, the most recent first, and shows them in a list. Click a game to load it.
+
+What you get:
+
+* **Up to 100 games.** The limit of 100 is Nibbler's, not Lichess's. An account with fewer games gets fewer; an account with no game that fits gives "No data found.".
+* **Usual time controls and Chess960 only.** Nibbler requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out.
+* **A game in progress can be in the list**, a few moves behind the real game. Wait for the end of a game before analysing it.
+* **No clocks and no Lichess analysis.** Nibbler asks for the opening name, but not for the clock times or for the computer evaluations of Lichess. The games therefore carry no `[%eval]`, and the option [%eval] (restored on load), in File > PGN saved statistics, has nothing to restore on them. To get evaluations, analyse the game in Nibbler and save it.
+* **The game you have open is not touched** until you click a game in the list, but the list of games of a PGN file opened before is replaced as soon as the list appears. If Lichess sends exactly one game, it is loaded immediately and replaces the open game, with no confirmation.
+
+### Load Lichess game from clipboard
+
+Copy the address of a Lichess game, or its ID, then run File > Load Lichess game from clipboard. The game is loaded at once, with no list, at its first position. It replaces the game that was open, with no confirmation, and the engine is halted.
+
+Accepted:
+
+* `lichess.org/<id>` and `lichess.org/game/<id>`, with or without `https://` or `http://`, `www.`, `/white`, `/black`, a final `/`, a `?...` or `#...` suffix, and with spaces or line breaks around;
+* the ID alone, which is 8 letters or digits.
+
+Good to know:
+
+* whatever follows `?` or `#` is ignored: a ply number after `#` does not move the game, which always opens at its first position;
+* in an address, an ID of 12 characters is cut to its first 8; alone, only 8 characters work;
+* the domain and the scheme must be in lower case; a sub-domain (`fr.lichess.org`), a port, several addresses or other text around the address are refused, with "The clipboard does not contain the URL or the ID of a Lichess game.";
+* any address whose first part is 8 letters or digits is taken for a game ID, `lichess.org/analysis` for instance. Nibbler then asks Lichess for a game of that name, which most likely does not exist: you get "Lichess says: not found.".
+
+Other points:
+
+* **No token needed**, but see above: a saved token that Lichess rejects makes the command fail.
+* **A game in progress.** When tried on a game that was still being played, the command did not load it. Use it once the game is over.
+* **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler could not read.
+
+### Opening explorer and frequency arrows
+
+These come from the official Nibbler. Display > Online API offers None (the default), ChessDB.cn evals, Lichess results (masters) and Lichess results (plebs). The choice is saved in `config.json` (`looker_api`).
+
+* Once a Lichess explorer is chosen, Nibbler asks explorer.lichess.org about the current position at startup and each time the position changes, for standard chess only and up to move 25 (Display > Allow API after move 25 lifts that limit). The answers are kept for the session. This is the one Lichess feature that contacts Lichess without you doing anything, as soon as it is chosen.
+* In the infobox, each move gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games (12.3k means about 12,300).
+* Display > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. It needs one of the two Lichess explorers: otherwise the status bar says "Lichess frequency arrows only! (API not selected)". This setting is not saved, and it turns off Book frequency arrows.
+* If Lichess answers "429 Too Many Requests", Nibbler shows that message in red for a few seconds and stops asking for 60 seconds. Other errors are silent: the infobox shows `API: ?`.
+* Without a token, Nibbler warns you, when you choose an explorer, that it "likely will not work".
+
+### What leaves your machine
+
+| When | Host | What is sent |
+| --- | --- | --- |
+| Load my Lichess games | `lichess.org` | the token, your user name, and the request: your 100 latest games with the opening name, in the time controls listed above |
+| Load Lichess game from clipboard | `lichess.org` | the 8-character ID of the game, and the token if one is saved. Nothing else from the clipboard |
+| Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), the token if one is saved, and the user agent `Nibbler` |
+| ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
+
+Every request also carries what any request from a browser carries, such as your IP address. The interface is allowed to connect to these three hosts only (content security policy of the page), and the code of Nibbler opens no other connection.
+
+### Error messages
+
+Errors are shown in a box titled "Alert". The messages are in English in every language.
+
+| Message | Meaning |
+| --- | --- |
+| `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games needs a token and none is saved |
+| `The clipboard does not contain the URL or the ID of a Lichess game.` | what you copied is not one of the accepted forms |
+| `Could not reach Lichess.` | the request failed: no network, DNS or firewall problem |
+| `Lichess rejected the API token.` | HTTP 401: the token is wrong, expired or revoked |
+| `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game) |
+| `Lichess says: too many requests. Please wait a minute.` | HTTP 429: wait before trying again |
+| `Lichess replied with HTTP status <n>.` | any other error status |
+| `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
+| `No data found.` | Lichess sent no game that Nibbler can use |
+| `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler cannot play for instance |
 
 ## PGN export fixes
 
@@ -109,38 +252,6 @@ These two are not features you switch on: they change what a new installation, o
 
 **Hardware acceleration of the interface is off on a new installation.** The `disable_hw_accel` setting of `config.json` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To get the official behaviour back, untick Dev > Disable hardware acceleration for GUI and restart Nibbler. A `config.json` that already has this setting keeps its value: only a new installation, or a file without the setting, gets the new default.
 
-## Status upstream
-
-Everything here, except the Lichess commands and the safe defaults, has been offered to the official project as pull requests, each one tested on Windows 11, Debian and macOS. As of 23 November 2026:
-
-| Pull request | Subject | Status upstream |
-| --- | --- | --- |
-| [#295](https://github.com/rooklift/nibbler/pull/295) | Board coordinates | Open: reworked as the maintainer asked, no answer since |
-| [#299](https://github.com/rooklift/nibbler/pull/299) | Electron 45 on all platforms (now 45.6.1) | Open, no review |
-| [#301](https://github.com/rooklift/nibbler/pull/301) | Opening book reloaded at startup | Open, no review |
-| [#302](https://github.com/rooklift/nibbler/pull/302) | `[%eval]` in saved PGN | Open, no review |
-| [#303](https://github.com/rooklift/nibbler/pull/303) | Evaluation bar | Open, no review |
-| [#305](https://github.com/rooklift/nibbler/pull/305) | Black move numbers in PGN (fixes #100) | Open, no review |
-| [#306](https://github.com/rooklift/nibbler/pull/306) | Missing PGN statistics (fixes #274) | Open, no review |
-
-Two contributions from this fork have already been merged upstream, and are of course included here: several Syzygy folders at once (#296), and a fix for the "Object has been destroyed" error on quit (#304).
-
-The Lichess commands and the safe defaults have not been offered upstream: they exist only in this fork.
-
-The fork follows upstream: every change made to the official Nibbler is merged here as well.
-
-## Installation
-
-The archives are attached to each release, in the Releases section of this repository. For version 3.1.0:
-
-* **Windows**: `nibbler-3.1.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
-* **Linux**: `nibbler-3.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.1.0-linux.tar.gz` and run `nibbler-3.1.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release, checks it against the signed list of checksums of the release, and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`).
-* **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
-
-The fork uses the same settings folder as the official Nibbler, so your existing `config.json` and `engines.json` (engines, weights, options) are picked up as they are.
-
-To run it straight from the sources instead, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`.
-
 ## Verifying a release
 
 Don't trust, verify. Each release comes with `SHA256SUMS`, the list of the checksums of its archives, and `SHA256SUMS.asc`, the signature of that list by the maintainer's OpenPGP key:
@@ -150,7 +261,7 @@ root@deuza.net
 F04C 74F3 6625 0DE2 A309  1E46 A91A D62A 5CB8 9279
 ```
 
-This is also the key that signs the commits and the tags of this repository. It is published in the Web Key Directory of deuza.net. In the folder where you downloaded the files of the release:
+This is also the key that signs the tags of this repository and its commits since version 3.0.0. It is published in the Web Key Directory of deuza.net and on keys.openpgp.org. In the folder where you downloaded the files of the release:
 
 ```bash
 gpg --auto-key-locate clear,wkd,nodefault --locate-external-keys root@deuza.net
@@ -180,11 +291,19 @@ git checkout v3.1.0
 sh files/scripts/release.sh
 ```
 
-`git verify-tag` checks that the tag was signed by the key above; it shows the same warning about certification, for the same reason. `files/scripts/release.sh` then:
+`git verify-tag` checks the signature of the tag against the keys of your gpg keyring, so the maintainer's key must be there first. If gpg answers `No public key`, get the key with the first command of "Verifying a release", or from a keyserver:
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
+```
+
+Then run `git verify-tag v3.1.0` again. It must report a good signature from `root@deuza.net`; if it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
+
+`files/scripts/release.sh` then:
 
 * downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums;
 * refuses to build if `files/src` or `files/res` differ in any way from the commit;
-* runs `builder.py`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit and with permissions, file order and owners normalised.
+* runs `builder.py`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
 
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead; they must be identical whatever the tools:
 
@@ -195,91 +314,14 @@ tar -xzf files/scripts/dist/nibbler-3.1.0-linux.tar.gz -C mine
 diff -r published mine && echo "Identical contents"
 ```
 
-The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar` and `gzip`; it is written for a POSIX shell and has been used on Debian and Ubuntu.
+The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar` and `gzip`, plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
 
 ## Credits
 
-Nibbler is written by [rooklift](https://github.com/rooklift/nibbler) and released under the GPL-3.0 licence, like this fork. The additions of this fork are by DeuZa.
+Questions, bug reports and suggestions: <github@deuza.net>.
+
+Nibbler was created by [rooklift](https://github.com/rooklift/nibbler) and is released under the GPL-3.0 licence, like this fork. The additions of this fork are by DeuZa.
+
+The pieces are from Lichess (lichess.org). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
 The screenshots show Stockfish 16 on the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858.
-
----
-
-*The text below is the official README, unchanged. Its links and its install one-liners point to the official repository and install the official version, not this fork.*
-
----
-
-# Nibbler
-
-Nibbler is a real-time analysis GUI for [Leela Chess Zero](http://lczero.org/play/quickstart/) (Lc0), which runs Leela in the background and constantly displays opinions about the current position. You can also compel the engine to evaluate one or more specific moves. Nibbler is loosely inspired by [Lizzie](https://github.com/featurecat/lizzie) and [Sabaki](https://github.com/SabakiHQ/Sabaki).
-
-These days, Nibbler more-or-less works with traditional engines like [Stockfish](https://stockfishchess.org/), too. (Ensure `MultiPV` is `1`, `Threads` (CPU) is set, and `Hash` is set (more is better), for maximum strength.)
-
-For prebuilt binary releases, see the [Releases](https://github.com/rooklift/nibbler/releases) section. For help, the [Discord](https://discordapp.com/invite/pKujYxD) may be your best bet, or open an issue here.
-
-![Screenshot](https://user-images.githubusercontent.com/16438795/270297798-a432ea17-3601-4143-bddb-97420a0d6e6c.png)
-
-## Features
-
-* Display Leela's top choices graphically.
-* Winrate graph.
-* Optionally shows Leela statistics like N, P, Q, S, U, V, and WDL for each move.
-* UCI `searchmoves` functionality.
-* Automatic full-game analysis.
-* Play against Leela from any position.
-* Leela self-play from any position.
-* PGN loading via menu, clipboard, or drag-and-drop.
-* Supports PGN variations of arbitrary depth.
-* FEN loading.
-* Chess 960.
-
-## Installation - Windows / Linux
-
-Some Windows and Linux standalone releases are uploaded to the [Releases](https://github.com/rooklift/nibbler/releases) section from time to time.
-
-*Alternatively*, it is possible to run Nibbler from source. This requires Electron, but has no other dependencies. If you have Electron installed (e.g. `npm install -g electron`) you can likely enter the `/src` directory, then do `electron .` to run it. Nibbler should be compatible with at least version 5 and above.
-
-You could also build a standalone app. See comments inside the Python script `builder.py` for info.
-
-## Linux install script
-
-Linux users can make use of the following *one-liner* to install the latest version of Nibbler:
-
-```bash
-curl -L https://raw.githubusercontent.com/rooklift/nibbler/master/files/scripts/install.sh | bash
-```
-
-## Installation - Mac
-
-Mac builds have been made by [twoplan](https://github.com/twoplan/Nibbler-for-macOS) and [Jac-Zac](https://github.com/Jac-Zac/Nibbler_MacOS) and [Zamana](https://github.com/Zamana/nibbler) - the last of which is probably the most up-to-date.
-
-## Mac install script
-
-Alternatively, MacOS users can run the following *one-liner* to assemble Nibbler locally. This (hopefully) removes any codesigning issues (Gatekeeper refusing to open unauthorized apps) by building Nibbler on-the-fly, though I can't test it myself:
-
-```bash
-curl -L https://raw.githubusercontent.com/rooklift/nibbler/master/files/scripts/install_mac.sh | bash
-```
-
-## Advanced engine options
-
-Most people won't need them, but all of Leela's engine options can be set in two ways:
-
-* Leela automatically loads options from a file called `lc0.config` at startup - see [here](https://lczero.org/play/configuration/flags/#config-file).
-* Nibbler will send UCI options specified in Nibbler's own `engines.json` file (which you can find via the Dev menu).
-
-## Hints and tips
-
-An option to enable the UCI `searchmoves` feature is available in the Analysis menu. Once enabled, one or more moves can be specified as moves to focus on; Leela will ignore other moves. This is useful when you think Leela isn't giving a certain move enough attention.
-
-Leela forgets much of the evaluation if the position changes. To mitigate this, an option in the Analysis menu allows you to hover over a PV (on the right) and see it play out on the board, without changing the position we're actually analysing. You might prefer to halt Leela while doing this, so that the PVs don't change while you're looking at them.
-
-Leela running out of RAM can be a problem if searches go on too long. You might like to set a reasonable node limit (in the Engine menu), perhaps 10 million or so.
-
-## Thanks
-
-Thanks to everyone in Discord and GitHub who's offered advice and suggestions; and thanks to all Lc0 devs and GPU-hours contributors!
-
-The pieces are from [Lichess](https://lichess.org/).
-
-Icon design by [ciriousjoker](https://github.com/ciriousjoker) based on [this](https://www.svgrepo.com/svg/155301/chess).
