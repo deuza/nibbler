@@ -13,9 +13,10 @@ Vous y retrouvez le même Nibbler, avec les mêmes menus, les mêmes raccourcis 
 * le **livre d'ouverture rechargé au démarrage** ;
 * des **parties chargées depuis Lichess** : vos dernières parties, ou une seule à partir de son URL ;
 * deux **corrections de l'export PGN** ;
+* deux **réglages par défaut plus sûrs** : un nouveau moteur ne lance plus de recherche sans fin, et une nouvelle installation démarre sans accélération matérielle pour l'interface ;
 * des **versions vérifiables** : archives construites de façon reproductible, avec des sommes de contrôle signées par la clé OpenPGP du mainteneur.
 
-**Toutes les nouvelles fonctionnalités sont optionnelles et désactivées par défaut.** À l'installation, ce fork a l'apparence et le comportement du Nibbler officiel : vous activez depuis les menus ce qui vous intéresse, et rien d'autre ne change.
+**Toutes les nouvelles fonctionnalités sont optionnelles et désactivées par défaut.** À l'installation, ce fork a l'apparence et le comportement du Nibbler officiel, à l'exception de deux réglages par défaut plus sûrs, décrits plus bas : vous activez depuis les menus ce qui vous intéresse, et rien d'autre ne change.
 
 ![Stockfish analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fork-analysis.png)
 
@@ -98,9 +99,17 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 **Statistiques des coups que le moteur n'a jamais signalés** (issue #274 du dépôt officiel). Un moteur comme Stockfish ne signale que ses lignes MultiPV (3 par défaut) : un coup joué en dehors de ces lignes n'avait aucun commentaire dans le PGN enregistré, alors que le graphique affichait bien une valeur. Ces coups reçoivent désormais leurs statistiques (EV, CP, WDL, profondeur, selon ce qui est coché dans le menu) depuis l'analyse de la position à laquelle ils mènent, c'est-à-dire exactement ce qu'affiche le graphique. Les coups que le moteur a signalés sont écrits comme avant.
 
+## Réglages par défaut plus sûrs
+
+Ce ne sont pas des fonctionnalités que l'on active : ils changent ce avec quoi démarre une nouvelle installation, ou un nouveau moteur. Les valeurs que vous avez déjà ne sont pas modifiées.
+
+**Un nouveau moteur ne lance pas de recherche sans fin.** Dans le Nibbler officiel, un nouveau moteur n'a aucune limite : la première recherche ne s'arrête pas d'elle-même, et le moteur occupe le processeur jusqu'à ce que vous l'arrêtiez. Dans ce fork, un nouveau moteur démarre avec une limite de 1 nœud, de sorte qu'une recherche s'arrête aussitôt, et Nibbler vous demande la limite dès que vous ajoutez le moteur (Engine > Choose engine...) : cliquez sur une valeur, ou sur Unlimited pour retrouver le comportement officiel. Si vous fermez la boîte sans choisir (Échap), la limite reste à 1. Vous pouvez la modifier à tout moment dans Engine > Limit - normal. Un moteur déjà présent dans `engines.json` garde sa limite.
+
+**L'accélération matérielle de l'interface est désactivée sur une nouvelle installation.** Le réglage `disable_hw_accel` de `config.json` vaut désormais `true` par défaut, afin que Nibbler puisse être lancé et utilisé d'emblée sur de petites machines : la fenêtre est dessinée sans accélération matérielle (les moteurs ne sont pas concernés). Pour retrouver le comportement officiel, décochez Dev > Disable hardware acceleration for GUI, puis relancez Nibbler. Un `config.json` qui contient déjà ce réglage garde sa valeur : seule une nouvelle installation, ou un fichier sans ce réglage, reçoit la nouvelle valeur par défaut.
+
 ## Où en est le dépôt officiel
 
-Tout ce qui précède, à l'exception des commandes Lichess, a été proposé au projet officiel sous forme de pull requests, chacune testée sous Windows 11, Debian et macOS. Au 23 novembre 2026 :
+Tout ce qui précède, à l'exception des commandes Lichess et des réglages par défaut plus sûrs, a été proposé au projet officiel sous forme de pull requests, chacune testée sous Windows 11, Debian et macOS. Au 23 novembre 2026 :
 
 | Pull request | Objet | État dans le dépôt officiel |
 | --- | --- | --- |
@@ -114,7 +123,7 @@ Tout ce qui précède, à l'exception des commandes Lichess, a été proposé au
 
 Deux contributions de ce fork ont déjà été fusionnées dans le dépôt officiel, et sont bien sûr présentes ici : la sélection de plusieurs dossiers Syzygy à la fois (#296), et la correction de l'erreur "Object has been destroyed" à la fermeture (#304).
 
-Les commandes Lichess n'ont pas été proposées au projet officiel : elles n'existent que dans ce fork.
+Les commandes Lichess et les réglages par défaut plus sûrs n'ont pas été proposés au projet officiel : ils n'existent que dans ce fork.
 
 Le fork suit le dépôt officiel : chaque modification apportée au Nibbler officiel est également fusionnée ici.
 

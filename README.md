@@ -13,9 +13,10 @@ It is the same Nibbler, with the same menus, keyboard shortcuts and settings fil
 * the **opening book reloaded at startup**;
 * **games loaded from Lichess**: your latest games, or a single game from its URL;
 * two **fixes to the PGN export**;
+* two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface;
 * **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key.
 
-**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler: you switch on what you want from the menus, and nothing else changes.
+**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler, except for two safe defaults, described below: you switch on what you want from the menus, and nothing else changes.
 
 ![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
 
@@ -98,9 +99,17 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 **Statistics for moves the engine never reported** (upstream issue #274). An engine like Stockfish only reports its MultiPV lines (3 by default), so a move played outside them got no comment at all in the saved PGN, even though the graph showed a value for it. Such moves now get their statistics (EV, CP, WDL, depth, as selected in the menu) from the analysis of the position they lead to, which is exactly what the graph displays. Moves the engine did report are written as before.
 
+## Safe defaults
+
+These two are not features you switch on: they change what a new installation, or a new engine, starts with. The values you already have are not changed.
+
+**A new engine does not start an endless search.** In the official Nibbler, a new engine has no limit: the first search never ends by itself, and the engine keeps using the CPU until you halt it. In this fork, a new engine starts with a limit of 1 node, so that a search stops at once, and Nibbler asks for the limit as soon as you add the engine (Engine > Choose engine...): click a value, or Unlimited to get the official behaviour. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
+
+**Hardware acceleration of the interface is off on a new installation.** The `disable_hw_accel` setting of `config.json` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To get the official behaviour back, untick Dev > Disable hardware acceleration for GUI and restart Nibbler. A `config.json` that already has this setting keeps its value: only a new installation, or a file without the setting, gets the new default.
+
 ## Status upstream
 
-Everything here, except the Lichess commands, has been offered to the official project as pull requests, each one tested on Windows 11, Debian and macOS. As of 23 November 2026:
+Everything here, except the Lichess commands and the safe defaults, has been offered to the official project as pull requests, each one tested on Windows 11, Debian and macOS. As of 23 November 2026:
 
 | Pull request | Subject | Status upstream |
 | --- | --- | --- |
@@ -114,7 +123,7 @@ Everything here, except the Lichess commands, has been offered to the official p
 
 Two contributions from this fork have already been merged upstream, and are of course included here: several Syzygy folders at once (#296), and a fix for the "Object has been destroyed" error on quit (#304).
 
-The Lichess commands have not been offered upstream: they exist only in this fork.
+The Lichess commands and the safe defaults have not been offered upstream: they exist only in this fork.
 
 The fork follows upstream: every change made to the official Nibbler is merged here as well.
 
