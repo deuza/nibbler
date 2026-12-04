@@ -37,6 +37,8 @@ Electron 9 ne reçoit plus aucune correction, y compris de sécurité. Dans ce f
 
 Electron 45 demande un système 64 bits (x64 ou arm64), macOS 13 (Ventura) ou plus récent et Windows 10 ou plus récent ([plateformes prises en charge par Electron 45](https://github.com/electron/electron/blob/v45.6.1/README.md#platform-support), [Electron et Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)).
 
+Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne une nouvelle version de ce fork et incrémente le troisième numéro de sa version (3.1.1, 3.1.2, ...) ; une version qui apporte des fonctionnalités incrémente le deuxième (3.2.0). Le premier numéro ne change que si les fichiers de configuration cessent d'être lisibles ou si la configuration minimale du système est relevée ; aucune version 4.0.0 n'est prévue.
+
 ## Fonctionnalités optionnelles
 
 Elles sont toutes désactivées par défaut. Chacune correspond à une simple case à cocher dans un menu, enregistrée dans `config.json` comme n'importe quel autre réglage de Nibbler, sauf les parties Lichess : ce sont deux commandes de menu, qui ne font rien tant que vous n'en lancez pas une. Les menus de Nibbler sont en anglais, d'où les libellés ci-dessous.
@@ -129,10 +131,10 @@ Le fork suit le dépôt officiel : chaque modification apportée au Nibbler offi
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section Releases de ce dépôt. Pour la version 3.0.0 :
+Les archives sont jointes à chaque version, dans la section Releases de ce dépôt. Pour la version 3.1.0 :
 
-* **Windows** : `nibbler-3.0.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler.exe`.
-* **Linux** : `nibbler-3.0.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-3.0.0-linux.tar.gz` et lancez `nibbler-3.0.0-linux/nibbler`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version, la vérifie contre la liste signée des sommes de contrôle de la version, et l'installe dans `/opt/nibbler` avec une entrée de menu (il demande `sudo`).
+* **Windows** : `nibbler-3.1.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler.exe`.
+* **Linux** : `nibbler-3.1.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-3.1.0-linux.tar.gz` et lancez `nibbler-3.1.0-linux/nibbler`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version, la vérifie contre la liste signée des sommes de contrôle de la version, et l'installe dans `/opt/nibbler` avec une entrée de menu (il demande `sudo`).
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, dont il vérifie l'archive contre la liste des sommes de contrôle d'Electron.
 
 Le fork utilise le même dossier de réglages que le Nibbler officiel : vos fichiers `config.json` et `engines.json` existants (moteurs, réseaux, options) sont repris tels quels.
@@ -156,7 +158,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-3.0.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
+`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-3.1.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
 
 gpg peut ajouter un avertissement indiquant que la clé "n'est pas certifiée par une signature de confiance". Il ne concerne pas la signature, qui est valide : il signifie que rien, sur votre machine, n'atteste encore que cette clé appartient bien au mainteneur, puisque n'importe qui peut créer une clé à n'importe quel nom. C'est à cela que sert l'empreinte. Comparez celle qu'affiche gpg avec celle donnée ci-dessus, qui figure aussi dans les notes de la version. Si elles concordent et que vous avez vous-même une clé OpenPGP, vous pouvez certifier cette clé sur votre seule machine, et l'avertissement disparaît :
 
@@ -173,8 +175,8 @@ Vous n'êtes pas non plus obligé de croire les archives sur parole : vous pouve
 ```bash
 git clone https://github.com/deuza/nibbler.git
 cd nibbler
-git verify-tag v3.0.0
-git checkout v3.0.0
+git verify-tag v3.1.0
+git checkout v3.1.0
 sh files/scripts/release.sh
 ```
 
@@ -188,8 +190,8 @@ Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archiv
 
 ```bash
 mkdir publiee locale
-tar -xzf /chemin/vers/nibbler-3.0.0-linux.tar.gz -C publiee
-tar -xzf files/scripts/dist/nibbler-3.0.0-linux.tar.gz -C locale
+tar -xzf /chemin/vers/nibbler-3.1.0-linux.tar.gz -C publiee
+tar -xzf files/scripts/dist/nibbler-3.1.0-linux.tar.gz -C locale
 diff -r publiee locale && echo "Contenus identiques"
 ```
 

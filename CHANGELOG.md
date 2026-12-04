@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-04
+
+This release starts the regular updates of Electron. From now on, the third number of the version follows Electron: each update of Electron, and each fix, increments it (3.1.1, 3.1.2, ...), and a release that brings new features increments the second number (3.2.0). The first number changes only if the configuration files stop being readable or if the minimum system requirements are raised; no 4.0.0 is planned.
+
 ### Added
 
 - Two commands in the File menu to load games from Lichess: "Load my Lichess games" (the 100 most recent games of the owner of the Lichess API token) and "Load Lichess game from clipboard" (one game, from its URL or its ID). They are commands, not options: they do nothing until used. "Load FEN / PGN from clipboard" and its shortcut are unchanged.
@@ -19,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README: "Status upstream" now says that the Lichess commands have not been offered to the official project.
 - **Safe defaults** (not options, and not offered to the official project): a new engine starts with a node limit of 1 instead of Unlimited, so that its first search cannot run away with the CPU, and `disable_hw_accel` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box. Engines already listed in `engines.json`, and a `config.json` that already has `disable_hw_accel`, keep their values. The formats of both files are unchanged.
 - README: out of the box, the fork now differs from the official Nibbler by the two safe defaults; a new "Safe defaults" section describes them, and "Status upstream" says they have not been offered to the official project.
+- `release.sh` also checks that `install_mac.sh` names the same Nibbler version as `package.json` and the same Electron version as `builder.py`, and stops with an error otherwise, so that a release cannot ship a macOS install script that builds another version.
 
 ### Fixed
 
