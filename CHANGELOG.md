@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- README: a row of badges above the title, in the English and the French README (license, release, Electron version, last commit, commit activity and code size), and a signature line at the end.
+
 ## [3.1.0] - 2026-12-04
 
 This release starts the regular updates of Electron. From now on, the third number of the version follows Electron: each update of Electron, and each fix, increments it (3.1.1, 3.1.2, ...), and a release that brings new features increments the second number (3.2.0). The first number changes only if the configuration files stop being readable or if the minimum system requirements are raised; no 4.0.0 is planned.
