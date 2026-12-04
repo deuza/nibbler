@@ -12,7 +12,7 @@ ok() {
 
 WORKDIR="/tmp/nibbler-install"
 VERSION="3.0.0"
-ELECTRON_VERSION="44.11.5"
+ELECTRON_VERSION="45.6.1"
 
 ARCH="$(uname -m)"
 case "$ARCH" in
