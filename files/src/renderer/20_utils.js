@@ -700,6 +700,14 @@ function LichessGameID(s) {			// If s is the URL or the ID of a Lichess game, re
 		m = s.match(/^([A-Za-z0-9]{8})$/);			// Or just the ID.
 	}
 
+	// These pages of Lichess have a name with the shape of an ID (lichess.org/analysis, etc). They are not games.
+
+	const pages = ["analysis", "features", "insights", "practice", "streamer", "timeline", "training"];
+
+	if (m && pages.includes(m[1])) {
+		return null;
+	}
+
 	return m ? m[1] : null;
 }
 

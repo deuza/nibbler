@@ -33,6 +33,8 @@ function NewHub() {
 	hub.node_to_clean = hub.tree.node;					// The next node to be cleaned up (done when exiting it).
 	hub.leela_lock_node = null;							// Non-null only when in "analysis_locked" mode.
 	hub.eval_bar_key = null;							// What the eval bar shows. Used to skip redraws.
+	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
+	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -2061,13 +2063,15 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Loading from Lichess...
 
-	lichess_fetch: function(url, accept) {			// Returns a promise for the text of the response. Sends the API token if we have one.
+	lichess_fetch: function(url, accept, send_token) {	// Returns a promise for the text of the response.
 
-		// No User-Agent header here: Authorization makes the request get a CORS preflight, and lichess.org doesn't allow that header.
+		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
+		// No User-Agent header here: lichess.org doesn't allow that header in a CORS preflight, and Chromium doesn't let a page
+		// set it anyway. The default user agent of Electron already names Nibbler and its version.
 
 		let headers = {"Accept": accept};
 
-		if (config.lichess_token) {
+		if (send_token && config.lichess_token) {
 			headers["Authorization"] = `Bearer ${config.lichess_token}`;
 		}
 
@@ -2075,13 +2079,14 @@ let hub_props = {
 			console.log(err);
 			throw new Error("Could not reach Lichess.");
 		}).then(response => {
-			if (response.status === 401) {
+			if (response.status === 401 && send_token) {
 				throw new Error("Lichess rejected the API token.");
 			}
 			if (response.status === 404) {
 				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 429) {
+				this.lichess_ban_time = performance.now();					// See lichess_refusal().
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
@@ -2091,13 +2096,49 @@ let hub_props = {
 		});
 	},
 
+	lichess_refusal: function() {					// Why a Lichess command can't start now, or null if it can.
+
+		// Lichess asks for one request at a time, and for a pause of a minute after it answers 429.
+
+		if (this.lichess_busy) {
+			return "Nibbler is already waiting for Lichess. Please wait.";
+		}
+
+		if (this.lichess_ban_time !== null) {
+			let seconds = Math.ceil((60000 - (performance.now() - this.lichess_ban_time)) / 1000);
+			if (seconds > 0) {
+				return `Lichess asked Nibbler to slow down. Please wait ${seconds} second${seconds === 1 ? "" : "s"}.`;
+			}
+		}
+
+		return null;
+	},
+
+	lichess_start: function(message) {				// Call when a Lichess command starts...
+		this.lichess_busy = true;
+		this.set_special_message(message, "blue", Infinity);		// Shown until lichess_end() clears it.
+	},
+
+	lichess_end: function() {						// ...and when it ends, whether it succeeded or not.
+		this.lichess_busy = false;
+		this.set_special_message("");				// An empty message is never shown, so this clears the one above.
+	},
+
 	load_lichess_game: function(id) {				// The id must have come from LichessGameID(), so it's known to be safe.
 
-		this.set_special_message("Loading game from Lichess...", "blue", 5000);
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
 
-		this.lichess_fetch(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, "application/x-chess-pgn").then(pgn => {
+		this.lichess_start("Loading game from Lichess...");
+
+		this.lichess_fetch(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, "application/x-chess-pgn", false).then(pgn => {
+			this.lichess_end();
 			this.load_pgn_from_string(pgn, "Lichess");
 		}).catch(err => {
+			this.lichess_end();
 			alert(err.message);
 		});
 	},
@@ -2125,13 +2166,29 @@ let hub_props = {
 			return;
 		}
 
-		this.set_special_message("Loading games from Lichess...", "blue", 5000);
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		this.lichess_start("Loading games from Lichess...");
 
 		let username = "";
 
-		this.lichess_fetch("https://lichess.org/api/account", "application/json").then(text => {
+		this.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
 
-			username = JSON.parse(text).username;
+			let account;
+
+			try {
+				account = JSON.parse(text);
+			} catch (err) {
+				throw new Error("Lichess sent a reply that Nibbler cannot read.");
+			}
+
+			if (account && typeof account === "object") {
+				username = account.username;
+			}
 
 			if (typeof username !== "string" || username === "") {
 				throw new Error("Lichess did not say who the API token belongs to.");
@@ -2140,11 +2197,13 @@ let hub_props = {
 			let url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=100&opening=true`;
 			url += "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence,chess960";			// Not the other variants.
 
-			return this.lichess_fetch(url, "application/x-chess-pgn");
+			return this.lichess_fetch(url, "application/x-chess-pgn", true);
 
 		}).then(pgn => {
+			this.lichess_end();
 			this.load_pgn_from_string(pgn, `Lichess: ${username}`);
 		}).catch(err => {
+			this.lichess_end();
 			alert(err.message);
 		});
 	},

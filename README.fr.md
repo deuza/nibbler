@@ -167,7 +167,7 @@ Un jeton d'API personnel indique à Lichess de quel compte provient une requête
 
 **Le protéger.** Traitez-le comme un mot de passe. Nibbler ne restreint pas les droits de `config.json` : avec l'umask habituel (022), le fichier est créé en mode 644, ce qui permet aux autres comptes d'une machine Linux ou macOS de le lire, sauf si son dossier est protégé. Si d'autres personnes utilisent la machine, faites un `chmod 600` dessus ; Nibbler réécrit le fichier sur place, donc les droits restent. Ne partagez pas `config.json`. Si vous pensez que le jeton a fuité, révoquez-le sur la page Lichess ci-dessus.
 
-**Un jeton erroné pose problème ailleurs.** Si un jeton est enregistré, Nibbler l'envoie avec chaque requête vers Lichess, y compris celles qui n'en ont pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait donc aussi échouer Load Lichess game from clipboard. Corrigez-le dans Set Lichess API token, ou videz-le.
+**Envoyé seulement là où il sert.** Nibbler envoie le jeton avec Load my Lichess games et avec les requêtes de l'explorateur d'ouvertures, jamais avec Load Lichess game from clipboard, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Load my Lichess games, avec "Lichess rejected the API token.". Corrigez-le dans Set Lichess API token, ou videz-le.
 
 ### Load my Lichess games
 
@@ -198,11 +198,11 @@ Acceptés :
 * ce qui suit `?` ou `#` est ignoré : un numéro de demi-coup après `#` ne déplace pas la partie, qui s'ouvre toujours à sa première position ;
 * dans une adresse, un identifiant de 12 caractères est coupé à ses 8 premiers ; seul, il faut exactement 8 caractères ;
 * le domaine et le schéma doivent être en minuscules ; un sous-domaine (`fr.lichess.org`), un port, plusieurs adresses ou un autre texte autour de l'adresse sont refusés, avec "The clipboard does not contain the URL or the ID of a Lichess game." ;
-* toute adresse dont la première partie fait 8 lettres ou chiffres est prise pour un identifiant de partie, `lichess.org/analysis` par exemple. Nibbler demande alors à Lichess une partie de ce nom, qui n'existe très probablement pas : vous obtenez "Lichess says: not found.".
+* sept pages de Lichess ont un nom qui a la forme d'un identifiant : `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` et `training`. Seules ou dans une adresse (`lichess.org/analysis`), elles sont refusées comme tout autre texte. Toute autre adresse dont la première partie fait 8 lettres ou chiffres est prise pour un identifiant de partie : si Lichess n'a aucune partie de ce nom, vous obtenez "Lichess says: not found.".
 
 Autres points :
 
-* **Aucun jeton nécessaire**, mais voir plus haut : un jeton enregistré que Lichess refuse fait échouer la commande.
+* **Aucun jeton.** La commande ne l'envoie jamais : un jeton enregistré que Lichess refuse ne la gêne donc pas.
 * **Une partie en cours.** Essayée sur une partie qui n'était pas terminée, la commande ne l'a pas chargée. Utilisez-la une fois la partie terminée.
 * **Variantes.** Une partie isolée n'est pas filtrée. Une partie Chess960 s'ouvre, et Nibbler vous prévient si le moteur ne gère pas Chess960. Une partie d'une autre variante peut ne pas se charger, avec une boîte d'erreur qui nomme le coup que Nibbler n'a pas pu lire.
 
@@ -221,7 +221,7 @@ Ces fonctions viennent du Nibbler officiel. Display > Online API propose None (p
 | Quand | Hôte | Ce qui est envoyé |
 | --- | --- | --- |
 | Load my Lichess games | `lichess.org` | le jeton, votre nom d'utilisateur, et la requête : vos 100 dernières parties avec le nom de l'ouverture, dans les cadences listées plus haut |
-| Load Lichess game from clipboard | `lichess.org` | l'identifiant de 8 caractères de la partie, et le jeton s'il est enregistré. Rien d'autre du presse-papiers |
+| Load Lichess game from clipboard | `lichess.org` | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), le jeton s'il est enregistré, et le user agent `Nibbler` |
 | ChessDB.cn evals, une fois choisi | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
 
@@ -238,8 +238,11 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Could not reach Lichess.` | la requête a échoué : pas de réseau, problème de DNS ou de pare-feu |
 | `Lichess rejected the API token.` | HTTP 401 : le jeton est erroné, expiré ou révoqué |
 | `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie) |
-| `Lichess says: too many requests. Please wait a minute.` | HTTP 429 : attendez avant de réessayer |
+| `Lichess says: too many requests. Please wait a minute.` | HTTP 429 : les deux commandes n'envoient alors plus rien à Lichess pendant 60 secondes |
+| `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | l'une des deux commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
+| `Nibbler is already waiting for Lichess. Please wait.` | l'autre commande n'a pas fini : Lichess demande une requête à la fois |
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
+| `Lichess sent a reply that Nibbler cannot read.` | la réponse à la première requête de Load my Lichess games n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
 | `No data found.` | Lichess n'a envoyé aucune partie que Nibbler puisse utiliser |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler ne sait pas jouer par exemple |

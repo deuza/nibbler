@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README: the engines that come with Nibbler join the exceptions to "every new feature is optional and off by default", and "First steps" and "Safe defaults" now mention them.
 - The node limit box of a new engine shows the name of an engine that comes with Nibbler, and a click in it sets the limit of the engine it names, even when another engine has been started while it was open (the click was ignored). That choice is now saved at once, in `engines.json` and `config.json`, instead of at quit only.
+- The two Lichess commands follow the pace that Lichess asks for: after Lichess answers "too many requests" (HTTP 429), they send nothing for 60 seconds and say how long to wait, and neither starts while the other is still waiting for Lichess, since Lichess asks for one request at a time.
+
+### Fixed
+
+- Load Lichess game from clipboard no longer sends the Lichess API token, which Lichess does not need to export a game: a saved token that Lichess rejects (wrong, expired or revoked) no longer makes the command fail.
+- Load Lichess game from clipboard no longer takes seven pages of Lichess whose name has the shape of a game ID (`lichess.org/analysis`, `/features`, `/insights`, `/practice`, `/streamer`, `/timeline` and `/training`) for games: it says that the clipboard does not contain a Lichess game, instead of asking Lichess for a game that does not exist.
+- The blue "Loading..." message of the two Lichess commands lasted 5 seconds whatever happened: it stayed after an error, and it disappeared before the end of a slow download. It now stays until Lichess has answered, and goes away as soon as the command ends.
+- Load my Lichess games: an answer of Lichess about the owner of the token that cannot be read now gives "Lichess sent a reply that Nibbler cannot read." instead of a technical error.
 
 ## [3.1.0] - 2026-12-04
 

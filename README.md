@@ -167,7 +167,7 @@ A personal API token tells Lichess which account a request comes from. Nibbler n
 
 **Protecting it.** Treat it like a password. Nibbler does not restrict the permissions of `config.json`: with the usual umask (022) the file is created with mode 644, which lets the other accounts of a Linux or macOS machine read it, unless its folder is protected. If other people use the machine, run `chmod 600` on it; Nibbler rewrites the file in place, so the permissions stay. Do not share `config.json`. If you think the token has leaked, revoke it on the Lichess page above.
 
-**A wrong token causes trouble elsewhere.** If a token is saved, Nibbler sends it with every request to Lichess, including those that do not need one. A token that Lichess rejects (wrong, expired or revoked) therefore also makes Load Lichess game from clipboard fail. Fix it in Set Lichess API token, or empty it.
+**Sent only where it is needed.** Nibbler sends the token with Load my Lichess games and with the requests of the opening explorer, never with Load Lichess game from clipboard, which does not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
 
 ### Load my Lichess games
 
@@ -198,11 +198,11 @@ Good to know:
 * whatever follows `?` or `#` is ignored: a ply number after `#` does not move the game, which always opens at its first position;
 * in an address, an ID of 12 characters is cut to its first 8; alone, only 8 characters work;
 * the domain and the scheme must be in lower case; a sub-domain (`fr.lichess.org`), a port, several addresses or other text around the address are refused, with "The clipboard does not contain the URL or the ID of a Lichess game.";
-* any address whose first part is 8 letters or digits is taken for a game ID, `lichess.org/analysis` for instance. Nibbler then asks Lichess for a game of that name, which most likely does not exist: you get "Lichess says: not found.".
+* seven pages of Lichess have a name with the shape of an ID: `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` and `training`. Alone or in an address (`lichess.org/analysis`), they are refused like any other text. Any other address whose first part is 8 letters or digits is taken for a game ID: if Lichess has no game of that name, you get "Lichess says: not found.".
 
 Other points:
 
-* **No token needed**, but see above: a saved token that Lichess rejects makes the command fail.
+* **No token.** The command never sends it, so a saved token that Lichess rejects does not affect it.
 * **A game in progress.** When tried on a game that was still being played, the command did not load it. Use it once the game is over.
 * **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler could not read.
 
@@ -221,7 +221,7 @@ These come from the official Nibbler. Display > Online API offers None (the defa
 | When | Host | What is sent |
 | --- | --- | --- |
 | Load my Lichess games | `lichess.org` | the token, your user name, and the request: your 100 latest games with the opening name, in the time controls listed above |
-| Load Lichess game from clipboard | `lichess.org` | the 8-character ID of the game, and the token if one is saved. Nothing else from the clipboard |
+| Load Lichess game from clipboard | `lichess.org` | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), the token if one is saved, and the user agent `Nibbler` |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
 
@@ -238,8 +238,11 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `Could not reach Lichess.` | the request failed: no network, DNS or firewall problem |
 | `Lichess rejected the API token.` | HTTP 401: the token is wrong, expired or revoked |
 | `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game) |
-| `Lichess says: too many requests. Please wait a minute.` | HTTP 429: wait before trying again |
+| `Lichess says: too many requests. Please wait a minute.` | HTTP 429: the two commands then send nothing to Lichess for 60 seconds |
+| `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | one of the two commands got HTTP 429 less than 60 seconds ago: nothing is sent |
+| `Nibbler is already waiting for Lichess. Please wait.` | the other command has not finished: Lichess asks for one request at a time |
 | `Lichess replied with HTTP status <n>.` | any other error status |
+| `Lichess sent a reply that Nibbler cannot read.` | the answer to the first request of Load my Lichess games was not what Lichess normally sends |
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
 | `No data found.` | Lichess sent no game that Nibbler can use |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler cannot play for instance |
