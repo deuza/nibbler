@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the "last commit" badge linked to the commits of the branch `integration`, which no longer exists since it became `main`; it now links to the commits of `main`.
+
 ## [3.2.0] - 2026-12-05
 
 ### Added
