@@ -35,10 +35,10 @@ Ce dépôt est un fork maintenu de [rooklift/nibbler](https://github.com/rooklif
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler/releases) de ce dépôt. Pour la version 3.1.0 :
+Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler/releases) de ce dépôt. Pour la version 3.2.0 :
 
-* **Windows** : `nibbler-3.1.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler.exe`.
-* **Linux** : `nibbler-3.1.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-3.1.0-linux.tar.gz` et lancez `nibbler-3.1.0-linux/nibbler`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe dans `/opt/nibbler` avec une entrée de menu (il a besoin de `sudo`). Le script vérifie l'archive contre la liste `SHA256SUMS` de la version, mais il ne vérifie pas la signature OpenPGP de cette liste : voir "Vérifier une version". L'entrée de menu qu'il crée lance Nibbler avec `--no-sandbox`, une option de Chromium qui désactive le bac à sable du moteur de navigateur.
+* **Windows** : `nibbler-3.2.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler.exe`.
+* **Linux** : `nibbler-3.2.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-3.2.0-linux.tar.gz` et lancez `nibbler-3.2.0-linux/nibbler`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe dans `/opt/nibbler` avec une entrée de menu (il a besoin de `sudo`). Le script vérifie l'archive contre la liste `SHA256SUMS` de la version, mais il ne vérifie pas la signature OpenPGP de cette liste : voir "Vérifier une version". L'entrée de menu qu'il crée lance Nibbler avec `--no-sandbox`, une option de Chromium qui désactive le bac à sable du moteur de navigateur.
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, dont il vérifie l'archive contre la liste des sommes de contrôle d'Electron.
 
 Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis".
@@ -316,7 +316,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-3.1.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
+`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-3.2.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
 
 gpg peut ajouter un avertissement indiquant que la clé "n'est pas certifiée par une signature de confiance". Il ne concerne pas la signature, qui est valide : il signifie que rien, sur votre machine, n'atteste encore que cette clé appartient bien au mainteneur, puisque n'importe qui peut créer une clé à n'importe quel nom. C'est à cela que sert l'empreinte. Comparez celle qu'affiche gpg avec celle donnée ci-dessus, qui figure aussi dans les notes de la version. Si elles concordent et que vous avez vous-même une clé OpenPGP, vous pouvez certifier cette clé sur votre seule machine, et l'avertissement disparaît :
 
@@ -333,8 +333,8 @@ Vous n'êtes pas non plus obligé de croire les archives sur parole : vous pouve
 ```bash
 git clone https://github.com/deuza/nibbler.git
 cd nibbler
-git verify-tag v3.1.0
-git checkout v3.1.0
+git verify-tag v3.2.0
+git checkout v3.2.0
 sh files/scripts/release.sh
 ```
 
@@ -344,7 +344,7 @@ sh files/scripts/release.sh
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Relancez ensuite `git verify-tag v3.1.0`. Il doit annoncer une signature valide de `root@deuza.net` ; s'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
+Relancez ensuite `git verify-tag v3.2.0`. Il doit annoncer une signature valide de `root@deuza.net` ; s'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
 
 Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Depuis la racine du clone :
 
@@ -365,8 +365,8 @@ Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archiv
 
 ```bash
 mkdir publiee locale
-tar -xzf /chemin/vers/nibbler-3.1.0-linux.tar.gz -C publiee
-tar -xzf files/scripts/dist/nibbler-3.1.0-linux.tar.gz -C locale
+tar -xzf /chemin/vers/nibbler-3.2.0-linux.tar.gz -C publiee
+tar -xzf files/scripts/dist/nibbler-3.2.0-linux.tar.gz -C locale
 diff -r publiee locale && echo "Contenus identiques"
 ```
 
