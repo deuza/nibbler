@@ -65,6 +65,14 @@ rm -f "$APP/Contents/Resources/default_app.asar"
 rm -rf "$APP_ROOT"
 cp -R "$WORKDIR/nibbler-${VERSION}/files/src" "$APP_ROOT"
 
+# No engine comes with the macOS version: this list makes Nibbler start the Lc0 or Stockfish of Homebrew,
+# if one is installed, when no engine has been chosen yet (see files/src/modules/bundled_engines.js).
+ENGINES_JSON="$WORKDIR/nibbler-${VERSION}/files/engines/macos/engines.json"
+if [[ -f "$ENGINES_JSON" ]]; then
+	mkdir -p "$APP/Contents/Resources/engines"
+	cp "$ENGINES_JSON" "$APP/Contents/Resources/engines/engines.json"
+fi
+
 PLIST="$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nibbler" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Nibbler" "$PLIST"

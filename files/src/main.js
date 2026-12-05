@@ -335,6 +335,12 @@ function startup() {
 	query.user_data_path = electron.app.getPath("userData");
 	query.zoomfactor = desired_zoomfactor;
 
+	// Fork: the folder of the engines that come with Nibbler (see modules/bundled_engines.js): next to the
+	// executable on Windows and Linux, in the Resources folder of the application on macOS.
+
+	query.bundled_engines_path = path.join(process.platform === "darwin" ?
+		process.resourcesPath : path.dirname(electron.app.getPath("exe")), "engines");
+
 	win.loadFile(
 		path.join(__dirname, "nibbler.html"),
 		{query: query}

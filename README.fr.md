@@ -23,10 +23,11 @@ Ce dépôt est un fork maintenu de [rooklift/nibbler](https://github.com/rooklif
 * le **livre d'ouverture rechargé au démarrage** ;
 * des **parties chargées depuis Lichess** : vos 100 dernières parties (avec votre jeton d'API Lichess), ou une seule à partir de son URL ou de son identifiant ;
 * deux **corrections de l'export PGN** ;
+* des **moteurs fournis** : Lc0 et Stockfish dans l'archive Windows, Stockfish dans l'archive Linux, pour que Nibbler puisse analyser dès le premier lancement ; sous macOS, les Lc0 et Stockfish de Homebrew, s'ils sont installés ;
 * deux **réglages par défaut plus sûrs** : un nouveau moteur ne lance plus de recherche sans fin, et une nouvelle installation démarre sans accélération matérielle pour l'interface ;
 * des **versions vérifiables** : archives construites de façon reproductible, avec des sommes de contrôle signées par la clé OpenPGP du mainteneur.
 
-**Toutes les nouvelles fonctionnalités sont optionnelles et désactivées par défaut.** À l'installation, ce fork a l'apparence et le comportement du Nibbler officiel, à l'exception de deux réglages par défaut plus sûrs et de deux entrées supplémentaires dans le menu File, décrits plus bas : vous activez depuis les menus ce qui vous intéresse, et rien d'autre ne change.
+**Toutes les nouvelles fonctionnalités sont optionnelles et désactivées par défaut.** À l'installation, ce fork a l'apparence et le comportement du Nibbler officiel, à l'exception de deux réglages par défaut plus sûrs, des moteurs qu'il fournit et de deux entrées supplémentaires dans le menu File, tous décrits plus bas : vous activez depuis les menus ce qui vous intéresse, et rien d'autre ne change.
 
 ![Stockfish analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fork-analysis.png)
 
@@ -40,9 +41,11 @@ Les archives sont jointes à chaque version, dans la section [Releases](https://
 * **Linux** : `nibbler-3.1.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-3.1.0-linux.tar.gz` et lancez `nibbler-3.1.0-linux/nibbler`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe dans `/opt/nibbler` avec une entrée de menu (il a besoin de `sudo`). Le script vérifie l'archive contre la liste `SHA256SUMS` de la version, mais il ne vérifie pas la signature OpenPGP de cette liste : voir "Vérifier une version". L'entrée de menu qu'il crée lance Nibbler avec `--no-sandbox`, une option de Chromium qui désactive le bac à sable du moteur de navigateur.
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, dont il vérifie l'archive contre la liste des sommes de contrôle d'Electron.
 
+Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis".
+
 Le fork utilise le même dossier de réglages que le Nibbler officiel : vos fichiers `config.json` et `engines.json` existants (moteurs, réseaux, options) sont repris tels quels. Le menu Dev vous indique où ils se trouvent (Dev > Show config.json, Dev > Show engines.json).
 
-Pour le lancer directement depuis les sources, installez Electron 45.6.1 (par exemple `npm install -g electron@45.6.1`), puis lancez `electron .` dans `files/src`.
+Pour le lancer directement depuis les sources, installez Electron 45.6.1 (par exemple `npm install -g electron@45.6.1`), puis lancez `electron .` dans `files/src`. Nibbler n'a alors pas de dossier `engines`.
 
 ## Utiliser Nibbler
 
@@ -50,8 +53,8 @@ Les libellés de menus ci-dessous sont ceux des menus en anglais, qui est la lan
 
 ### Premiers pas
 
-1. **Ajouter un moteur.** Engine > Choose engine..., puis sélectionnez l'exécutable de Lc0, de Stockfish ou de tout autre moteur UCI. Nibbler le mémorise dans `engines.json`. Pour Lc0, choisissez le réseau dans Engine > Weights, sauf si Lc0 en trouve déjà un de lui-même.
-2. **Choisir une limite de nœuds.** Dans ce fork, Nibbler la demande dès que vous ajoutez un moteur : Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Engine > Limit - normal.
+1. **Choisir un moteur.** Au premier lancement, Nibbler démarre l'un des moteurs qu'il fournit, ou sous macOS un moteur de Homebrew, et Engine > Choose known engine... affiche les autres (voir "Moteurs fournis"). Pour ajouter un autre moteur : Engine > Choose engine..., puis sélectionnez l'exécutable de Lc0, de Stockfish ou de tout autre moteur UCI. Nibbler le mémorise dans `engines.json`. Pour Lc0, choisissez le réseau dans Engine > Weights, sauf si Lc0 en trouve déjà un de lui-même.
+2. **Choisir une limite de nœuds.** Dans ce fork, Nibbler la demande la première fois qu'il démarre un moteur, et, au premier lancement, pour chacun des moteurs qu'il fournit, une boîte par moteur : Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Engine > Limit - normal.
 3. **Analyser.** Analysis > Go (Ctrl/Cmd+G) lance l'analyse, qui vous suit quand vous parcourez la partie ; Analysis > Halt (Ctrl/Cmd+H) l'arrête. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) garde le moteur sur la position qu'il analyse.
 4. **Charger une partie.** File > Open PGN... (Ctrl/Cmd+O), ou déposez un fichier PGN sur la fenêtre, ou copiez un PGN ou une FEN et utilisez File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Les parties peuvent aussi venir directement de Lichess : voir "Lichess".
 
@@ -258,9 +261,28 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 Ce ne sont pas des fonctionnalités que l'on active : ils changent ce avec quoi démarre une nouvelle installation, ou un nouveau moteur. Les valeurs que vous avez déjà ne sont pas modifiées.
 
-**Un nouveau moteur ne lance pas de recherche sans fin.** Dans le Nibbler officiel, un nouveau moteur n'a aucune limite : la première recherche ne s'arrête pas d'elle-même, et le moteur occupe le processeur jusqu'à ce que vous l'arrêtiez. Dans ce fork, un nouveau moteur démarre avec une limite de 1 nœud, de sorte qu'une recherche s'arrête aussitôt, et Nibbler vous demande la limite dès que vous ajoutez le moteur (Engine > Choose engine...) : cliquez sur une valeur, ou sur Unlimited pour retrouver le comportement officiel. Si vous fermez la boîte sans choisir (Échap), la limite reste à 1. Vous pouvez la modifier à tout moment dans Engine > Limit - normal. Un moteur déjà présent dans `engines.json` garde sa limite.
+**Un nouveau moteur ne lance pas de recherche sans fin.** Dans le Nibbler officiel, un nouveau moteur n'a aucune limite : la première recherche ne s'arrête pas d'elle-même, et le moteur occupe le processeur jusqu'à ce que vous l'arrêtiez. Dans ce fork, un nouveau moteur démarre avec une limite de 1 nœud, de sorte qu'une recherche s'arrête aussitôt, et Nibbler vous demande la limite dès que vous ajoutez le moteur (Engine > Choose engine...), et, au premier lancement, pour chacun des moteurs qu'il fournit (voir "Moteurs fournis") : cliquez sur une valeur, ou sur Unlimited pour retrouver le comportement officiel. Votre choix est enregistré aussitôt. Si vous fermez la boîte sans choisir (Échap), la limite reste à 1. Vous pouvez la modifier à tout moment dans Engine > Limit - normal. Un moteur déjà présent dans `engines.json` garde sa limite.
 
 **L'accélération matérielle de l'interface est désactivée sur une nouvelle installation.** Le réglage `disable_hw_accel` de `config.json` vaut désormais `true` par défaut, afin que Nibbler puisse être lancé et utilisé d'emblée sur de petites machines : la fenêtre est dessinée sans accélération matérielle (les moteurs ne sont pas concernés). Pour retrouver le comportement officiel, décochez Dev > Disable hardware acceleration for GUI, puis relancez Nibbler. Un `config.json` qui contient déjà ce réglage garde sa valeur : seule une nouvelle installation, ou un fichier sans ce réglage, reçoit la nouvelle valeur par défaut.
+
+## Moteurs fournis
+
+Les archives Windows et Linux contiennent des moteurs, pour que Nibbler puisse analyser dès son démarrage. Ce sont les versions officielles, inchangées, choisies parmi les moins exigeantes : n'importe quel processeur x64, sans carte graphique.
+
+| Archive | Moteurs | Dans le dossier `engines` |
+| --- | --- | --- |
+| Windows | Lc0 0.32.1, version CPU (DNNL), avec le réseau 791556 ; Stockfish 19 | `lc0`, `stockfish` |
+| Linux | Stockfish 19 | `stockfish` |
+
+* **Où.** Le dossier `engines` se trouve à côté de `nibbler.exe` sous Windows, et à côté de `nibbler` sous Linux (`/opt/nibbler/engines` avec `install.sh`). Son propre `engines.json` décrit les moteurs au format de l'`engines.json` du dossier de réglages, avec des chemins relatifs au dossier `engines` et un nom (`name`), affiché dans Engine > Choose known engine...
+* **Premier lancement.** Tant qu'aucun moteur n'a été choisi, Nibbler démarre le premier moteur de cette liste qui peut fonctionner : Lc0 sous Windows, Stockfish sous Linux. Il demande ensuite la limite de nœuds de chaque moteur de la liste qui peut fonctionner, une boîte par moteur, en commençant par celui qu'il a démarré (voir "Réglages par défaut plus sûrs") : il vous suffit ensuite d'en choisir un dans Engine > Choose known engine..., où chacun figure avec son nom et son dossier. Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler demande ces limites la première fois que vous choisissez ces moteurs. Un moteur que vous avez choisi n'est jamais remplacé.
+* **Lc0 sous Windows** a besoin du Microsoft Visual C++ Redistributable (x64). Sans lui, Nibbler démarre Stockfish à la place et indique les fichiers manquants. Microsoft le propose sur sa [page de téléchargement](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) ; une fois qu'il est installé, choisissez Lc0 dans Engine > Choose known engine... Une version plus ancienne du Redistributable peut être trop ancienne pour Lc0 : si Lc0 ne démarre toujours pas, installez la plus récente depuis la même page.
+* **Stockfish sous Linux** a besoin de glibc 2.35 ou plus récente (`ldd --version` affiche la vôtre).
+* **Vos propres moteurs et réseaux** fonctionnent comme avant : Engine > Choose engine... et Engine > Weights. Dans Engine > Choose known engine..., un clic droit retire les réglages d'un moteur fourni avec Nibbler, comme pour tout autre moteur, mais ce moteur reste dans la liste.
+* **Mises à jour.** Seules les versions stables des moteurs sont fournies, jamais une version candidate ni une version de développement. Nibbler ne met jamais à jour les moteurs qu'il fournit : une nouvelle version d'un moteur arrive avec une nouvelle version de ce fork. Les dossiers ne portent pas de numéro de version : un moteur garde donc ses réglages d'une version à l'autre quand la nouvelle version est installée au même endroit, comme le fait `install.sh`.
+* **macOS.** Aucun moteur n'est fourni avec la version macOS. Si [Homebrew](https://brew.sh/) a installé Lc0 ou Stockfish (`brew install lc0 stockfish`), Nibbler le démarre au premier lancement, Lc0 d'abord, et affiche les deux dans Engine > Choose known engine... : il les cherche dans `/opt/homebrew/bin` (Apple Silicon), puis dans `/usr/local/bin` (Intel). Homebrew les tient à jour, et leurs chemins ne changent pas : ils gardent donc leurs réglages. Sans eux, Nibbler démarre sans moteur, comme le Nibbler officiel.
+* **Licences et sources.** Lc0 et Stockfish sont des logiciels libres sous licence GPL v3, comme Nibbler. Le dossier `stockfish` contient la licence (`Copying.txt`) et les sources complètes de Stockfish, telles que le projet Stockfish les publie. Le dossier `lc0` contient la licence de Lc0 (`COPYING`), celles des bibliothèques qui l'accompagnent (DNNL sous licence Apache 2.0, mimalloc sous licence MIT), et les sources de Lc0 0.32.1 dans `lc0/src`.
+* **Provenance.** `release.sh` vérifie les archives officielles des moteurs contre les SHA256 de `files/scripts/engines.lock`, qui donne aussi leurs adresses officielles (voir "Construire votre propre version") : ce fork garantit d'où viennent les moteurs, pas la façon dont ils ont été construits.
 
 ## Vérifier une version
 
@@ -309,11 +331,20 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Relancez ensuite `git verify-tag v3.1.0`. Il doit annoncer une signature valide de `root@deuza.net` ; s'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
 
+Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Depuis la racine du clone :
+
+```bash
+mkdir -p files/scripts/engines_zipped
+awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
+	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
+```
+
 `files/scripts/release.sh` ensuite :
 
 * télécharge les archives officielles d'Electron indiquées dans `files/scripts/builder.py`, et les vérifie contre la liste des sommes de contrôle d'Electron ;
-* refuse de construire si `files/src` ou `files/res` diffèrent en quoi que ce soit du commit ;
-* lance `builder.py`, puis crée les archives et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
+* refuse de construire si `files/src`, `files/res`, `files/engines` ou `files/scripts/engines.lock` diffèrent en quoi que ce soit du commit ;
+* vérifie les archives des moteurs contre les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'une manque ou diffère ;
+* lance `builder.py`, range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0 récupérées par git au commit indiqué dans `engines.lock`, puis crée les archives et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
 
 Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archives sont identiques aux archives publiées, octet pour octet : les deux fichiers `SHA256SUMS` sont donc identiques eux aussi. Si vos versions de ces outils produisent une archive différente, comparez plutôt les contenus, qui doivent être identiques quels que soient les outils :
 
@@ -331,6 +362,8 @@ Le script a besoin de `git`, `curl`, `sha256sum`, `python3`, `zip`, de GNU `tar`
 Questions, signalements de bogues et suggestions : <github@deuza.net>.
 
 Nibbler a été créé par [rooklift](https://github.com/rooklift/nibbler) et est publié sous licence GPL-3.0, tout comme ce fork. Les ajouts de ce fork sont de DeuZa.
+
+Les moteurs fournis avec Nibbler sont l'œuvre de leurs propres projets, sous leurs propres licences (voir "Moteurs fournis") : Lc0 par le projet Leela Chess Zero, Stockfish par les développeurs de Stockfish.
 
 Les pièces viennent de Lichess (lichess.org). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 

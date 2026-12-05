@@ -1,0 +1,14 @@
+{
+	"/opt/homebrew/bin/lc0": {
+		"name": "Lc0 from Homebrew"
+	},
+	"/opt/homebrew/bin/stockfish": {
+		"name": "Stockfish from Homebrew"
+	},
+	"/usr/local/bin/lc0": {
+		"name": "Lc0 from Homebrew"
+	},
+	"/usr/local/bin/stockfish": {
+		"name": "Stockfish from Homebrew"
+	}
+}
