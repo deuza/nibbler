@@ -33,6 +33,7 @@ try {
 // Requires.........................................................
 
 const background = require("./modules/background");
+const bundled_engines = require("./modules/bundled_engines");
 const child_process = require("child_process");
 const config_io = require("./modules/config_io");
 const custom_uci = require("./modules/custom_uci");

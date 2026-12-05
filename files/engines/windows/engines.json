@@ -1,0 +1,9 @@
+{
+	"lc0/lc0.exe": {
+		"name": "Lc0 0.32.1 for CPU, bundled with Nibbler",
+		"requires": ["MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll", "VCOMP140.DLL"]
+	},
+	"stockfish/stockfish.exe": {
+		"name": "Stockfish 19, bundled with Nibbler"
+	}
+}

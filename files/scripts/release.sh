@@ -14,8 +14,14 @@
 #      user's Mac, names the same two versions.
 #   2. Downloads the official Electron archives for Windows and Linux (x64),
 #      with Electron's own SHA256SUMS list, and checks them against it.
-#   3. Runs builder.py, which assembles the Windows and Linux versions.
-#   4. Normalises what could differ from one build to another (dates, file
+#   3. Checks the official archives of the engines that come with Nibbler,
+#      placed beforehand in files/scripts/engines_zipped/, against the SHA256
+#      of files/scripts/engines.lock. It never downloads them.
+#   4. Runs builder.py, which assembles the Windows and Linux versions, then
+#      puts the engines in an engines folder next to the executable, with the
+#      engines.json of the platform (files/engines) and, for Lc0, its sources,
+#      fetched with git at the commit given in engines.lock.
+#   5. Normalises what could differ from one build to another (dates, file
 #      permissions, file order, owners) and creates:
 #          files/scripts/dist/nibbler-<version>-windows.zip
 #          files/scripts/dist/nibbler-<version>-linux.tar.gz
@@ -61,12 +67,15 @@ repo_dir=$(cd "$script_dir/../.." && pwd)
 [ -f "$repo_dir/files/src/package.json" ] || die "cannot find files/src/package.json from $script_dir"
 cd "$repo_dir"
 
-# builder.py copies files/src and files/res as they are on disk: any file that
-# is not exactly the committed one (modified, untracked or ignored) would end
-# up in the archives without being part of the commit.
-if [ -n "$(git status --porcelain --ignored -- files/src files/res)" ]; then
-	git status --short --ignored -- files/src files/res >&2
-	die "files/src or files/res differ from the commit (see above): build from a clean checkout"
+# builder.py copies files/src and files/res as they are on disk, and this
+# script adds what files/engines and engines.lock describe: any file that is
+# not exactly the committed one (modified, untracked or ignored) would end up
+# in the archives without being part of the commit.
+committed="files/src files/res files/engines files/scripts/engines.lock"
+# shellcheck disable=SC2086 # $committed is a list of paths without spaces.
+if [ -n "$(git status --porcelain --ignored -- $committed)" ]; then
+	git status --short --ignored -- $committed >&2
+	die "$committed must not differ from the commit (see above): build from a clean checkout"
 fi
 
 version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' files/src/package.json)
@@ -128,6 +137,23 @@ for platform in win32-x64 linux-x64; do
 	info "$archive matches Electron's SHA256SUMS"
 done
 
+# Engines that come with Nibbler: the maintainer places their official archives
+# in engines_zipped (ignored by git), and this script only checks them against
+# the SHA256 of engines.lock. A missing or different archive stops the build.
+engines_lock=$script_dir/engines.lock
+engines_zip_dir=$script_dir/engines_zipped
+[ -f "$engines_lock" ] || die "cannot find $engines_lock"
+
+while read -r kind platform target value url; do
+	[ "$kind" = archive ] || continue
+	archive=${url##*/}
+	[ -f "$engines_zip_dir/$archive" ] ||
+		die "$archive is not in $engines_zip_dir: place the official archive there ($url)"
+	printf '%s  %s\n' "$value" "$engines_zip_dir/$archive" | sha256sum -c --quiet - ||
+		die "$archive does not match its SHA256 in engines.lock ($platform, $target)"
+	info "$archive matches engines.lock"
+done <"$engines_lock"
+
 # Fresh build directory, then builder.py.
 cd "$repo_dir"
 dist_dir=$script_dir/dist
@@ -137,6 +163,80 @@ python3 "$script_dir/builder.py"
 
 windows=nibbler-$version-windows
 linux=nibbler-$version-linux
+
+# The engines folder of each build, next to the executable, in the order of
+# engines.lock. An archive is unpacked by python3 (zip, with the zipfile module)
+# or tar (tar.gz); if all it holds is a single folder, that folder becomes
+# engines/<folder>. Then the engines.json of the platform, whose entries must
+# all exist.
+for platform in windows linux; do
+	build=nibbler-$version-$platform
+	engines_dir=$dist_dir/$build/engines
+	[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
+	mkdir "$engines_dir"
+	while read -r kind for_platform target value url; do
+		case $kind in
+		'' | '#'*) continue ;;
+		esac
+		[ "$for_platform" = "$platform" ] || continue
+		case $kind in
+		archive)
+			archive=${url##*/}
+			info "Unpacking $archive into $build/engines/$target"
+			unpack_dir=$dist_dir/unpack.tmp
+			rm -rf "$unpack_dir"
+			mkdir "$unpack_dir"
+			case $archive in
+			*.zip)
+				python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' \
+					"$engines_zip_dir/$archive" "$unpack_dir" || die "cannot unpack $archive"
+				;;
+			*.tar.gz)
+				tar -xzf "$engines_zip_dir/$archive" -C "$unpack_dir" || die "cannot unpack $archive"
+				;;
+			*)
+				die "engines.lock: cannot unpack $archive (only .zip and .tar.gz)"
+				;;
+			esac
+			python3 -I -c 'import os, sys
+src, dest = sys.argv[1], sys.argv[2]
+names = os.listdir(src)
+if len(names) == 1 and os.path.isdir(os.path.join(src, names[0])):
+    os.rename(os.path.join(src, names[0]), dest)
+    os.rmdir(src)
+else:
+    os.rename(src, dest)' "$unpack_dir" "$engines_dir/$target" || die "cannot move $archive into $build/engines/$target"
+			;;
+		rename)
+			[ -f "$engines_dir/$target" ] || die "engines.lock: $build/engines/$target does not exist"
+			mv "$engines_dir/$target" "$(dirname "$engines_dir/$target")/$value"
+			;;
+		source)
+			info "Fetching the sources of $build/engines/$target, commit $value"
+			source_git=$dist_dir/source.git
+			rm -rf "$source_git"
+			git init -q --bare "$source_git"
+			git --git-dir="$source_git" fetch -q --depth 1 "$url" "$value" ||
+				die "cannot fetch commit $value from $url"
+			mkdir -p "$engines_dir/$target"
+			git --git-dir="$source_git" archive "$value" | tar -xf - -C "$engines_dir/$target" ||
+				die "cannot extract commit $value into $build/engines/$target"
+			rm -rf "$source_git"
+			;;
+		*)
+			die "engines.lock: unknown step '$kind'"
+			;;
+		esac
+	done <"$engines_lock"
+	cp "files/engines/$platform/engines.json" "$engines_dir/engines.json"
+	python3 -I -c 'import json, os, sys
+folder = sys.argv[1]
+for key in json.load(open(os.path.join(folder, "engines.json"))):
+    if not os.path.isabs(key) and not os.path.isfile(os.path.join(folder, key)):
+        sys.exit("engines.json names " + key + ", which is not in " + folder)' "$engines_dir" ||
+		die "the engines.json of $platform does not match engines.lock"
+done
+
 for build in "$windows" "$linux"; do
 	[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
 	# Same permissions whatever the umask of the clone: read for everyone,

@@ -18,6 +18,7 @@ function NewHub() {
 	hub.pgndata = null;									// Object representing the loaded PGN file.
 	hub.engine_choices = [];							// Made by show_fast_engine_chooser() when needed.
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
+	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
 	hub.fullbox_web_link = null;						// Web link which can be clicked on in the config editor.
 	hub.pgn_choices_start = 0;							// Where we are in the PGN Chooser screen.
@@ -1400,7 +1401,7 @@ let hub_props = {
 		if (this.engine_start(filename)) {
 			config.path = filename;
 		} else {
-			alert("Failed to start this engine.");
+			alert(this.missing_files_text(filename) || "Failed to start this engine.");
 			this.engine.send_ack_engine();
 		}
 	},
@@ -1411,9 +1412,68 @@ let hub_props = {
 		if (this.engine_start(config.path)) {
 			// pass
 		} else {
-			alert("Failed to restart the engine.");
+			alert(this.missing_files_text(config.path) || "Failed to restart the engine.");
 			this.engine.send_ack_engine();
 		}
+	},
+
+	start_bundled_engine: function() {
+
+		// Fork: called at startup when no engine has been chosen yet (empty config.path). Starts the first engine that
+		// came with Nibbler and can run here (see bundled_engines.js), and makes it the chosen engine, as switch_engine()
+		// does. An engine that lacks a runtime is skipped, and the reason is shown after the start, since a successful
+		// engine_start() clears the log. The node limit of each other engine that can run is then asked, one box per
+		// engine, after the box of the engine started, so that they are ready when chosen (see show_next_node_limit_chooser()).
+
+		let skipped = [];
+		let tried = false;
+		let started = false;
+
+		for (let o of bundled_engines.list()) {
+			if (bundled_engines.missing_files(o.filepath).length > 0) {
+				skipped.push(o.filepath);
+				continue;
+			}
+			if (started) {
+				if (!engineconfig[o.filepath]) {
+					this.node_limit_queue.push(o.filepath);
+				}
+				continue;
+			}
+			tried = true;
+			if (this.engine_start(o.filepath, true)) {
+				config.path = o.filepath;
+				started = true;
+			}
+		}
+
+		if (!tried) {
+			this.engine_start(config.path, true);			// Nothing could be started: the usual "Engine not found" message.
+		}
+
+		for (let filepath of skipped) {
+			this.err_receive(`<span class="blue">${SafeStringHTML(this.missing_files_text(filepath))}</span>`);
+			this.err_receive("");
+		}
+
+		if (fullbox.style.display !== "block") {			// No box for the engine started, which already had its entry
+			this.show_next_node_limit_chooser();
+		}
+	},
+
+	missing_files_text: function(filepath) {
+
+		// Fork: why an engine that came with Nibbler cannot start on this machine, or "" (see bundled_engines.js).
+
+		let missing = bundled_engines.missing_files(filepath);
+
+		if (missing.length === 0) {
+			return "";
+		}
+
+		let name = bundled_engines.name(filepath) || path.basename(filepath);
+
+		return `${name}: Windows does not have ${missing.join(", ")}. ${messages.bundled_engine_runtime}`;
 	},
 
 	engine_start: function(filepath, blue_fail) {
@@ -1426,7 +1486,17 @@ let hub_props = {
 			return false;
 		}
 
-		let args = engineconfig[filepath] ? engineconfig[filepath].args : [];
+		// Fork: an engine that came with Nibbler, but lacks a runtime on this machine, would die at once without a word.
+
+		if (bundled_engines.missing_files(filepath).length > 0) {
+			if (blue_fail && !load_err1 && !load_err2) {
+				this.err_receive(`<span class="blue">${SafeStringHTML(this.missing_files_text(filepath))}</span>`);
+				this.err_receive("");
+			}
+			return false;
+		}
+
+		let args = engineconfig[filepath] ? engineconfig[filepath].args : bundled_engines.newentry(filepath).args;
 
 		let new_engine = NewEngine(this);
 		let success = new_engine.setup(filepath, args, this);
@@ -1445,7 +1515,7 @@ let hub_props = {
 		let new_entry = false;
 
 		if (!engineconfig[this.engine.filepath]) {
-			engineconfig[this.engine.filepath] = engineconfig_io.newentry();
+			engineconfig[this.engine.filepath] = bundled_engines.newentry(this.engine.filepath);		// Fork: newentry(), plus the settings of an engine that came with Nibbler
 			console.log(`Creating new entry in engineconfig for ${filepath}`);
 			new_entry = true;
 		}
@@ -2307,8 +2377,8 @@ let hub_props = {
 						this.show_fast_engine_chooser();
 					}
 				} else {									// Any other click
+					this.hide_fullbox();					// Fork: first, so that the node limit box of a new engine stays open
 					this.switch_engine(filepath);
-					this.hide_fullbox();
 				}
 			}
 			return;
@@ -2319,10 +2389,14 @@ let hub_props = {
 		n = EventPathN(event, "node_limit_chooser_");
 		if (typeof n === "number") {
 			if (event.button !== 2) {											// Right-click does nothing
-				if (this.engine.filepath === this.node_limit_chooser_path) {	// Not if the engine has changed since the box was shown
+				if (this.engine.filepath === this.node_limit_chooser_path) {	// The box is for the running engine
 					this.set_node_limit(n);										// 0 (Unlimited) becomes null
+				} else if (engineconfig[this.node_limit_chooser_path]) {		// Fork: an engine not running, such as one that came with Nibbler
+					engineconfig[this.node_limit_chooser_path].search_nodes = n > 0 ? n : null;
 				}
-				this.hide_fullbox();
+				this.save_config();												// Fork: the answer is written at once, not only at quit,
+				this.save_engineconfig();										// before the next box makes the entry of the next engine
+				this.show_next_node_limit_chooser();							// Fork: the next box of the first start, if any, else hides this one
 			}
 			return;
 		}
@@ -2985,7 +3059,17 @@ let hub_props = {
 
 		let divs = [];
 
-		for (let filepath of Object.keys(engineconfig)) {
+		// Fork: the engines that came with Nibbler are listed even before their first use, which creates their entry.
+
+		let filepaths = Object.keys(engineconfig);
+
+		for (let o of bundled_engines.list()) {
+			if (filepaths.includes(o.filepath) === false) {
+				filepaths.push(o.filepath);
+			}
+		}
+
+		for (let filepath of filepaths) {
 
 			if (filepath === "") {
 				continue;
@@ -2996,8 +3080,11 @@ let hub_props = {
 			let dirname = SafeStringHTML(path.dirname(filepath));
 			let basename = SafeStringHTML(path.basename(filepath));
 
+			let name = bundled_engines.name(filepath);
+			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
+
 			divs.push(`<div class="enginechooser" id="engine_chooser_${this.engine_choices.length}"><span class="gray">${dirname}</span>` +
-					  `<br>    ${basename}${ac}</div>`);
+					  `<br>    ${basename}${nm}${ac}</div>`);
 
 			this.engine_choices.push(filepath);					// After the above calc using length
 		}
@@ -3012,20 +3099,24 @@ let hub_props = {
 		this.show_fullbox();
 	},
 
-	show_node_limit_chooser: function() {
+	show_node_limit_chooser: function(filepath) {
 
-		// Shown by engine_start() when it has just made a new entry in engineconfig, which has a node limit of 1.
+		// Shown by engine_start() when it has just made a new entry in engineconfig, which has a node limit of 1, and
+		// (fork) by show_next_node_limit_chooser(), with the path of an engine that came with Nibbler, not running yet.
 		// Closing the box without a click (Escape, or a search starting) just leaves that limit as it is.
 
-		this.node_limit_chooser_path = this.engine.filepath;
+		this.node_limit_chooser_path = filepath || this.engine.filepath;
 
-		let dirname = SafeStringHTML(path.dirname(this.engine.filepath));
-		let basename = SafeStringHTML(path.basename(this.engine.filepath));
+		let dirname = SafeStringHTML(path.dirname(this.node_limit_chooser_path));
+		let basename = SafeStringHTML(path.basename(this.node_limit_chooser_path));
+
+		let name = bundled_engines.name(this.node_limit_chooser_path);		// Fork: the name of an engine that came with Nibbler
+		let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
 
 		let divs = [];
 
 		divs.push(`<div class="infoline green">Node limit for this new engine:<br><span class="gray">${dirname}</span>` +
-				  `<br>    ${basename}</div>`);
+				  `<br>    ${basename}${nm}</div>`);
 
 		divs.push(`<div class="infoline">Click a value. Unlimited means that a search never stops by itself.<br>` +
 				  `Closing this box (Escape) keeps 1, so that a search stops at once.<br>` +
@@ -3037,6 +3128,26 @@ let hub_props = {
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+	},
+
+	show_next_node_limit_chooser: function() {
+
+		// Fork: on the first start, the node limit of the engines that came with Nibbler and are not running is asked in
+		// turn, one box per engine (see start_bundled_engine()). A click in a box shows the next one; closing a box
+		// without a click ends the sequence (see hide_fullbox()). The entry is made when its box shows, as engine_start()
+		// does for a new engine, so that closing the box keeps 1, as the box says.
+
+		while (this.node_limit_queue.length > 0) {
+			let filepath = this.node_limit_queue.shift();
+			if (!engineconfig[filepath]) {
+				engineconfig[filepath] = bundled_engines.newentry(filepath);
+				console.log(`Creating new entry in engineconfig for ${filepath}`);
+				this.show_node_limit_chooser(filepath);
+				return;
+			}
+		}
+
+		this.hide_fullbox();
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -3070,6 +3181,7 @@ let hub_props = {
 	hide_fullbox: function() {
 		this.fullbox_config_item = null;
 		this.fullbox_web_link = null;
+		this.node_limit_queue = [];				// Fork: closing a box ends the node limit boxes of the first start
 		fullbox.style.display = "none";
 	},
 

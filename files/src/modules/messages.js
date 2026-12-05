@@ -36,6 +36,10 @@ Engine menu. You might also need to locate the weights (neural network) file.`;
 exports.engine_failed_to_start = `Engine failed to start.`;
 
 
+exports.bundled_engine_runtime = `These files come with the Microsoft Visual C++ Redistributable (x64), which \
+Microsoft provides on its website. Once it is installed, choose this engine in Engine > Choose known engine...`;
+
+
 exports.uncaught_exception = `There may have been an uncaught exception. If you \
 could open the dev tools and the console tab therein, and report the contents to \
 the author (ideally with a screenshot) that would be grand.`;

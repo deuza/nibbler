@@ -1,0 +1,30 @@
+# Engines that release.sh puts in the Windows and Linux archives of Nibbler,
+# in an engines folder next to the executable (see the README, "Engines
+# included", and files/engines/<platform>/engines.json).
+#
+# The maintainer chooses the versions, always stable releases (never a release
+# candidate nor a development build), and places each archive below, under its
+# official name, in files/scripts/engines_zipped/ before running release.sh.
+# release.sh never downloads an engine: it checks each archive against its
+# SHA256 and stops if one is missing or differs.
+#
+# One line per step, in this order:
+#
+# archive <platform> <folder in engines/> <SHA256> <official URL>
+#     Unpacks the archive into that folder. A single top folder in the archive
+#     is dropped.
+# rename <platform> <file in engines/> <new name>
+#     Gives the executable a name that does not change from one version to the
+#     next, so that its path, and its entry in engines.json, survive updates.
+# source <platform> <folder in engines/> <commit> <git URL>
+#     Puts the sources of that commit (git archive) in that folder, for an
+#     engine whose archive has none. Fetched by release.sh with git, which
+#     checks them against the commit.
+
+archive windows lc0 b9cfcfbd3dabffbfd452f6e8e087c22273721bef48eba19640b6d92006c142f5 https://github.com/LeelaChessZero/lc0/releases/download/v0.32.1/lc0-v0.32.1-windows-cpu-dnnl.zip
+source windows lc0/src fd71a2d921b689c5f479d3227c3806c8e272d9c5 https://github.com/LeelaChessZero/lc0.git
+source windows lc0/src/libs/lczero-common b326b154221a6eb91977bdccf11d6f89e8547875 https://github.com/LeelaChessZero/lczero-common.git
+archive windows stockfish 3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7 https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip
+rename windows stockfish/stockfish-windows-x86-64-universal.exe stockfish.exe
+archive linux stockfish 9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz
+rename linux stockfish/stockfish-linux-x86-64-universal stockfish

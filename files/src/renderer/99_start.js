@@ -12,7 +12,12 @@ Log("===========================================================================
 Log(`Nibbler startup at ${new Date().toUTCString()}`);
 
 let hub = NewHub();
-hub.engine_start(config.path, true);
+
+if (!config.path && bundled_engines.list().length > 0) {
+	hub.start_bundled_engine();				// Fork: no engine chosen yet, so start one that came with Nibbler.
+} else {
+	hub.engine_start(config.path, true);
+}
 
 if (load_err1) {
 	hub.err_receive(`<span class="blue">While loading config.json: ${load_err1}</span>`);

@@ -23,10 +23,11 @@ This repository is a maintained fork of [rooklift/nibbler](https://github.com/ro
 * the **opening book reloaded at startup**;
 * **games loaded from Lichess**: your 100 most recent games (with your Lichess API token), or a single game from its URL or its ID;
 * two **fixes to the PGN export**;
+* **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed;
 * two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface;
 * **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key.
 
-**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler, except for two safe defaults and two additional entries in the File menu, described below: you switch on what you want from the menus, and nothing else changes.
+**Every new feature is optional and off by default.** Out of the box, this fork looks and behaves like the official Nibbler, except for two safe defaults, the engines it comes with and two additional entries in the File menu, all described below: you switch on what you want from the menus, and nothing else changes.
 
 ![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
 
@@ -40,9 +41,11 @@ The archives are attached to each release, in the [Releases](https://github.com/
 * **Linux**: `nibbler-3.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.1.0-linux.tar.gz` and run `nibbler-3.1.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`). The script checks the archive against the `SHA256SUMS` list of the release, but it does not check the OpenPGP signature of that list: see "Verifying a release". The menu entry it creates starts Nibbler with `--no-sandbox`, a Chromium option that turns off the sandbox of the browser engine.
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
 
+The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included".
+
 The fork uses the same settings folder as the official Nibbler, so your existing `config.json` and `engines.json` (engines, weights, options) are picked up as they are. The Dev menu shows you where they are (Dev > Show config.json, Dev > Show engines.json).
 
-To run it straight from the sources instead, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`.
+To run it straight from the sources instead, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`. Nibbler then has no `engines` folder.
 
 ## Using Nibbler
 
@@ -50,8 +53,8 @@ The menu names below are those of the English menus, which are the default.
 
 ### First steps
 
-1. **Add an engine.** Engine > Choose engine..., then select the executable of Lc0, Stockfish or any other UCI engine. Nibbler remembers it in `engines.json`. For Lc0, choose the network in Engine > Weights, unless Lc0 already finds one by itself.
-2. **Choose a node limit.** In this fork, Nibbler asks for it as soon as you add an engine: Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
+1. **Choose an engine.** On the first start, Nibbler starts one of the engines it comes with, or on macOS an engine of Homebrew, and Engine > Choose known engine... lists the others (see "Engines included"). To add another engine: Engine > Choose engine..., then select the executable of Lc0, Stockfish or any other UCI engine. Nibbler remembers it in `engines.json`. For Lc0, choose the network in Engine > Weights, unless Lc0 already finds one by itself.
+2. **Choose a node limit.** In this fork, Nibbler asks for it the first time it starts an engine, and on the first start for each of the engines it comes with, one box per engine: Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
 3. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game; Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing.
 4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Games can also come straight from Lichess: see "Lichess".
 
@@ -258,9 +261,28 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 These two are not features you switch on: they change what a new installation, or a new engine, starts with. The values you already have are not changed.
 
-**A new engine does not start an endless search.** In the official Nibbler, a new engine has no limit: the first search never ends by itself, and the engine keeps using the CPU until you halt it. In this fork, a new engine starts with a limit of 1 node, so that a search stops at once, and Nibbler asks for the limit as soon as you add the engine (Engine > Choose engine...): click a value, or Unlimited to get the official behaviour. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
+**A new engine does not start an endless search.** In the official Nibbler, a new engine has no limit: the first search never ends by itself, and the engine keeps using the CPU until you halt it. In this fork, a new engine starts with a limit of 1 node, so that a search stops at once, and Nibbler asks for the limit as soon as you add the engine (Engine > Choose engine...), and on the first start for each of the engines it comes with (see "Engines included"): click a value, or Unlimited to get the official behaviour. Your choice is saved at once. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
 
 **Hardware acceleration of the interface is off on a new installation.** The `disable_hw_accel` setting of `config.json` now defaults to `true`, so that Nibbler can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To get the official behaviour back, untick Dev > Disable hardware acceleration for GUI and restart Nibbler. A `config.json` that already has this setting keeps its value: only a new installation, or a file without the setting, gets the new default.
+
+## Engines included
+
+The Windows and Linux archives come with engines, so that Nibbler can analyse as soon as it starts. They are the official builds, unchanged, chosen among those that need the least: any x64 processor, no graphics card.
+
+| Archive | Engines | In the `engines` folder |
+| --- | --- | --- |
+| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556; Stockfish 19 | `lc0`, `stockfish` |
+| Linux | Stockfish 19 | `stockfish` |
+
+* **Where.** The `engines` folder is next to `nibbler.exe` on Windows, and next to `nibbler` on Linux (`/opt/nibbler/engines` with `install.sh`). Its own `engines.json` lists the engines in the format of the `engines.json` of the settings folder, with paths relative to the `engines` folder and a `name`, shown in Engine > Choose known engine...
+* **First start.** When no engine has been chosen yet, Nibbler starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see "Safe defaults"): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler asks for those limits the first time you choose those engines. An engine you have chosen is never replaced.
+* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist); once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
+* **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
+* **Your own engines and networks** work as before: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler, as for any other engine, but that engine stays in the list.
+* **Updates.** Only stable releases of the engines are included, never a release candidate nor a development build. Nibbler never updates the engines it comes with: a new version of an engine comes with a new release of this fork. The folders have no version number, so an engine keeps its settings from one release to the next when the new release is installed in the same place, as `install.sh` does.
+* **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine...: it looks in `/opt/homebrew/bin` (Apple Silicon), then in `/usr/local/bin` (Intel). Homebrew keeps them up to date, and their paths do not change, so they keep their settings. Without them, Nibbler starts without an engine, as the official Nibbler does.
+* **Licences and sources.** Lc0 and Stockfish are free software under the GPL v3, like Nibbler. The `stockfish` folder holds the licence (`Copying.txt`) and the complete sources of Stockfish, as the Stockfish project publishes them. The `lc0` folder holds the licence of Lc0 (`COPYING`), those of the libraries it comes with (DNNL under the Apache 2.0 licence, mimalloc under the MIT licence), and the sources of Lc0 0.32.1 in `lc0/src`.
+* **Provenance.** `release.sh` checks the official archives of the engines against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses (see "Build it yourself"): this fork vouches for where the engines come from, not for how they were built.
 
 ## Verifying a release
 
@@ -309,11 +331,20 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Then run `git verify-tag v3.1.0` again. It must report a good signature from `root@deuza.net`; if it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
 
+If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. From the root of the clone:
+
+```bash
+mkdir -p files/scripts/engines_zipped
+awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
+	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
+```
+
 `files/scripts/release.sh` then:
 
 * downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums;
-* refuses to build if `files/src` or `files/res` differ in any way from the commit;
-* runs `builder.py`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
+* refuses to build if `files/src`, `files/res`, `files/engines` or `files/scripts/engines.lock` differ in any way from the commit;
+* checks the archives of the engines against the SHA256 of `files/scripts/engines.lock`, and stops if one is missing or differs;
+* runs `builder.py`, puts the engines in the `engines` folder of each build, with the sources of Lc0 fetched by git at the commit given in `engines.lock`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
 
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead; they must be identical whatever the tools:
 
@@ -331,6 +362,8 @@ The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar` and `gz
 Questions, bug reports and suggestions: <github@deuza.net>.
 
 Nibbler was created by [rooklift](https://github.com/rooklift/nibbler) and is released under the GPL-3.0 licence, like this fork. The additions of this fork are by DeuZa.
+
+The engines that come with Nibbler are the work of their own projects, under their own licences (see "Engines included"): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
 
 The pieces are from Lichess (lichess.org). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
