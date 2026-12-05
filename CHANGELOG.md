@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-05
+
 ### Added
 
 - Load my Lichess games is now a submenu of seven types of games, those of the game tabs of a Lichess profile: All, Rated, Wins, Losses, Draws, Bookmarked and Imported. Nibbler first asks how many games to load, 100 by default, with no upper limit. Wins and Losses use a filter of Lichess that its API documentation does not list, so Nibbler checks the result of each game again. Lichess has no filter for draws: Draws keeps the draws among the latest games asked for. Bookmarked and Imported load the bookmarked and the imported games of the account; Lichess always sends all the imported games, and Nibbler keeps the number asked for. The variants that Nibbler cannot play are left out of all seven. In the lists of games that come from Lichess, each line starts with the date and time the game started, in the time zone of the computer (for an imported game: the date of its PGN, or else the time of the import).
@@ -30,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Load Lichess game from clipboard no longer takes seven pages of Lichess whose name has the shape of a game ID (`lichess.org/analysis`, `/features`, `/insights`, `/practice`, `/streamer`, `/timeline` and `/training`) for games: it says that the clipboard does not contain a Lichess game, instead of asking Lichess for a game that does not exist.
 - The blue "Loading..." message of the two Lichess commands lasted 5 seconds whatever happened: it stayed after an error, and it disappeared before the end of a slow download. It now stays until Lichess has answered, and goes away as soon as the command ends.
 - Load my Lichess games: an answer of Lichess about the owner of the token that cannot be read now gives "Lichess sent a reply that Nibbler cannot read." instead of a technical error.
+- `files/src/package-lock.json`, which goes into the archives, still gave the version 2.5.9 inherited from the official Nibbler; it now gives the version of the release, as `package.json` does.
 
 ## [3.1.0] - 2026-12-04
 

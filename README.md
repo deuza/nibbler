@@ -35,10 +35,10 @@ This repository is a maintained fork of [rooklift/nibbler](https://github.com/ro
 
 ## Installation
 
-The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler/releases) section of this repository. For version 3.1.0:
+The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler/releases) section of this repository. For version 3.2.0:
 
-* **Windows**: `nibbler-3.1.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
-* **Linux**: `nibbler-3.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.1.0-linux.tar.gz` and run `nibbler-3.1.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`). The script checks the archive against the `SHA256SUMS` list of the release, but it does not check the OpenPGP signature of that list: see "Verifying a release". The menu entry it creates starts Nibbler with `--no-sandbox`, a Chromium option that turns off the sandbox of the browser engine.
+* **Windows**: `nibbler-3.2.0-windows.zip`. Extract it anywhere and run `nibbler.exe`.
+* **Linux**: `nibbler-3.2.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-3.2.0-linux.tar.gz` and run `nibbler-3.2.0-linux/nibbler`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler` with a menu entry (it needs `sudo`). The script checks the archive against the `SHA256SUMS` list of the release, but it does not check the OpenPGP signature of that list: see "Verifying a release". The menu entry it creates starts Nibbler with `--no-sandbox`, a Chromium option that turns off the sandbox of the browser engine.
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
 
 The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included".
@@ -316,7 +316,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-3.1.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
+`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-3.2.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
 
 gpg may add a warning that the key "is not certified with a trusted signature". It does not concern the signature, which is valid: it means that nothing on your machine yet states that this key really belongs to the maintainer, since anyone can create a key with any name. That is what the fingerprint is for. Compare the one shown by gpg with the one above, which is also given in the release notes. If they match and you have an OpenPGP key of your own, you can certify this key on your machine only, and the warning goes away:
 
@@ -333,8 +333,8 @@ You don't have to take the archives on trust either: you can build them yourself
 ```bash
 git clone https://github.com/deuza/nibbler.git
 cd nibbler
-git verify-tag v3.1.0
-git checkout v3.1.0
+git verify-tag v3.2.0
+git checkout v3.2.0
 sh files/scripts/release.sh
 ```
 
@@ -344,7 +344,7 @@ sh files/scripts/release.sh
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Then run `git verify-tag v3.1.0` again. It must report a good signature from `root@deuza.net`; if it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
+Then run `git verify-tag v3.2.0` again. It must report a good signature from `root@deuza.net`; if it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
 
 If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. From the root of the clone:
 
@@ -365,8 +365,8 @@ Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are id
 
 ```bash
 mkdir published mine
-tar -xzf /path/to/the/downloaded/nibbler-3.1.0-linux.tar.gz -C published
-tar -xzf files/scripts/dist/nibbler-3.1.0-linux.tar.gz -C mine
+tar -xzf /path/to/the/downloaded/nibbler-3.2.0-linux.tar.gz -C published
+tar -xzf files/scripts/dist/nibbler-3.2.0-linux.tar.gz -C mine
 diff -r published mine && echo "Identical contents"
 ```
 
