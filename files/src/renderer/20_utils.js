@@ -711,6 +711,57 @@ function LichessGameID(s) {			// If s is the URL or the ID of a Lichess game, re
 	return m ? m[1] : null;
 }
 
+function LichessGameInProgress(o) {		// Whether a game in the JSON of Lichess is still being played. A game imported on Lichess never is.
+	return (o.status === "created" || o.status === "started") && o.source !== "import";
+}
+
+function LichessUnplayableVariant(s) {	// Whether s is a Lichess variant that Nibbler can't play, given by its JSON key or its PGN name.
+	if (typeof s !== "string") {
+		return false;
+	}
+	let key = s.toLowerCase().replace(/[^a-z]/g, "");						// "King of the Hill" and "kingOfTheHill" both give kingofthehill
+	return ["antichess", "atomic", "crazyhouse", "horde", "kingofthehill", "racingkings", "threecheck"].includes(key);
+}
+
+function LichessResultFor(o, user_id) {	// "win", "loss" or "draw" for the user, for a game in the JSON of Lichess. Otherwise null.
+
+	let result = PGNTagValue(o.pgn, "Result");								// The result that Nibbler shows, from the PGN.
+
+	if (result === "1/2-1/2") {
+		return "draw";
+	}
+
+	let color = null;
+
+	for (let c of ["white", "black"]) {
+		let p = o.players ? o.players[c] : null;
+		if (p && p.user && typeof p.user.id === "string" && p.user.id.toLowerCase() === user_id.toLowerCase()) {
+			color = c;
+		}
+	}
+
+	if (!color || (result !== "1-0" && result !== "0-1")) {
+		return null;
+	}
+
+	return ((result === "1-0") === (color === "white")) ? "win" : "loss";
+}
+
+function PGNTagValue(pgn, tag) {		// The value of a tag in the text of one PGN game, or null. Escaped quotes are not handled.
+	let m = pgn.match(new RegExp(`^\\[${tag}\\s+"([^"]*)"\\]`, "m"));
+	return m ? m[1] : null;
+}
+
+function SplitPGNGames(s) {				// The games of a PGN text, cut where NewFastPGNLoader() cuts them: at a [ that starts a line after an empty line.
+	let ret = [];
+	for (let game of s.replace(/\r\n/g, "\n").split(/\n\n(?=\[)/)) {
+		if (game.trim() !== "") {
+			ret.push(game);
+		}
+	}
+	return ret;
+}
+
 function FileExceedsGigabyte(filename, multiplier = 1) {
 	try {
 		let filesize = fs.statSync(filename).size;

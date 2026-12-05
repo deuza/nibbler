@@ -437,9 +437,71 @@ function menu_build() {
 				},
 				{
 					label: translate.t("Load my Lichess games"),
-					click: () => {
-						win.webContents.send("call", "load_lichess_games");
-					}
+					submenu: [
+						{
+							label: translate.t("All"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["all"]
+								});
+							}
+						},
+						{
+							label: translate.t("Rated"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["rated"]
+								});
+							}
+						},
+						{
+							label: translate.t("Wins"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["wins"]
+								});
+							}
+						},
+						{
+							label: translate.t("Losses"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["losses"]
+								});
+							}
+						},
+						{
+							label: translate.t("Draws"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["draws"]
+								});
+							}
+						},
+						{
+							label: translate.t("Bookmarked"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["bookmarked"]
+								});
+							}
+						},
+						{
+							label: translate.t("Imported"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["imported"]
+								});
+							}
+						},
+					]
 				},
 				{
 					type: "separator"

@@ -21,7 +21,7 @@ Ce dépôt est un fork maintenu de [rooklift/nibbler](https://github.com/rooklif
 * les **coordonnées** sur l'échiquier ;
 * des **évaluations qui survivent à l'enregistrement et à la réouverture d'un PGN** (`[%eval]`) ;
 * le **livre d'ouverture rechargé au démarrage** ;
-* des **parties chargées depuis Lichess** : vos 100 dernières parties (avec votre jeton d'API Lichess), ou une seule à partir de son URL ou de son identifiant ;
+* des **parties chargées depuis Lichess** : vos dernières parties, toutes ou seulement les parties classées, victoires, défaites, nulles, favoris ou parties importées, autant que vous en demandez (avec votre jeton d'API Lichess), ou une seule à partir de son URL ou de son identifiant ;
 * deux **corrections de l'export PGN** ;
 * des **moteurs fournis** : Lc0 et Stockfish dans l'archive Windows, Stockfish dans l'archive Linux, pour que Nibbler puisse analyser dès le premier lancement ; sous macOS, les Lc0 et Stockfish de Homebrew, s'ils sont installés ;
 * deux **réglages par défaut plus sûrs** : un nouveau moteur ne lance plus de recherche sans fin, et une nouvelle installation démarre sans accélération matérielle pour l'interface ;
@@ -100,7 +100,7 @@ Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne u
 
 ## Fonctionnalités optionnelles
 
-Elles sont toutes désactivées par défaut. Chacune correspond à une simple case à cocher dans un menu, enregistrée dans `config.json` comme n'importe quel autre réglage de Nibbler, sauf les parties Lichess : ce sont deux commandes de menu, qui ne font rien tant que vous n'en lancez pas une.
+Elles sont toutes désactivées par défaut. Chacune correspond à une simple case à cocher dans un menu, enregistrée dans `config.json` comme n'importe quel autre réglage de Nibbler, sauf les parties Lichess : ce sont des commandes de menu (dont un sous-menu de sept types de parties), qui ne font rien tant que vous n'en lancez pas une.
 
 | Fonctionnalité | Où l'activer | Clé de `config.json` |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Nibbler oublie le livre d'ouverture à chaque fermeture. Avec cette option, le d
 
 ### Parties Lichess
 
-Deux commandes du menu File chargent des parties de Lichess directement dans Nibbler, sans fichier PGN à télécharger au préalable. Elles sont décrites, avec tout le reste de ce qui relie Nibbler à Lichess, dans le chapitre suivant.
+Deux entrées du menu File chargent des parties de Lichess directement dans Nibbler, sans fichier PGN à télécharger au préalable. Elles sont décrites, avec tout le reste de ce qui relie Nibbler à Lichess, dans le chapitre suivant.
 
 ## Lichess
 
@@ -148,7 +148,7 @@ Nibbler utilise Lichess à quatre endroits. Les deux premiers sont les commandes
 
 | Fonction | Où | Jeton d'API Lichess | Contacte Lichess |
 | --- | --- | --- | --- |
-| Load my Lichess games | File > Load my Lichess games | obligatoire | quand vous lancez la commande |
+| Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported | obligatoire | quand vous lancez la commande |
 | Load Lichess game from clipboard | File > Load Lichess game from clipboard | inutile | quand vous lancez la commande |
 | Explorateur d'ouvertures, Lichess results (masters) et (plebs) | Display > Online API | envoyé si vous en avez un ; Nibbler prévient que cela ne marchera probablement pas sans | au démarrage et à chaque nouvelle position, dès que vous en avez choisi un |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | aucun en propre | aucune requête en propre : elle dessine les résultats de l'explorateur |
@@ -171,17 +171,28 @@ Un jeton d'API personnel indique à Lichess de quel compte provient une requête
 
 ### Load my Lichess games
 
-File > Load my Lichess games charge vos dernières parties de Lichess. Il faut le jeton : sans lui, Nibbler vous le dit et n'envoie rien.
+File > Load my Lichess games est un sous-menu de sept types de parties, ceux des onglets de parties d'un profil Lichess : All, Rated, Wins, Losses, Draws, Bookmarked et Imported. Chacun a besoin du jeton : sans lui, Nibbler vous le dit et n'envoie rien.
 
-1. Nibbler demande à Lichess à qui appartient le jeton.
-2. Il demande ensuite les parties de ce compte, les plus récentes d'abord, et les présente dans une liste. Cliquez sur une partie pour la charger.
+1. Nibbler demande combien de parties charger. La boîte propose 100 : tapez n'importe quel nombre entier, 1 ou plus, puis cliquez sur Load ou appuyez sur Entrée ; toute autre saisie est refusée en rouge sous la boîte. Cancel ferme la boîte et n'envoie rien.
+2. Nibbler demande à Lichess à qui appartient le jeton.
+3. Il demande ensuite les parties de ce compte, les plus récentes d'abord, et les présente dans une liste. Cliquez sur une partie pour la charger. Tant que les parties ne sont pas arrivées, la barre d'état affiche "Loading games from Lichess...".
+
+| Entrée | Ce que Nibbler demande à Lichess | Ce que Nibbler garde |
+| --- | --- | --- |
+| All | vos dernières parties | toutes |
+| Rated | vos dernières parties classées | toutes |
+| Wins | vos dernières victoires (un filtre que la documentation de l'API de Lichess ne liste pas) | les parties dont le résultat est une victoire pour vous |
+| Losses | vos dernières défaites (même remarque) | les parties dont le résultat est une défaite pour vous |
+| Draws | vos dernières parties : Lichess n'a pas de filtre pour les nulles | les nulles seulement, donc moins de parties que demandé |
+| Bookmarked | les parties que vous avez mises en favori, les plus récemment ajoutées d'abord | toutes |
+| Imported | toutes les parties que vous avez importées sur Lichess, les plus récemment importées d'abord : Lichess n'offre aucune limite | autant que vous en avez demandé |
 
 Ce que vous obtenez :
 
-* **Jusqu'à 100 parties.** La limite de 100 est celle de Nibbler, pas celle de Lichess. Un compte qui a moins de parties en obtient moins ; un compte sans aucune partie qui convienne donne "No data found.".
-* **Cadences habituelles et Chess960 seulement.** Nibbler demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées.
-* **Une partie en cours peut figurer dans la liste**, avec quelques coups de retard sur la partie réelle. Attendez la fin d'une partie avant de l'analyser.
-* **Ni pendules ni analyse de Lichess.** Nibbler demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess. Les parties ne portent donc aucun `[%eval]`, et l'option [%eval] (restored on load), dans File > PGN saved statistics, n'a rien à restaurer sur elles. Pour obtenir des évaluations, analysez la partie dans Nibbler et enregistrez-la.
+* **Au plus autant de parties que demandé.** Ni Nibbler ni Lichess ne fixent de limite, en dehors des parties du compte. Lichess envoie au plus 60 de vos propres parties par seconde (1 000 parties prennent environ 17 secondes), 30 parties en favori et 20 parties importées par seconde, et moins à travers un VPN ou Tor. Pour Imported, Lichess envoie toutes vos parties importées, quel que soit le nombre demandé : 1 000 d'entre elles prennent environ 50 secondes. Il en vient moins quand le compte en a moins, ou après les filtres décrits ici ; aucune donne "No data found.".
+* **Cadences habituelles et Chess960 seulement.** Nibbler demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées, y compris de vos favoris et de vos parties importées.
+* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : Nibbler écarte donc les parties qui se jouent encore. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
+* **Ni pendules ni analyse de Lichess.** Nibbler demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess. Les parties ne portent donc aucun `[%eval]`, et l'option [%eval] (restored on load), dans File > PGN saved statistics, n'a rien à restaurer sur elles. Pour obtenir des évaluations, analysez la partie dans Nibbler et enregistrez-la. Les parties importées arrivent telles que vous les avez importées.
 * **La partie ouverte n'est pas touchée** tant que vous ne cliquez pas sur une partie de la liste, mais la liste des parties d'un fichier PGN ouvert auparavant est remplacée dès que la liste apparaît. Si Lichess n'envoie qu'une seule partie, elle est chargée immédiatement et remplace la partie ouverte, sans confirmation.
 
 ### Load Lichess game from clipboard
@@ -203,7 +214,7 @@ Acceptés :
 Autres points :
 
 * **Aucun jeton.** La commande ne l'envoie jamais : un jeton enregistré que Lichess refuse ne la gêne donc pas.
-* **Une partie en cours.** Essayée sur une partie qui n'était pas terminée, la commande ne l'a pas chargée. Utilisez-la une fois la partie terminée.
+* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : une partie qui se joue encore est refusée, avec "This game is still being played. Nibbler does not load Lichess games in progress.". Utilisez la commande une fois la partie terminée. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
 * **Variantes.** Une partie isolée n'est pas filtrée. Une partie Chess960 s'ouvre, et Nibbler vous prévient si le moteur ne gère pas Chess960. Une partie d'une autre variante peut ne pas se charger, avec une boîte d'erreur qui nomme le coup que Nibbler n'a pas pu lire.
 
 ### Explorateur d'ouvertures et flèches de fréquence
@@ -220,7 +231,7 @@ Ces fonctions viennent du Nibbler officiel. Display > Online API propose None (p
 
 | Quand | Hôte | Ce qui est envoyé |
 | --- | --- | --- |
-| Load my Lichess games | `lichess.org` | le jeton, votre nom d'utilisateur, et la requête : vos 100 dernières parties avec le nom de l'ouverture, dans les cadences listées plus haut |
+| Load my Lichess games | `lichess.org` | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées plus haut, sauf pour Bookmarked et Imported |
 | Load Lichess game from clipboard | `lichess.org` | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), le jeton s'il est enregistré, et le user agent `Nibbler` |
 | ChessDB.cn evals, une fois choisi | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
@@ -235,6 +246,7 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | --- | --- |
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games a besoin d'un jeton et aucun n'est enregistré |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | ce que vous avez copié n'est pas l'une des formes acceptées |
+| `This game is still being played. Nibbler does not load Lichess games in progress.` | Load Lichess game from clipboard : la partie n'est pas terminée |
 | `Could not reach Lichess.` | la requête a échoué : pas de réseau, problème de DNS ou de pare-feu |
 | `Lichess rejected the API token.` | HTTP 401 : le jeton est erroné, expiré ou révoqué |
 | `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie) |
@@ -242,9 +254,9 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | l'une des deux commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
 | `Nibbler is already waiting for Lichess. Please wait.` | l'autre commande n'a pas fini : Lichess demande une requête à la fois |
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
-| `Lichess sent a reply that Nibbler cannot read.` | la réponse à la première requête de Load my Lichess games n'était pas ce que Lichess envoie d'habitude |
+| `Lichess sent a reply that Nibbler cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
-| `No data found.` | Lichess n'a envoyé aucune partie que Nibbler puisse utiliser |
+| `No data found.` | Lichess n'a envoyé aucune partie que Nibbler puisse utiliser, ou aucune du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler ne sait pas jouer par exemple |
 
 ## Corrections de l'export PGN

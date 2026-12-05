@@ -240,7 +240,8 @@ input[type=text]:focus {
 	white-space: pre;
 }
 
-#config_item_input {
+#config_item_input,
+#lichess_count_input {
 	background: #101010;
 	border: 1px solid #444444;
 	box-sizing: border-box;
@@ -251,9 +252,14 @@ input[type=text]:focus {
 	width: 100%;
 }
 
-#config_item_input:focus {
+#config_item_input:focus,
+#lichess_count_input:focus {
 	border-color: #444444;
 	outline: none;
+}
+
+#lichess_count_input {
+	width: 12em;
 }
 
 td {

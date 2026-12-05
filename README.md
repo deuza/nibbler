@@ -21,7 +21,7 @@ This repository is a maintained fork of [rooklift/nibbler](https://github.com/ro
 * **board coordinates**;
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`);
 * the **opening book reloaded at startup**;
-* **games loaded from Lichess**: your 100 most recent games (with your Lichess API token), or a single game from its URL or its ID;
+* **games loaded from Lichess**: your latest games, all of them or only the rated games, wins, losses, draws, bookmarked or imported games, as many as you ask (with your Lichess API token), or a single game from its URL or its ID;
 * two **fixes to the PGN export**;
 * **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed;
 * two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface;
@@ -100,7 +100,7 @@ Electron is updated regularly. Each update of Electron is a new release of this 
 
 ## Optional features
 
-All of them are off by default. Each one is a single menu checkbox, saved in `config.json` like any other Nibbler setting, except the Lichess games: those are two menu commands, which do nothing until you run one.
+All of them are off by default. Each one is a single menu checkbox, saved in `config.json` like any other Nibbler setting, except the Lichess games: those are menu commands (one of them a submenu of seven types of games), which do nothing until you run one.
 
 | Feature | Where to switch it on | `config.json` key |
 | --- | --- | --- |
@@ -140,7 +140,7 @@ Nibbler forgets the opening book every time it closes. With this option, the las
 
 ### Games from Lichess
 
-Two commands of the File menu load games from Lichess directly into Nibbler, with no PGN file to download first. They are described, with everything else that connects Nibbler to Lichess, in the next chapter.
+Two entries of the File menu load games from Lichess directly into Nibbler, with no PGN file to download first. They are described, with everything else that connects Nibbler to Lichess, in the next chapter.
 
 ## Lichess
 
@@ -148,7 +148,7 @@ Nibbler uses Lichess in four places. The first two are the commands of this fork
 
 | Function | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
-| Load my Lichess games | File > Load my Lichess games | required | when you run the command |
+| Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported | required | when you run the command |
 | Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
 | Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one; Nibbler warns that it likely will not work without | at startup and at every new position, once you have chosen one |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
@@ -171,17 +171,28 @@ A personal API token tells Lichess which account a request comes from. Nibbler n
 
 ### Load my Lichess games
 
-File > Load my Lichess games loads your latest games from Lichess. It needs the token: without one, Nibbler says so and sends nothing.
+File > Load my Lichess games is a submenu of seven types of games, those of the game tabs of a Lichess profile: All, Rated, Wins, Losses, Draws, Bookmarked and Imported. Each one needs the token: without one, Nibbler says so and sends nothing.
 
-1. Nibbler asks Lichess to whom the token belongs.
-2. It then asks for the games of that account, the most recent first, and shows them in a list. Click a game to load it.
+1. Nibbler asks how many games to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter; anything else is refused in red under the box. Cancel closes the box and sends nothing.
+2. Nibbler asks Lichess to whom the token belongs.
+3. It then asks for the games of that account, the most recent first, and shows them in a list. Click a game to load it. Until the games have arrived, the status bar says "Loading games from Lichess...".
+
+| Entry | What Nibbler asks Lichess for | What Nibbler keeps |
+| --- | --- | --- |
+| All | your latest games | all of them |
+| Rated | your latest rated games | all of them |
+| Wins | your latest wins (a filter that the API documentation of Lichess does not list) | the games whose result is a win for you |
+| Losses | your latest losses (same remark) | the games whose result is a loss for you |
+| Draws | your latest games: Lichess has no filter for draws | the draws only, so fewer games than asked |
+| Bookmarked | the games you bookmarked, the most recently bookmarked first | all of them |
+| Imported | all the games you imported on Lichess, the most recently imported first: Lichess offers no limit | as many as you asked |
 
 What you get:
 
-* **Up to 100 games.** The limit of 100 is Nibbler's, not Lichess's. An account with fewer games gets fewer; an account with no game that fits gives "No data found.".
-* **Usual time controls and Chess960 only.** Nibbler requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out.
-* **A game in progress can be in the list**, a few moves behind the real game. Wait for the end of a game before analysing it.
-* **No clocks and no Lichess analysis.** Nibbler asks for the opening name, but not for the clock times or for the computer evaluations of Lichess. The games therefore carry no `[%eval]`, and the option [%eval] (restored on load), in File > PGN saved statistics, has nothing to restore on them. To get evaluations, analyse the game in Nibbler and save it.
+* **As many games as you ask, at most.** Neither Nibbler nor Lichess sets a limit, beyond the games of the account. Lichess sends at most 60 of your own games per second (1,000 games take about 17 seconds), 30 bookmarked games and 20 imported games per second, and fewer through a VPN or Tor. For Imported, Lichess sends all your imported games, whatever the number asked: 1,000 of them take about 50 seconds. Fewer games come when the account has fewer, or after the filters described here; none at all gives "No data found.".
+* **Usual time controls and Chess960 only.** Nibbler requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out, also from your bookmarked and imported games.
+* **No game in progress.** Lichess forbids outside help during a game, so Nibbler leaves out the games that are still being played. A game you imported on Lichess without a result is not concerned.
+* **No clocks and no Lichess analysis.** Nibbler asks for the opening name, but not for the clock times or for the computer evaluations of Lichess. The games therefore carry no `[%eval]`, and the option [%eval] (restored on load), in File > PGN saved statistics, has nothing to restore on them. To get evaluations, analyse the game in Nibbler and save it. Imported games come as you imported them.
 * **The game you have open is not touched** until you click a game in the list, but the list of games of a PGN file opened before is replaced as soon as the list appears. If Lichess sends exactly one game, it is loaded immediately and replaces the open game, with no confirmation.
 
 ### Load Lichess game from clipboard
@@ -203,7 +214,7 @@ Good to know:
 Other points:
 
 * **No token.** The command never sends it, so a saved token that Lichess rejects does not affect it.
-* **A game in progress.** When tried on a game that was still being played, the command did not load it. Use it once the game is over.
+* **No game in progress.** Lichess forbids outside help during a game: a game that is still being played is refused, with "This game is still being played. Nibbler does not load Lichess games in progress.". Use the command once the game is over. A game you imported on Lichess without a result is not concerned.
 * **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler could not read.
 
 ### Opening explorer and frequency arrows
@@ -220,7 +231,7 @@ These come from the official Nibbler. Display > Online API offers None (the defa
 
 | When | Host | What is sent |
 | --- | --- | --- |
-| Load my Lichess games | `lichess.org` | the token, your user name, and the request: your 100 latest games with the opening name, in the time controls listed above |
+| Load my Lichess games | `lichess.org` | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed above, except for Bookmarked and Imported |
 | Load Lichess game from clipboard | `lichess.org` | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), the token if one is saved, and the user agent `Nibbler` |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
@@ -235,6 +246,7 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | --- | --- |
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games needs a token and none is saved |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | what you copied is not one of the accepted forms |
+| `This game is still being played. Nibbler does not load Lichess games in progress.` | Load Lichess game from clipboard: the game is not over |
 | `Could not reach Lichess.` | the request failed: no network, DNS or firewall problem |
 | `Lichess rejected the API token.` | HTTP 401: the token is wrong, expired or revoked |
 | `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game) |
@@ -242,9 +254,9 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | one of the two commands got HTTP 429 less than 60 seconds ago: nothing is sent |
 | `Nibbler is already waiting for Lichess. Please wait.` | the other command has not finished: Lichess asks for one request at a time |
 | `Lichess replied with HTTP status <n>.` | any other error status |
-| `Lichess sent a reply that Nibbler cannot read.` | the answer to the first request of Load my Lichess games was not what Lichess normally sends |
+| `Lichess sent a reply that Nibbler cannot read.` | an answer of Lichess was not what Lichess normally sends |
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
-| `No data found.` | Lichess sent no game that Nibbler can use |
+| `No data found.` | Lichess sent no game that Nibbler can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler cannot play for instance |
 
 ## PGN export fixes
