@@ -4,6 +4,8 @@
 
 ![GitHub release](https://img.shields.io/github/v/release/deuza/nibbler?label=release&style=plastic)
 ![Electron](https://img.shields.io/badge/Electron-45.6.1-47848F?style=plastic&logo=electron&logoColor=white)
+[![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
+[![Fork of rooklift/nibbler](https://img.shields.io/badge/fork%20of-rooklift%2Fnibbler-informational?style=plastic&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVmbWypq54cDhHSypzc3t8YHmCIfWL///8LGSEfKzM/UVxIUVZLVFmZlnuqqqrEroAmMjgAAAAiLTIaJy5KVFg5Rk311Zj36LFmeYZNWmMmMTcmMjcxNjZWZ3L+87gAVVUlMjcxPEJCSk0lMTgQHSWMh27Du5Tp2qYmKSslMjhpaVpudnWFjI+MlJiiqa0dHR0bNzcAf38iLjRecoD//cQjLjQkLjVVVVV6h5CPm6OZoKXQzKHly5IzADMkLjFdYljbkCZkAAAAQHRSTlP//yL+/hj/AWyR/2qR/wP//QD+/v7+///+/piuCP//A3P+/jT+////DEX//vz+/wgJAqz//0h0A/3/////BTH/G7C0dQAAAgVJREFUeNp1k+l24jAMhc3SdvaRJS/ZIYEQSIC20FKgdPr+bzWKk0CZOb1/kuP7xbmSbCEvihbjIAyD8SL6sCiax0jKSQBnBRO3dAFGchLClcIb+XIBHuX42gYi+iLvOmAkg2bxbEPsefFX+asBIucj5Tk0CKlj5fv74w+2GBi1+98am4Mj9VoTP9T6O+cQj3LSfGWNSUoCHdOqin3QnvaX/bsbMZJNfhTG3CKyES+/eUrHnoZVKF9EswHge17Y/B0B/dWRI3JIwKXuc4ZmA5o9WftUEKLerx2gAVbpRoqorSxPrE16U/6J6sV+HPspqSXBXCxaoKyBnAHU3lprnRKsU4RnMW5LN7VsSQje9tDbe5VYDcUUdqIZEWa/TWHMTDEQi9g7HJYV6mFFgWiHhPSa2AI4JJH2laYpcauG6Uacp1hwiIwBxMxXCrhgxiFsfwGoLUs5QDmAxUzQhgTKjBkUNUColPJTdILxuUxlTidT1gBcAOAyu0aVtihsNW0BpVtgfm51Vbf6578At7od1qXVlHJGXzcZn2U7bsxOrpWuUZ7Ybre69jfyvj0wdRG1xJRb7cQAwB/50Bw5UgOb2CSxryVlvlPGk9rJh6g5tKgGM6ca0E5ZCgH7b92xp07Yif37efT/xcHuZef8z68e56v9Ty5vuOBo0duH2319/eey3r7vFv8Cveday7Q0r+QAAAAASUVORK5CYII=)](https://github.com/rooklift/nibbler)
 [![GitHub last commit](https://img.shields.io/github/last-commit/deuza/nibbler?style=plastic)](https://github.com/deuza/nibbler/commits/main)
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler?style=plastic)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler?style=plastic)
@@ -209,7 +211,7 @@ Acceptés :
 * ce qui suit `?` ou `#` est ignoré : un numéro de demi-coup après `#` ne déplace pas la partie, qui s'ouvre toujours à sa première position ;
 * dans une adresse, un identifiant de 12 caractères est coupé à ses 8 premiers ; seul, il faut exactement 8 caractères ;
 * le domaine et le schéma doivent être en minuscules ; un sous-domaine (`fr.lichess.org`), un port, plusieurs adresses ou un autre texte autour de l'adresse sont refusés, avec "The clipboard does not contain the URL or the ID of a Lichess game." ;
-* sept pages de Lichess ont un nom qui a la forme d'un identifiant : `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` et `training`. Seules ou dans une adresse (`lichess.org/analysis`), elles sont refusées comme tout autre texte. Toute autre adresse dont la première partie fait 8 lettres ou chiffres est prise pour un identifiant de partie : si Lichess n'a aucune partie de ce nom, vous obtenez "Lichess says: not found.".
+* sept pages de Lichess ont un nom qui a la forme d'un identifiant : `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` et `training`. Seules ou dans une adresse ([`lichess.org/analysis`](https://lichess.org/analysis)), elles sont refusées comme tout autre texte. Toute autre adresse dont la première partie fait 8 lettres ou chiffres est prise pour un identifiant de partie : si Lichess n'a aucune partie de ce nom, vous obtenez "Lichess says: not found.".
 
 Autres points :
 
@@ -231,8 +233,8 @@ Ces fonctions viennent du Nibbler officiel. Display > Online API propose None (p
 
 | Quand | Hôte | Ce qui est envoyé |
 | --- | --- | --- |
-| Load my Lichess games | `lichess.org` | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées plus haut, sauf pour Bookmarked et Imported |
-| Load Lichess game from clipboard | `lichess.org` | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
+| Load my Lichess games | [`lichess.org`](https://lichess.org) | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées plus haut, sauf pour Bookmarked et Imported |
+| Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), le jeton s'il est enregistré, et le user agent `Nibbler` |
 | ChessDB.cn evals, une fois choisi | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
 
@@ -291,7 +293,7 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler puisse a
 
 * **Où.** Le dossier `engines` se trouve à côté de `nibbler.exe` sous Windows, et à côté de `nibbler` sous Linux (`/opt/nibbler/engines` avec `install.sh`). Son propre `engines.json` décrit les moteurs au format de l'`engines.json` du dossier de réglages, avec des chemins relatifs au dossier `engines` et un nom (`name`), affiché dans Engine > Choose known engine...
 * **Premier lancement.** Tant qu'aucun moteur n'a été choisi, Nibbler démarre le premier moteur de cette liste qui peut fonctionner : Lc0 sous Windows, Stockfish sous Linux. Il demande ensuite la limite de nœuds de chaque moteur de la liste qui peut fonctionner, une boîte par moteur, en commençant par celui qu'il a démarré (voir "Réglages par défaut plus sûrs") : il vous suffit ensuite d'en choisir un dans Engine > Choose known engine..., où chacun figure avec son nom et son dossier. Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler demande ces limites la première fois que vous choisissez ces moteurs. Un moteur que vous avez choisi n'est jamais remplacé.
-* **Lc0 sous Windows** a besoin du Microsoft Visual C++ Redistributable (x64). Sans lui, Nibbler démarre Stockfish à la place et indique les fichiers manquants. Microsoft le propose sur sa [page de téléchargement](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) ; une fois qu'il est installé, choisissez Lc0 dans Engine > Choose known engine... Une version plus ancienne du Redistributable peut être trop ancienne pour Lc0 : si Lc0 ne démarre toujours pas, installez la plus récente depuis la même page.
+* **Lc0 sous Windows** a besoin du Microsoft Visual C++ Redistributable (x64). Sans lui, Nibbler démarre Stockfish à la place et indique les fichiers manquants. Microsoft le propose sur sa [page de téléchargement](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), dont le lien permanent vers la dernière version x64 est <https://aka.ms/vc14/vc_redist.x64.exe> ; une fois qu'il est installé, choisissez Lc0 dans Engine > Choose known engine... Une version plus ancienne du Redistributable peut être trop ancienne pour Lc0 : si Lc0 ne démarre toujours pas, installez la plus récente depuis la même page.
 * **Stockfish sous Linux** a besoin de glibc 2.35 ou plus récente (`ldd --version` affiche la vôtre).
 * **Vos propres moteurs et réseaux** fonctionnent comme avant : Engine > Choose engine... et Engine > Weights. Dans Engine > Choose known engine..., un clic droit retire les réglages d'un moteur fourni avec Nibbler, comme pour tout autre moteur, mais ce moteur reste dans la liste.
 * **Mises à jour.** Seules les versions stables des moteurs sont fournies, jamais une version candidate ni une version de développement. Nibbler ne met jamais à jour les moteurs qu'il fournit : une nouvelle version d'un moteur arrive avec une nouvelle version de ce fork. Les dossiers ne portent pas de numéro de version : un moteur garde donc ses réglages d'une version à l'autre quand la nouvelle version est installée au même endroit, comme le fait `install.sh`.
@@ -308,7 +310,7 @@ root@deuza.net
 F04C 74F3 6625 0DE2 A309  1E46 A91A D62A 5CB8 9279
 ```
 
-C'est aussi la clé qui signe les tags de ce dépôt et ses commits depuis la version 3.0.0. Elle est publiée dans le Web Key Directory de deuza.net et sur keys.openpgp.org. Dans le dossier où vous avez téléchargé les fichiers de la version :
+C'est aussi la clé qui signe les tags de ce dépôt et ses commits depuis la version 3.0.0. Elle est publiée dans le Web Key Directory de [deuza.net](https://deuza.net) et sur [keys.openpgp.org](https://keys.openpgp.org). Dans le dossier où vous avez téléchargé les fichiers de la version :
 
 ```bash
 gpg --auto-key-locate clear,wkd,nodefault --locate-external-keys root@deuza.net
@@ -380,7 +382,7 @@ Nibbler a été créé par [rooklift](https://github.com/rooklift/nibbler) et es
 
 Les moteurs fournis avec Nibbler sont l'œuvre de leurs propres projets, sous leurs propres licences (voir "Moteurs fournis") : Lc0 par le projet Leela Chess Zero, Stockfish par les développeurs de Stockfish.
 
-Les pièces viennent de Lichess (lichess.org). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
+Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
 Les captures d'écran montrent Stockfish 16 sur la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858.
 

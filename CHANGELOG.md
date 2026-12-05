@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- README: two badges next to the one of Electron: Lichess, which links to lichess.org, and "fork of rooklift/nibbler", with the icon of Nibbler, which links to the official repository. Next to the download page of the Microsoft Visual C++ Redistributable, which Lc0 needs on Windows, the permanent link of Microsoft to its latest x64 version.
+
+### Changed
+
+- README: the addresses cited in the text are now links: lichess.org, the page lichess.org/analysis, deuza.net and keys.openpgp.org. The models of addresses (`lichess.org/<id>`), the example of a sub-domain and explorer.lichess.org, the server of the opening explorer, which has no page, stay as they are.
+
 ### Fixed
 
 - README: the "last commit" badge linked to the commits of the branch `integration`, which no longer exists since it became `main`; it now links to the commits of `main`.

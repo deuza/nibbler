@@ -4,6 +4,8 @@
 
 ![GitHub release](https://img.shields.io/github/v/release/deuza/nibbler?label=release&style=plastic)
 ![Electron](https://img.shields.io/badge/Electron-45.6.1-47848F?style=plastic&logo=electron&logoColor=white)
+[![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
+[![Fork of rooklift/nibbler](https://img.shields.io/badge/fork%20of-rooklift%2Fnibbler-informational?style=plastic&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVmbWypq54cDhHSypzc3t8YHmCIfWL///8LGSEfKzM/UVxIUVZLVFmZlnuqqqrEroAmMjgAAAAiLTIaJy5KVFg5Rk311Zj36LFmeYZNWmMmMTcmMjcxNjZWZ3L+87gAVVUlMjcxPEJCSk0lMTgQHSWMh27Du5Tp2qYmKSslMjhpaVpudnWFjI+MlJiiqa0dHR0bNzcAf38iLjRecoD//cQjLjQkLjVVVVV6h5CPm6OZoKXQzKHly5IzADMkLjFdYljbkCZkAAAAQHRSTlP//yL+/hj/AWyR/2qR/wP//QD+/v7+///+/piuCP//A3P+/jT+////DEX//vz+/wgJAqz//0h0A/3/////BTH/G7C0dQAAAgVJREFUeNp1k+l24jAMhc3SdvaRJS/ZIYEQSIC20FKgdPr+bzWKk0CZOb1/kuP7xbmSbCEvihbjIAyD8SL6sCiax0jKSQBnBRO3dAFGchLClcIb+XIBHuX42gYi+iLvOmAkg2bxbEPsefFX+asBIucj5Tk0CKlj5fv74w+2GBi1+98am4Mj9VoTP9T6O+cQj3LSfGWNSUoCHdOqin3QnvaX/bsbMZJNfhTG3CKyES+/eUrHnoZVKF9EswHge17Y/B0B/dWRI3JIwKXuc4ZmA5o9WftUEKLerx2gAVbpRoqorSxPrE16U/6J6sV+HPspqSXBXCxaoKyBnAHU3lprnRKsU4RnMW5LN7VsSQje9tDbe5VYDcUUdqIZEWa/TWHMTDEQi9g7HJYV6mFFgWiHhPSa2AI4JJH2laYpcauG6Uacp1hwiIwBxMxXCrhgxiFsfwGoLUs5QDmAxUzQhgTKjBkUNUColPJTdILxuUxlTidT1gBcAOAyu0aVtihsNW0BpVtgfm51Vbf6578At7od1qXVlHJGXzcZn2U7bsxOrpWuUZ7Ybre69jfyvj0wdRG1xJRb7cQAwB/50Bw5UgOb2CSxryVlvlPGk9rJh6g5tKgGM6ca0E5ZCgH7b92xp07Yif37efT/xcHuZef8z68e56v9Ty5vuOBo0duH2319/eey3r7vFv8Cveday7Q0r+QAAAAASUVORK5CYII=)](https://github.com/rooklift/nibbler)
 [![GitHub last commit](https://img.shields.io/github/last-commit/deuza/nibbler?style=plastic)](https://github.com/deuza/nibbler/commits/main)
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler?style=plastic)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler?style=plastic)
@@ -209,7 +211,7 @@ Good to know:
 * whatever follows `?` or `#` is ignored: a ply number after `#` does not move the game, which always opens at its first position;
 * in an address, an ID of 12 characters is cut to its first 8; alone, only 8 characters work;
 * the domain and the scheme must be in lower case; a sub-domain (`fr.lichess.org`), a port, several addresses or other text around the address are refused, with "The clipboard does not contain the URL or the ID of a Lichess game.";
-* seven pages of Lichess have a name with the shape of an ID: `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` and `training`. Alone or in an address (`lichess.org/analysis`), they are refused like any other text. Any other address whose first part is 8 letters or digits is taken for a game ID: if Lichess has no game of that name, you get "Lichess says: not found.".
+* seven pages of Lichess have a name with the shape of an ID: `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` and `training`. Alone or in an address ([`lichess.org/analysis`](https://lichess.org/analysis)), they are refused like any other text. Any other address whose first part is 8 letters or digits is taken for a game ID: if Lichess has no game of that name, you get "Lichess says: not found.".
 
 Other points:
 
@@ -231,8 +233,8 @@ These come from the official Nibbler. Display > Online API offers None (the defa
 
 | When | Host | What is sent |
 | --- | --- | --- |
-| Load my Lichess games | `lichess.org` | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed above, except for Bookmarked and Imported |
-| Load Lichess game from clipboard | `lichess.org` | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
+| Load my Lichess games | [`lichess.org`](https://lichess.org) | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed above, except for Bookmarked and Imported |
+| Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), the token if one is saved, and the user agent `Nibbler` |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
 
@@ -291,7 +293,7 @@ The Windows and Linux archives come with engines, so that Nibbler can analyse as
 
 * **Where.** The `engines` folder is next to `nibbler.exe` on Windows, and next to `nibbler` on Linux (`/opt/nibbler/engines` with `install.sh`). Its own `engines.json` lists the engines in the format of the `engines.json` of the settings folder, with paths relative to the `engines` folder and a `name`, shown in Engine > Choose known engine...
 * **First start.** When no engine has been chosen yet, Nibbler starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see "Safe defaults"): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler asks for those limits the first time you choose those engines. An engine you have chosen is never replaced.
-* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist); once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
+* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), whose permanent link to the latest x64 version is <https://aka.ms/vc14/vc_redist.x64.exe>; once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
 * **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
 * **Your own engines and networks** work as before: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler, as for any other engine, but that engine stays in the list.
 * **Updates.** Only stable releases of the engines are included, never a release candidate nor a development build. Nibbler never updates the engines it comes with: a new version of an engine comes with a new release of this fork. The folders have no version number, so an engine keeps its settings from one release to the next when the new release is installed in the same place, as `install.sh` does.
@@ -308,7 +310,7 @@ root@deuza.net
 F04C 74F3 6625 0DE2 A309  1E46 A91A D62A 5CB8 9279
 ```
 
-This is also the key that signs the tags of this repository and its commits since version 3.0.0. It is published in the Web Key Directory of deuza.net and on keys.openpgp.org. In the folder where you downloaded the files of the release:
+This is also the key that signs the tags of this repository and its commits since version 3.0.0. It is published in the Web Key Directory of [deuza.net](https://deuza.net) and on [keys.openpgp.org](https://keys.openpgp.org). In the folder where you downloaded the files of the release:
 
 ```bash
 gpg --auto-key-locate clear,wkd,nodefault --locate-external-keys root@deuza.net
@@ -380,7 +382,7 @@ Nibbler was created by [rooklift](https://github.com/rooklift/nibbler) and is re
 
 The engines that come with Nibbler are the work of their own projects, under their own licences (see "Engines included"): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
 
-The pieces are from Lichess (lichess.org). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
+The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
 The screenshots show Stockfish 16 on the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858.
 
