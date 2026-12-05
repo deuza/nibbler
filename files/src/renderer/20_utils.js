@@ -700,7 +700,84 @@ function LichessGameID(s) {			// If s is the URL or the ID of a Lichess game, re
 		m = s.match(/^([A-Za-z0-9]{8})$/);			// Or just the ID.
 	}
 
+	// These pages of Lichess have a name with the shape of an ID (lichess.org/analysis, etc). They are not games.
+
+	const pages = ["analysis", "features", "insights", "practice", "streamer", "timeline", "training"];
+
+	if (m && pages.includes(m[1])) {
+		return null;
+	}
+
 	return m ? m[1] : null;
+}
+
+function LichessGameInProgress(o) {		// Whether a game in the JSON of Lichess is still being played. A game imported on Lichess never is.
+	return (o.status === "created" || o.status === "started") && o.source !== "import";
+}
+
+function LichessUnplayableVariant(s) {	// Whether s is a Lichess variant that Nibbler can't play, given by its JSON key or its PGN name.
+	if (typeof s !== "string") {
+		return false;
+	}
+	let key = s.toLowerCase().replace(/[^a-z]/g, "");						// "King of the Hill" and "kingOfTheHill" both give kingofthehill
+	return ["antichess", "atomic", "crazyhouse", "horde", "kingofthehill", "racingkings", "threecheck"].includes(key);
+}
+
+function LichessResultFor(o, user_id) {	// "win", "loss" or "draw" for the user, for a game in the JSON of Lichess. Otherwise null.
+
+	let result = PGNTagValue(o.pgn, "Result");								// The result that Nibbler shows, from the PGN.
+
+	if (result === "1/2-1/2") {
+		return "draw";
+	}
+
+	let color = null;
+
+	for (let c of ["white", "black"]) {
+		let p = o.players ? o.players[c] : null;
+		if (p && p.user && typeof p.user.id === "string" && p.user.id.toLowerCase() === user_id.toLowerCase()) {
+			color = c;
+		}
+	}
+
+	if (!color || (result !== "1-0" && result !== "0-1")) {
+		return null;
+	}
+
+	return ((result === "1-0") === (color === "white")) ? "win" : "loss";
+}
+
+function PGNTagValue(pgn, tag) {		// The value of a tag in the text of one PGN game, or null. Escaped quotes are not handled.
+	let m = pgn.match(new RegExp(`^\\[${tag}\\s+"([^"]*)"\\]`, "m"));
+	return m ? m[1] : null;
+}
+
+function PGNStartString(tags) {			// When a game started, for the game list: "2026-12-05 21:53" in local time from the UTCDate and
+										// UTCTime tags (which Lichess writes), else the Date tag ("2026-12-05", or "2024-??-??"), else "".
+	let d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(tags.UTCDate || "");
+	let t = /^(\d{2}):(\d{2}):(\d{2})$/.exec(tags.UTCTime || "");
+	if (d && t) {
+		let dt = new Date(Date.UTC(parseInt(d[1], 10), parseInt(d[2], 10) - 1, parseInt(d[3], 10), parseInt(t[1], 10), parseInt(t[2], 10), parseInt(t[3], 10)));
+		if (!Number.isNaN(dt.getTime())) {
+			let hh = dt.getHours().toString().padStart(2, "0");
+			let mm = dt.getMinutes().toString().padStart(2, "0");
+			return `${ReplaceAll(DateString(dt), ".", "-")} ${hh}:${mm}`;
+		}
+	}
+	if (/^\d{4}\.[0-9?]{2}\.[0-9?]{2}$/.test(tags.Date || "")) {
+		return ReplaceAll(tags.Date, ".", "-");
+	}
+	return "";
+}
+
+function SplitPGNGames(s) {				// The games of a PGN text, cut where NewFastPGNLoader() cuts them: at a [ that starts a line after an empty line.
+	let ret = [];
+	for (let game of s.replace(/\r\n/g, "\n").split(/\n\n(?=\[)/)) {
+		if (game.trim() !== "") {
+			ret.push(game);
+		}
+	}
+	return ret;
 }
 
 function FileExceedsGigabyte(filename, multiplier = 1) {

@@ -33,6 +33,9 @@ function NewHub() {
 	hub.node_to_clean = hub.tree.node;					// The next node to be cleaned up (done when exiting it).
 	hub.leela_lock_node = null;							// Non-null only when in "analysis_locked" mode.
 	hub.eval_bar_key = null;							// What the eval bar shows. Used to skip redraws.
+	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
+	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
+	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -1966,7 +1969,7 @@ let hub_props = {
 		}
 	},
 
-	load_pgn_from_string: function(s, source = "From clipboard") {
+	load_pgn_from_string: function(s, source = "From clipboard", show_dates = false) {
 
 		if (typeof s !== "string") {
 			return;
@@ -1984,6 +1987,7 @@ let hub_props = {
 		let loader = NewFastPGNLoader(buf, (err, pgndata) => {
 			if (!err) {
 				pgndata.source = source;
+				pgndata.show_dates = show_dates;			// The game list then shows when each game started (games from Lichess).
 				this.handle_loaded_pgndata(pgndata);
 			} else {
 				console.log(err);
@@ -2061,13 +2065,15 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Loading from Lichess...
 
-	lichess_fetch: function(url, accept) {			// Returns a promise for the text of the response. Sends the API token if we have one.
+	lichess_fetch: function(url, accept, send_token) {	// Returns a promise for the text of the response.
 
-		// No User-Agent header here: Authorization makes the request get a CORS preflight, and lichess.org doesn't allow that header.
+		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
+		// No User-Agent header here: lichess.org doesn't allow that header in a CORS preflight, and Chromium doesn't let a page
+		// set it anyway. The default user agent of Electron already names Nibbler and its version.
 
 		let headers = {"Accept": accept};
 
-		if (config.lichess_token) {
+		if (send_token && config.lichess_token) {
 			headers["Authorization"] = `Bearer ${config.lichess_token}`;
 		}
 
@@ -2075,13 +2081,14 @@ let hub_props = {
 			console.log(err);
 			throw new Error("Could not reach Lichess.");
 		}).then(response => {
-			if (response.status === 401) {
+			if (response.status === 401 && send_token) {
 				throw new Error("Lichess rejected the API token.");
 			}
 			if (response.status === 404) {
 				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 429) {
+				this.lichess_ban_time = performance.now();					// See lichess_refusal().
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
@@ -2091,15 +2098,87 @@ let hub_props = {
 		});
 	},
 
+	lichess_refusal: function() {					// Why a Lichess command can't start now, or null if it can.
+
+		// Lichess asks for one request at a time, and for a pause of a minute after it answers 429.
+
+		if (this.lichess_busy) {
+			return "Nibbler is already waiting for Lichess. Please wait.";
+		}
+
+		if (this.lichess_ban_time !== null) {
+			let seconds = Math.ceil((60000 - (performance.now() - this.lichess_ban_time)) / 1000);
+			if (seconds > 0) {
+				return `Lichess asked Nibbler to slow down. Please wait ${seconds} second${seconds === 1 ? "" : "s"}.`;
+			}
+		}
+
+		return null;
+	},
+
+	lichess_start: function(message) {				// Call when a Lichess command starts...
+		this.lichess_busy = true;
+		this.set_special_message(message, "blue", Infinity);		// Shown until lichess_end() clears it.
+	},
+
+	lichess_end: function() {						// ...and when it ends, whether it succeeded or not.
+		this.lichess_busy = false;
+		this.set_special_message("");				// An empty message is never shown, so this clears the one above.
+	},
+
 	load_lichess_game: function(id) {				// The id must have come from LichessGameID(), so it's known to be safe.
 
-		this.set_special_message("Loading game from Lichess...", "blue", 5000);
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
 
-		this.lichess_fetch(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, "application/x-chess-pgn").then(pgn => {
-			this.load_pgn_from_string(pgn, "Lichess");
+		this.lichess_start("Loading game from Lichess...");
+
+		// JSON rather than PGN, because it says whether the game is still being played: Nibbler refuses such a game, since Lichess
+		// forbids outside help during a game. A game imported on Lichess without a result looks the same, but its source is "import".
+
+		let url = `https://lichess.org/game/export/${id}?pgnInJson=true&clocks=false&evals=false`;
+
+		this.lichess_fetch(url, "application/json", false).then(text => {
+			let game = this.lichess_parse(text, false)[0];
+			if (LichessGameInProgress(game)) {
+				throw new Error("This game is still being played. Nibbler does not load Lichess games in progress.");
+			}
+			this.lichess_end();
+			this.load_pgn_from_string(game.pgn, "Lichess", true);
 		}).catch(err => {
+			this.lichess_end();
 			alert(err.message);
 		});
+	},
+
+	lichess_parse: function(text, ndjson) {		// The games of an answer of Lichess: JSON (one game) or ND-JSON (one game per line).
+
+		let ret = [];
+
+		for (let s of (ndjson ? text.split("\n") : [text])) {
+			if (s.trim() === "") {
+				continue;
+			}
+			let o;
+			try {
+				o = JSON.parse(s);
+			} catch (err) {
+				o = null;
+			}
+			if (!o || typeof o !== "object" || typeof o.pgn !== "string") {
+				throw new Error("Lichess sent a reply that Nibbler cannot read.");
+			}
+			ret.push(o);
+		}
+
+		if (!ndjson && ret.length === 0) {
+			throw new Error("Lichess sent a reply that Nibbler cannot read.");
+		}
+
+		return ret;
 	},
 
 	load_lichess_game_from_string: function(s) {	// For the menu item. The string is the URL of a game, or just its ID.
@@ -2118,33 +2197,158 @@ let hub_props = {
 		this.load_lichess_game(id);
 	},
 
-	load_lichess_games: function() {				// The recent games of whoever owns the API token (which is how we learn the username).
+	lichess_type_label: function(type) {			// The label of a type of games of Load my Lichess games, as in the menu, or undefined.
+		let labels = {all: "All", rated: "Rated", wins: "Wins", losses: "Losses", draws: "Draws", bookmarked: "Bookmarked", imported: "Imported"};
+		return Object.prototype.hasOwnProperty.call(labels, type) ? labels[type] : undefined;
+	},
+
+	load_lichess_games: function(type) {			// For the submenu. Asks how many games; download_lichess_games() does the rest.
+
+		if (!this.lichess_type_label(type)) {
+			return;
+		}
 
 		if (!config.lichess_token) {
 			alert("Please set a Lichess API token first (Display > Online API > Set Lichess API token).");
 			return;
 		}
 
-		this.set_special_message("Loading games from Lichess...", "blue", 5000);
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		this.show_lichess_count_box(type);
+	},
+
+	show_lichess_count_box: function(type) {
+
+		this.lichess_games_type = type;
+
+		let lines = [];
+		lines.push(`<div class="infoline">Load my Lichess games: <span class="green">${this.lichess_type_label(type)}</span></div>`);
+		lines.push(`<div class="infoline">How many games?</div>`);
+		lines.push(`<input id="lichess_count_input" type="text" value="100">`);
+		lines.push(`<div class="infoline"><span id="lichess_count_load" class="blue">Load</span> | <span id="lichess_count_cancel" class="red">Cancel</span></div>`);
+		lines.push(`<div id="lichess_count_error" class="infoline">&nbsp;</div>`);
+
+		fullbox_content.innerHTML = lines.join("");
+		this.show_fullbox();
+
+		let input = document.getElementById("lichess_count_input");
+		if (input) {
+			input.addEventListener("keydown", (event) => {
+				if (event.key === "Enter") {
+					this.apply_lichess_count_box();
+				}
+			});
+			input.focus();
+			input.select();
+		}
+	},
+
+	apply_lichess_count_box: function() {
+
+		let type = this.lichess_games_type;
+		let input = document.getElementById("lichess_count_input");
+
+		if (!this.lichess_type_label(type) || !input) {
+			return;
+		}
+
+		let s = input.value.trim();
+		let n = /^[0-9]+$/.test(s) ? parseInt(s, 10) : NaN;
+
+		if (!Number.isSafeInteger(n) || n < 1) {
+			let errdiv = document.getElementById("lichess_count_error");
+			if (errdiv) {
+				errdiv.innerHTML = `<span class="red">Please enter a whole number of games, 1 or more.</span>`;
+			}
+			return;
+		}
+
+		this.hide_fullbox();
+		this.download_lichess_games(type, n);
+	},
+
+	download_lichess_games: function(type, n) {		// The games of whoever owns the API token (which is how we learn the username).
+
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		this.lichess_start("Loading games from Lichess...");
 
 		let username = "";
+		let user_id = "";
 
-		this.lichess_fetch("https://lichess.org/api/account", "application/json").then(text => {
+		this.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
 
-			username = JSON.parse(text).username;
+			let account;
+
+			try {
+				account = JSON.parse(text);
+			} catch (err) {
+				throw new Error("Lichess sent a reply that Nibbler cannot read.");
+			}
+
+			if (account && typeof account === "object") {
+				username = account.username;
+			}
 
 			if (typeof username !== "string" || username === "") {
 				throw new Error("Lichess did not say who the API token belongs to.");
 			}
 
-			let url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=100&opening=true`;
-			url += "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence,chess960";			// Not the other variants.
+			user_id = (typeof account.id === "string" && account.id !== "") ? account.id : username.toLowerCase();
 
-			return this.lichess_fetch(url, "application/x-chess-pgn");
+			if (type === "imported") {													// Only as PGN, all of them, with no option.
+				return this.lichess_fetch("https://lichess.org/api/games/export/imports", "application/x-chess-pgn", true);
+			}
 
-		}).then(pgn => {
-			this.load_pgn_from_string(pgn, `Lichess: ${username}`);
+			let url;
+
+			if (type === "bookmarked") {
+				url = `https://lichess.org/api/games/export/bookmarks?max=${n}&opening=true&pgnInJson=true`;
+			} else {
+				url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}?max=${n}&opening=true&pgnInJson=true`;
+				url += "&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence,chess960";			// Not the other variants.
+				// wonBy and lostBy are not in the API documentation of Lichess, so the result is checked again below.
+				if (type === "rated") {
+					url += "&rated=true";
+				} else if (type === "wins") {
+					url += `&wonBy=${encodeURIComponent(user_id)}`;
+				} else if (type === "losses") {
+					url += `&lostBy=${encodeURIComponent(user_id)}`;
+				}
+			}
+
+			return this.lichess_fetch(url, "application/x-ndjson", true);
+
+		}).then(text => {
+
+			let pgns;
+
+			if (type === "imported") {													// Most recently imported first.
+				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n);
+			} else {
+				let wanted = {wins: "win", losses: "loss", draws: "draw"}[type];		// Lichess has no filter for draws.
+				pgns = this.lichess_parse(text, true).filter(game => {
+					if (LichessGameInProgress(game) || LichessUnplayableVariant(game.variant)) {
+						return false;
+					}
+					return !wanted || LichessResultFor(game, user_id) === wanted;
+				}).map(game => game.pgn);
+			}
+
+			this.lichess_end();
+			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true);
+
 		}).catch(err => {
+			this.lichess_end();
 			alert(err.message);
 		});
 	},
@@ -2340,6 +2544,20 @@ let hub_props = {
 
 		if (EventPathString(event, "config_item_web_link") !== null) {
 			ipcRenderer.send("web_link", this.fullbox_web_link);
+			return;
+		}
+
+		// Lichess count box (Load my Lichess games)...
+
+		if (EventPathString(event, "lichess_count_load") !== null) {
+			if (event.button !== 2) {
+				this.apply_lichess_count_box();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "lichess_count_cancel") !== null) {
+			this.hide_fullbox();
 			return;
 		}
 
@@ -2852,12 +3070,15 @@ let hub_props = {
 
 				let s;
 
+				let date = this.pgndata.show_dates ?												// Fixed width, so that the names stay aligned.
+					`<span class="gray">${PGNStartString(p.tags).padEnd(16)}</span>  ` : "";
+
 				if (p.tags.Result === "1-0") {
-					s = `${pad}${n}. <span class="blue">${p.tags.White || "Unknown"}</span> - ${p.tags.Black || "Unknown"}`;
+					s = `${pad}${n}. ${date}<span class="blue">${p.tags.White || "Unknown"}</span> - ${p.tags.Black || "Unknown"}`;
 				} else if (p.tags.Result === "0-1") {
-					s = `${pad}${n}. ${p.tags.White || "Unknown"} - <span class="blue">${p.tags.Black || "Unknown"}</span>`;
+					s = `${pad}${n}. ${date}${p.tags.White || "Unknown"} - <span class="blue">${p.tags.Black || "Unknown"}</span>`;
 				} else {
-					s = `${pad}${n}. ${p.tags.White || "Unknown"} - ${p.tags.Black || "Unknown"}`;
+					s = `${pad}${n}. ${date}${p.tags.White || "Unknown"} - ${p.tags.Black || "Unknown"}`;
 				}
 
 				if (p.tags.Opening && p.tags.Opening !== "?") {
@@ -3182,6 +3403,7 @@ let hub_props = {
 		this.fullbox_config_item = null;
 		this.fullbox_web_link = null;
 		this.node_limit_queue = [];				// Fork: closing a box ends the node limit boxes of the first start
+		this.lichess_games_type = null;
 		fullbox.style.display = "none";
 	},
 
