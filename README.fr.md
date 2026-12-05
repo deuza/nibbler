@@ -175,7 +175,7 @@ File > Load my Lichess games est un sous-menu de sept types de parties, ceux des
 
 1. Nibbler demande combien de parties charger. La boîte propose 100 : tapez n'importe quel nombre entier, 1 ou plus, puis cliquez sur Load ou appuyez sur Entrée ; toute autre saisie est refusée en rouge sous la boîte. Cancel ferme la boîte et n'envoie rien.
 2. Nibbler demande à Lichess à qui appartient le jeton.
-3. Il demande ensuite les parties de ce compte, les plus récentes d'abord, et les présente dans une liste. Cliquez sur une partie pour la charger. Tant que les parties ne sont pas arrivées, la barre d'état affiche "Loading games from Lichess...".
+3. Il demande ensuite les parties de ce compte, les plus récentes d'abord, et les présente dans une liste, chaque ligne commençant par le début de la partie, à l'heure de votre ordinateur (pour une partie importée : la date de son PGN, sinon celle de l'import). Cliquez sur une partie pour la charger. Tant que les parties ne sont pas arrivées, la barre d'état affiche "Loading games from Lichess...".
 
 | Entrée | Ce que Nibbler demande à Lichess | Ce que Nibbler garde |
 | --- | --- | --- |

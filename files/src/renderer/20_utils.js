@@ -752,6 +752,24 @@ function PGNTagValue(pgn, tag) {		// The value of a tag in the text of one PGN g
 	return m ? m[1] : null;
 }
 
+function PGNStartString(tags) {			// When a game started, for the game list: "2026-12-05 21:53" in local time from the UTCDate and
+										// UTCTime tags (which Lichess writes), else the Date tag ("2026-12-05", or "2024-??-??"), else "".
+	let d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(tags.UTCDate || "");
+	let t = /^(\d{2}):(\d{2}):(\d{2})$/.exec(tags.UTCTime || "");
+	if (d && t) {
+		let dt = new Date(Date.UTC(parseInt(d[1], 10), parseInt(d[2], 10) - 1, parseInt(d[3], 10), parseInt(t[1], 10), parseInt(t[2], 10), parseInt(t[3], 10)));
+		if (!Number.isNaN(dt.getTime())) {
+			let hh = dt.getHours().toString().padStart(2, "0");
+			let mm = dt.getMinutes().toString().padStart(2, "0");
+			return `${ReplaceAll(DateString(dt), ".", "-")} ${hh}:${mm}`;
+		}
+	}
+	if (/^\d{4}\.[0-9?]{2}\.[0-9?]{2}$/.test(tags.Date || "")) {
+		return ReplaceAll(tags.Date, ".", "-");
+	}
+	return "";
+}
+
 function SplitPGNGames(s) {				// The games of a PGN text, cut where NewFastPGNLoader() cuts them: at a [ that starts a line after an empty line.
 	let ret = [];
 	for (let game of s.replace(/\r\n/g, "\n").split(/\n\n(?=\[)/)) {

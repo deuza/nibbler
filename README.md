@@ -175,7 +175,7 @@ File > Load my Lichess games is a submenu of seven types of games, those of the 
 
 1. Nibbler asks how many games to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter; anything else is refused in red under the box. Cancel closes the box and sends nothing.
 2. Nibbler asks Lichess to whom the token belongs.
-3. It then asks for the games of that account, the most recent first, and shows them in a list. Click a game to load it. Until the games have arrived, the status bar says "Loading games from Lichess...".
+3. It then asks for the games of that account, the most recent first, and shows them in a list, each line starting with when the game started, in the time zone of your computer (for an imported game: the date of its PGN, or else when it was imported). Click a game to load it. Until the games have arrived, the status bar says "Loading games from Lichess...".
 
 | Entry | What Nibbler asks Lichess for | What Nibbler keeps |
 | --- | --- | --- |

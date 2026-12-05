@@ -1969,7 +1969,7 @@ let hub_props = {
 		}
 	},
 
-	load_pgn_from_string: function(s, source = "From clipboard") {
+	load_pgn_from_string: function(s, source = "From clipboard", show_dates = false) {
 
 		if (typeof s !== "string") {
 			return;
@@ -1987,6 +1987,7 @@ let hub_props = {
 		let loader = NewFastPGNLoader(buf, (err, pgndata) => {
 			if (!err) {
 				pgndata.source = source;
+				pgndata.show_dates = show_dates;			// The game list then shows when each game started (games from Lichess).
 				this.handle_loaded_pgndata(pgndata);
 			} else {
 				console.log(err);
@@ -2146,7 +2147,7 @@ let hub_props = {
 				throw new Error("This game is still being played. Nibbler does not load Lichess games in progress.");
 			}
 			this.lichess_end();
-			this.load_pgn_from_string(game.pgn, "Lichess");
+			this.load_pgn_from_string(game.pgn, "Lichess", true);
 		}).catch(err => {
 			this.lichess_end();
 			alert(err.message);
@@ -2344,7 +2345,7 @@ let hub_props = {
 			}
 
 			this.lichess_end();
-			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`);
+			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true);
 
 		}).catch(err => {
 			this.lichess_end();
@@ -3069,12 +3070,15 @@ let hub_props = {
 
 				let s;
 
+				let date = this.pgndata.show_dates ?												// Fixed width, so that the names stay aligned.
+					`<span class="gray">${PGNStartString(p.tags).padEnd(16)}</span>  ` : "";
+
 				if (p.tags.Result === "1-0") {
-					s = `${pad}${n}. <span class="blue">${p.tags.White || "Unknown"}</span> - ${p.tags.Black || "Unknown"}`;
+					s = `${pad}${n}. ${date}<span class="blue">${p.tags.White || "Unknown"}</span> - ${p.tags.Black || "Unknown"}`;
 				} else if (p.tags.Result === "0-1") {
-					s = `${pad}${n}. ${p.tags.White || "Unknown"} - <span class="blue">${p.tags.Black || "Unknown"}</span>`;
+					s = `${pad}${n}. ${date}${p.tags.White || "Unknown"} - <span class="blue">${p.tags.Black || "Unknown"}</span>`;
 				} else {
-					s = `${pad}${n}. ${p.tags.White || "Unknown"} - ${p.tags.Black || "Unknown"}`;
+					s = `${pad}${n}. ${date}${p.tags.White || "Unknown"} - ${p.tags.Black || "Unknown"}`;
 				}
 
 				if (p.tags.Opening && p.tags.Opening !== "?") {
