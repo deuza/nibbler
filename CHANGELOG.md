@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- README: badges for Lc0, Stockfish and Lichess next to the one of Electron; each one links to the site of its project. Next to the download page of the Microsoft Visual C++ Redistributable, which Lc0 needs on Windows, the permanent link of Microsoft to its latest x64 version.
+
+### Changed
+
+- README: the badges of the repository and those of the software that Nibbler uses or comes with (Electron, Lc0, Stockfish, Lichess) each have their own row.
+- README: the addresses cited in the text are now links: lichess.org, the page lichess.org/analysis, deuza.net and keys.openpgp.org. The models of addresses (`lichess.org/<id>`), the example of a sub-domain and explorer.lichess.org, the server of the opening explorer, which has no page, stay as they are.
+
+### Fixed
+
+- README: the "last commit" badge linked to the commits of the branch `integration`, which no longer exists since it became `main`; it now links to the commits of `main`.
+
 ## [3.2.0] - 2026-12-05
 
 ### Added
