@@ -3,12 +3,14 @@
 ![Built With Love](https://img.shields.io/badge/built%20with-%E2%9D%A4%20by%20DeuZa-red?style=plastic)
 
 ![GitHub release](https://img.shields.io/github/v/release/deuza/nibbler?label=release&style=plastic)
-![Electron](https://img.shields.io/badge/Electron-45.6.1-47848F?style=plastic&logo=electron&logoColor=white)
-[![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
-[![Fork of rooklift/nibbler](https://img.shields.io/badge/fork%20of-rooklift%2Fnibbler-informational?style=plastic&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVmbWypq54cDhHSypzc3t8YHmCIfWL///8LGSEfKzM/UVxIUVZLVFmZlnuqqqrEroAmMjgAAAAiLTIaJy5KVFg5Rk311Zj36LFmeYZNWmMmMTcmMjcxNjZWZ3L+87gAVVUlMjcxPEJCSk0lMTgQHSWMh27Du5Tp2qYmKSslMjhpaVpudnWFjI+MlJiiqa0dHR0bNzcAf38iLjRecoD//cQjLjQkLjVVVVV6h5CPm6OZoKXQzKHly5IzADMkLjFdYljbkCZkAAAAQHRSTlP//yL+/hj/AWyR/2qR/wP//QD+/v7+///+/piuCP//A3P+/jT+////DEX//vz+/wgJAqz//0h0A/3/////BTH/G7C0dQAAAgVJREFUeNp1k+l24jAMhc3SdvaRJS/ZIYEQSIC20FKgdPr+bzWKk0CZOb1/kuP7xbmSbCEvihbjIAyD8SL6sCiax0jKSQBnBRO3dAFGchLClcIb+XIBHuX42gYi+iLvOmAkg2bxbEPsefFX+asBIucj5Tk0CKlj5fv74w+2GBi1+98am4Mj9VoTP9T6O+cQj3LSfGWNSUoCHdOqin3QnvaX/bsbMZJNfhTG3CKyES+/eUrHnoZVKF9EswHge17Y/B0B/dWRI3JIwKXuc4ZmA5o9WftUEKLerx2gAVbpRoqorSxPrE16U/6J6sV+HPspqSXBXCxaoKyBnAHU3lprnRKsU4RnMW5LN7VsSQje9tDbe5VYDcUUdqIZEWa/TWHMTDEQi9g7HJYV6mFFgWiHhPSa2AI4JJH2laYpcauG6Uacp1hwiIwBxMxXCrhgxiFsfwGoLUs5QDmAxUzQhgTKjBkUNUColPJTdILxuUxlTidT1gBcAOAyu0aVtihsNW0BpVtgfm51Vbf6578At7od1qXVlHJGXzcZn2U7bsxOrpWuUZ7Ybre69jfyvj0wdRG1xJRb7cQAwB/50Bw5UgOb2CSxryVlvlPGk9rJh6g5tKgGM6ca0E5ZCgH7b92xp07Yif37efT/xcHuZef8z68e56v9Ty5vuOBo0duH2319/eey3r7vFv8Cveday7Q0r+QAAAAASUVORK5CYII=)](https://github.com/rooklift/nibbler)
 [![GitHub last commit](https://img.shields.io/github/last-commit/deuza/nibbler?style=plastic)](https://github.com/deuza/nibbler/commits/main)
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler?style=plastic)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler?style=plastic)
+
+![Electron](https://img.shields.io/badge/Electron-45.6.1-47848F?style=plastic&logo=electron&logoColor=white)
+[![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
+[![Lc0](https://img.shields.io/badge/Lc0-0.32.1-blue?style=plastic)](https://lczero.org)
+[![Stockfish](https://img.shields.io/badge/Stockfish-19-blue?style=plastic)](https://stockfishchess.org)
 
 # Nibbler, deuza's fork
 
