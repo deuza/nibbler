@@ -98,7 +98,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | --- | --- | --- |
 | Barre d'évaluation | Affichage > Barre d'évaluation | activée |
 | Coordonnées | Affichage > Coordonnées | activées |
-| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | désactivé |
+| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | activé |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé |
 | Parties Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
 

@@ -29,7 +29,7 @@ Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient d
 | --- | --- | --- | --- |
 | Barre d'évaluation | Affichage > Barre d'évaluation | `eval_bar` | `true` |
 | Coordonnées | Affichage > Coordonnées | `coordinates` | `true` |
-| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | `pgn_eval_command` | `false` |
+| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | `pgn_eval_command` | `true` |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | `book_reload_at_startup` | `false` |
 | Pas d'accélération matérielle pour l'interface | Dev > Désactiver accélération matérielle GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
 
@@ -73,7 +73,7 @@ cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
 À savoir :
 
 * **Si Nibbler-NG a déjà démarré**, il a créé ses propres fichiers : fermez-le, supprimez son dossier, puis copiez les vôtres.
-* **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation et les coordonnées.
+* **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation, les coordonnées et `[%eval]`.
 * **Retirer Nibbler.** Nibbler-NG ne touche jamais aux réglages de Nibbler : vous pouvez garder les deux. Pour retirer Nibbler plus tard : sous Windows, supprimez son dossier ; sous Linux, après `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg` ; sous macOS, supprimez `~/Applications/Nibbler.app`.
 
 ## Un Electron à jour
@@ -187,7 +187,7 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 
 ## Évaluations dans le PGN
 
-Avec Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) coché (`pgn_eval_command`, désactivé par défaut), chaque coup enregistré reçoit une commande `[%eval]` dans son commentaire, du point de vue des Blancs, en pions (`#N` ou `#-N` pour un mat forcé) :
+Avec Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) coché (`pgn_eval_command`, activé par défaut), chaque coup enregistré reçoit une commande `[%eval]` dans son commentaire, du point de vue des Blancs, en pions (`#N` ou `#-N` pour un mat forcé) :
 
 ```text
 1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}

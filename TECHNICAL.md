@@ -29,7 +29,7 @@ Their format is that of the official Nibbler, so the files of Nibbler can be cop
 | --- | --- | --- | --- |
 | Evaluation bar | Display > Evaluation bar | `eval_bar` | `true` |
 | Board coordinates | Display > Coordinates | `coordinates` | `true` |
-| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` | `false` |
+| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` | `true` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` | `false` |
 | No hardware acceleration for the interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (official Nibbler: `false`) |
 
@@ -73,7 +73,7 @@ cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
 Good to know:
 
 * **If Nibbler-NG has already started**, it has created its own files: close it, delete its folder, then copy yours.
-* **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar and the coordinates are on.
+* **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar, the coordinates and `[%eval]` are on.
 * **Removing Nibbler.** Nibbler-NG never touches the settings of Nibbler, so you can keep both. To remove Nibbler later: on Windows, delete its folder; on Linux, after `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg`; on macOS, delete `~/Applications/Nibbler.app`.
 
 ## A current Electron
@@ -187,7 +187,7 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 
 ## Evaluations in the PGN
 
-With File > PGN saved statistics > [%eval] (restored on load) ticked (`pgn_eval_command`, off by default), each saved move gets a `[%eval]` command in its comment, from White's point of view, in pawns (`#N` or `#-N` for a forced mate):
+With File > PGN saved statistics > [%eval] (restored on load) ticked (`pgn_eval_command`, on by default), each saved move gets a `[%eval]` command in its comment, from White's point of view, in pawns (`#N` or `#-N` for a forced mate):
 
 ```text
 1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}

@@ -98,7 +98,7 @@ Each one is a menu checkbox, and your choice is kept: you can switch it on or of
 | --- | --- | --- |
 | Evaluation bar | Display > Evaluation bar | on |
 | Board coordinates | Display > Coordinates | on |
-| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | off |
+| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off |
 | Lichess games | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
 
