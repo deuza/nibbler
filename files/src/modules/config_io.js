@@ -43,7 +43,7 @@ exports.defaults = {
 	"graph_height": 96,
 	"graph_line_width": 2,
 	"graph_minimum_length": 41,					// Desired depth + 1
-	"eval_bar": false,
+	"eval_bar": true,							// Fork: on by default since Nibbler-NG.
 
 	"light_square": "#dadada",
 	"dark_square": "#b4b4b4",
@@ -70,7 +70,7 @@ exports.defaults = {
 	"arrow_filter_type": "N",
 	"arrow_filter_value": 0.01,
 
-	"coordinates": false,
+	"coordinates": true,						// Fork: on by default since Nibbler-NG.
 
 	"arrows_enabled": true,
 	"click_spotlight": true,
