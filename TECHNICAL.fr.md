@@ -29,7 +29,7 @@ Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient d
 | --- | --- | --- | --- |
 | Barre d'évaluation | Affichage > Barre d'évaluation | `eval_bar` | `true` |
 | Coordonnées | Affichage > Coordonnées | `coordinates` | `true` |
-| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | `pgn_eval_command` | `true` |
+| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > Évaluation | `pgn_eval_command` | `true` |
 | Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | `check_new_version` | `true` |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | `book_reload_at_startup` | `false` |
 | Pas d'accélération matérielle pour l'interface | Dev > Désactiver accélération matérielle GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
@@ -140,7 +140,7 @@ Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG uti
 * **Au plus autant que demandé.** Ni Nibbler-NG ni Lichess ne fixent de limite, en dehors de ce que le compte contient. Lichess envoie au plus 60 de vos propres parties par seconde (1 000 parties prennent environ 17 secondes), 30 parties en favori, 20 parties importées, 20 chapitres de vos études et 20 problèmes par seconde, et moins à travers un VPN ou Tor. Pour Importées, Lichess envoie toutes vos parties importées, quel que soit le nombre demandé : 1 000 d'entre elles prennent environ 50 secondes. Il en vient moins quand le compte en a moins, ou après les filtres décrits ici ; aucune donne "No data found.".
 * **Cadences habituelles et Chess960 seulement.** Nibbler-NG demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées, y compris de vos favoris, de vos parties importées et des chapitres de vos études.
 * **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : Nibbler-NG écarte donc les parties qui se jouent encore. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
-* **Ni pendules ni analyse de Lichess pour les parties.** Nibbler-NG demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess : les parties ne portent aucun `[%eval]`. Pour obtenir des évaluations, analysez la partie dans Nibbler-NG et enregistrez-la. Les parties importées arrivent telles que vous les avez importées. Les chapitres d'études arrivent sans pendules, mais un chapitre que Lichess a analysé (analyse par ordinateur demandée dans l'étude) arrive avec ses commentaires `[%eval]`, que l'option [%eval] (relu au chargement) lit.
+* **Ni pendules ni analyse de Lichess pour les parties.** Nibbler-NG demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess : les parties ne portent aucun `[%eval]`. Pour obtenir des évaluations, analysez la partie dans Nibbler-NG et enregistrez-la. Les parties importées arrivent telles que vous les avez importées. Les chapitres d'études arrivent sans pendules, mais un chapitre que Lichess a analysé (analyse par ordinateur demandée dans l'étude) arrive avec ses commentaires `[%eval]`, que l'entrée Fichier > Statistiques PGN sauvegardées > Évaluation lit.
 * **Les dates de la liste.** Pour une partie, son début (pour une partie importée : la date de son PGN, sinon celle de l'import) ; pour un chapitre, sa création, ou la date de la partie qu'il contient ; pour un problème, le moment où vous l'avez joué.
 * **Les problèmes en PGN.** Chaque problème devient une partie : son `Event` donne son identifiant, sa cote et `solved` ou `failed`, son `Site` sa page sur Lichess (`https://lichess.org/training/<id>`), sa `FEN` la position où vous deviez jouer (celle que donne Lichess, après le coup de l'adversaire), et ses coups la solution.
 
@@ -205,13 +205,13 @@ Avec Fichier > Rechercher une nouvelle version au démarrage coché (`check_new_
 
 ## Évaluations dans le PGN
 
-Avec Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) coché (`pgn_eval_command`, activé par défaut), chaque coup enregistré reçoit une commande `[%eval]` dans son commentaire, du point de vue des Blancs, en pions (`#N` ou `#-N` pour un mat forcé) :
+Avec Fichier > Statistiques PGN sauvegardées > Évaluation cochée (`pgn_eval_command`, activé par défaut), chaque coup enregistré reçoit une commande `[%eval]` dans son commentaire, du point de vue des Blancs, en pions (`#N` ou `#-N` pour un mat forcé) :
 
 ```text
 1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}
 ```
 
-Quand un fichier PGN est ouvert avec l'option activée, Nibbler-NG lit la commande `[%eval]` de chaque commentaire et place sa valeur sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Une valeur lue dans le fichier et non retouchée depuis est réécrite à l'identique au prochain enregistrement. Les autres statistiques PGN (EV, CP, N, WDL...) fonctionnent comme avant et peuvent être combinées avec elle. Avec l'option désactivée, les commandes `[%eval]` d'un fichier sont ignorées, et aucune n'est écrite.
+Quand un fichier PGN est ouvert avec l'option activée, Nibbler-NG lit la commande `[%eval]` de chaque commentaire et place sa valeur sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Une valeur lue dans le fichier et non retouchée depuis est réécrite à l'identique au prochain enregistrement. Les autres statistiques PGN (EV, CP, N, WDL...) sont écrites sous forme de texte, ne sont jamais relues, et peuvent être combinées avec elle. Avec l'option désactivée, les commandes `[%eval]` d'un fichier sont ignorées, et aucune n'est écrite.
 
 ## Corrections de l'export PGN
 

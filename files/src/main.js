@@ -799,7 +799,7 @@ function menu_build() {
 							type: "separator"
 						},
 						{
-							label: translate.t("[%eval] (restored on load)"),
+							label: translate.t("Evaluation"),
 							type: "checkbox",
 							checked: config.pgn_eval_command,
 							click: () => {

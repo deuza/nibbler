@@ -101,7 +101,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | --- | --- | --- |
 | Barre d'évaluation | Affichage > Barre d'évaluation | activée |
 | Coordonnées | Affichage > Coordonnées | activées |
-| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | activé |
+| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > Évaluation | activé |
 | Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | activée |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé, activé si vous acceptez le livre fourni au premier lancement |
 | Parties, études et problèmes Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
@@ -116,7 +116,7 @@ Les colonnes sont indiquées le long du bord inférieur et les rangées le long 
 
 ### Évaluations conservées dans le PGN (`[%eval]`)
 
-Avec cette option, chaque coup enregistré garde son évaluation dans le fichier PGN, sous la forme d'une commande `[%eval]`, celle que Lichess écrit dans ses exports. Quand vous rouvrez le fichier, les évaluations reviennent sur le graphique et sur la barre d'évaluation, sans lancer le moteur ; dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Sans l'option, les évaluations calculées par Nibbler-NG sont perdues dès que vous le fermez. Détails : [Évaluations dans le PGN](TECHNICAL.fr.md#évaluations-dans-le-pgn).
+L'entrée Fichier > Statistiques PGN sauvegardées > Évaluation, cochée par défaut, garde l'évaluation de chaque coup enregistré dans le fichier PGN, sous la forme d'une commande `[%eval]`, celle que Lichess écrit dans ses exports. Quand vous rouvrez le fichier, les évaluations reviennent sur le graphique et sur la barre d'évaluation, sans lancer le moteur ; dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Quand cette entrée est décochée, Nibbler-NG n'écrit aucune commande `[%eval]` et ignore celles des fichiers qu'il ouvre. Les autres entrées de ce menu, comme EV et Centipions, écrivent les statistiques du moteur sous forme de texte, que Nibbler-NG ne relit pas. Détails : [Évaluations dans le PGN](TECHNICAL.fr.md#évaluations-dans-le-pgn).
 
 ![Le graphique et la barre d'évaluation remplis à partir d'un fichier PGN, moteur arrêté](files/misc/screenshots/fork-pgn-eval.png)
 

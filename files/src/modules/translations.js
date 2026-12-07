@@ -48,7 +48,7 @@ let translations = {
 				"N (absolute)": "N (absolu)",
 				"...out of total": "...sur total",
 				"Depth (A/B only)": "Profondeur (A/B uniquement)",
-				"[%eval] (restored on load)": "[%eval] (relu au chargement)",
+				"Evaluation": "Évaluation",
 			"Cut": "Couper",
 			"Copy": "Copier",
 			"Paste": "Coller",

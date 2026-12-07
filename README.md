@@ -101,7 +101,7 @@ Each one is a menu checkbox, and your choice is kept: you can switch it on or of
 | --- | --- | --- |
 | Evaluation bar | Display > Evaluation bar | on |
 | Board coordinates | Display > Coordinates | on |
-| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
+| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > Evaluation | on |
 | Check for a new version | File > Check for a new version at startup | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off, on if you accept the book included on the first start |
 | Lichess games, studies and puzzles | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
@@ -116,7 +116,7 @@ Files are written along the bottom edge and ranks up the left edge, in the corne
 
 ### Evaluations kept in the PGN (`[%eval]`)
 
-With this option, each saved move keeps its evaluation in the PGN file, as a `[%eval]` command, the one that Lichess writes in its exports. When you open the file again, the evaluations go back onto the graph and the evaluation bar, without running the engine; as soon as the engine analyses a position again, its own evaluation takes over. Without the option, the evaluations Nibbler-NG computes are lost once you close it. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
+The entry File > PGN saved statistics > Evaluation, checked by default, keeps the evaluation of each saved move in the PGN file, as a `[%eval]` command, the one that Lichess writes in its exports. When you open the file again, the evaluations go back onto the graph and the evaluation bar, without running the engine; as soon as the engine analyses a position again, its own evaluation takes over. When this entry is unchecked, Nibbler-NG writes no `[%eval]` command and ignores those of the files it opens. The other entries of that menu, such as EV and Centipawns, write the statistics of the engine as text, which Nibbler-NG does not read back. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
 
 ![The graph and the evaluation bar filled from a PGN file, with the engine halted](files/misc/screenshots/fork-pgn-eval.png)
 

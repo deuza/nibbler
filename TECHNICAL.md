@@ -29,7 +29,7 @@ Their format is that of the official Nibbler, so the files of Nibbler can be cop
 | --- | --- | --- | --- |
 | Evaluation bar | Display > Evaluation bar | `eval_bar` | `true` |
 | Board coordinates | Display > Coordinates | `coordinates` | `true` |
-| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` | `true` |
+| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > Evaluation | `pgn_eval_command` | `true` |
 | Check for a new version | File > Check for a new version at startup | `check_new_version` | `true` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` | `false` |
 | No hardware acceleration for the interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (official Nibbler: `false`) |
@@ -140,7 +140,7 @@ The [README](README.md#lichess) describes the four places where Nibbler-NG uses 
 * **As many as you ask, at most.** Neither Nibbler-NG nor Lichess sets a limit, beyond what the account has. Lichess sends at most 60 of your own games per second (1,000 games take about 17 seconds), 30 bookmarked games, 20 imported games, 20 chapters of your studies and 20 puzzles per second, and fewer through a VPN or Tor. For Imported, Lichess sends all your imported games, whatever the number asked: 1,000 of them take about 50 seconds. Fewer come when the account has fewer, or after the filters described here; none at all gives "No data found.".
 * **Usual time controls and Chess960 only.** Nibbler-NG requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out, also from your bookmarked and imported games and from the chapters of your studies.
 * **No game in progress.** Lichess forbids outside help during a game, so Nibbler-NG leaves out the games that are still being played. A game you imported on Lichess without a result is not concerned.
-* **No clocks and no Lichess analysis for the games.** Nibbler-NG asks for the opening name, but not for the clock times or for the computer evaluations of Lichess: the games carry no `[%eval]`. To get evaluations, analyse the game in Nibbler-NG and save it. Imported games come as you imported them. The chapters of studies come without clocks, but a chapter that Lichess has analysed (computer analysis requested in the study) comes with its `[%eval]` comments, which the [%eval] (restored on load) option reads.
+* **No clocks and no Lichess analysis for the games.** Nibbler-NG asks for the opening name, but not for the clock times or for the computer evaluations of Lichess: the games carry no `[%eval]`. To get evaluations, analyse the game in Nibbler-NG and save it. Imported games come as you imported them. The chapters of studies come without clocks, but a chapter that Lichess has analysed (computer analysis requested in the study) comes with its `[%eval]` comments, which the entry File > PGN saved statistics > Evaluation reads.
 * **The dates of the list.** For a game, when it started (for an imported game: the date of its PGN, or else when it was imported); for a chapter, when it was created, or the date of the game it holds; for a puzzle, when you played it.
 * **Puzzles as PGN.** Each puzzle becomes a game: its `Event` gives its ID, its rating and `solved` or `failed`, its `Site` its page on Lichess (`https://lichess.org/training/<id>`), its `FEN` the position where you had to play (the one that Lichess gives, after the move of the opponent), and its moves the solution.
 
@@ -205,13 +205,13 @@ With File > Check for a new version at startup ticked (`check_new_version`, on b
 
 ## Evaluations in the PGN
 
-With File > PGN saved statistics > [%eval] (restored on load) ticked (`pgn_eval_command`, on by default), each saved move gets a `[%eval]` command in its comment, from White's point of view, in pawns (`#N` or `#-N` for a forced mate):
+With File > PGN saved statistics > Evaluation ticked (`pgn_eval_command`, on by default), each saved move gets a `[%eval]` command in its comment, from White's point of view, in pawns (`#N` or `#-N` for a forced mate):
 
 ```text
 1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}
 ```
 
-When a PGN file is opened with the option on, Nibbler-NG reads the `[%eval]` command of each comment and puts its value on the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. A value read from the file and not touched since is written back unchanged on the next save. The other PGN statistics (EV, CP, N, WDL...) work as before and can be combined with it. With the option off, the `[%eval]` commands of a file are ignored, and none is written.
+When a PGN file is opened with the option on, Nibbler-NG reads the `[%eval]` command of each comment and puts its value on the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. A value read from the file and not touched since is written back unchanged on the next save. The other PGN statistics (EV, CP, N, WDL...) are written as text, are never read back, and can be combined with it. With the option off, the `[%eval]` commands of a file are ignored, and none is written.
 
 ## PGN export fixes
 
