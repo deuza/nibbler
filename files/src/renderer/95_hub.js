@@ -2400,10 +2400,12 @@ let hub_props = {
 		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
 		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
 
-		if (missing_scope_type) {
+		if (missing_scope_type) {			// Several lines: the box does not wrap text (white-space: pre) and hides what overflows.
 			let what = missing_scope_type === "puzzles" ? "your puzzles" : "your studies";
-			text = `Your token does not allow Nibbler-NG to load ${what}, and Lichess can't add a permission to a token. ` +
-				`Create a new token here, paste it below and click Save, then delete the old one on Lichess`;
+			text = `Your token does not allow Nibbler-NG to load ${what},\n` +
+				`and Lichess can't add a permission to a token.\n` +
+				`Create a new token here, paste it below and click Save,\n` +
+				`then delete the old one on Lichess`;
 		}
 
 		this.show_config_item_editor("lichess_token", url, text);
