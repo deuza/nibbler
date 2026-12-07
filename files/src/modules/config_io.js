@@ -29,6 +29,7 @@ exports.defaults = {
 	"options_unused": null,
 
 	"disable_hw_accel": true,			// Fork: true by default, the official default is false.
+	"check_new_version": true,			// Fork: asks GitHub once per start whether a newer release exists. On by default.
 
 	"width": 1280,
 	"height": 835,

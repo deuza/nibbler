@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the evaluations kept in the PGN and the fixes to its export, the engines included, the installation scripts, and how to verify a release or build one. Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the engines included, the installation scripts, and how to verify a release or build one. Menu names are those of the English menus.
 
 ## Settings files
 
@@ -30,6 +30,7 @@ Their format is that of the official Nibbler, so the files of Nibbler can be cop
 | Evaluation bar | Display > Evaluation bar | `eval_bar` | `true` |
 | Board coordinates | Display > Coordinates | `coordinates` | `true` |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` | `true` |
+| Check for a new version | File > Check for a new version at startup | `check_new_version` | `true` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` | `false` |
 | No hardware acceleration for the interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (official Nibbler: `false`) |
 
@@ -73,7 +74,7 @@ cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
 Good to know:
 
 * **If Nibbler-NG has already started**, it has created its own files: close it, delete its folder, then copy yours.
-* **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar, the coordinates and `[%eval]` are on.
+* **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar, the coordinates, `[%eval]` and the check for a new version are on.
 * **Removing Nibbler.** Nibbler-NG never touches the settings of Nibbler, so you can keep both. To remove Nibbler later: on Windows, delete its folder; on Linux, after `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg`; on macOS, delete `~/Applications/Nibbler.app`.
 
 ## A current Electron
@@ -103,8 +104,9 @@ Electron is updated regularly. Each update of Electron is a new release of Nibbl
 | Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), and the token if one is saved |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
+| Check for a new version, at startup | `api.github.com` | nothing of yours: neither the token nor any setting |
 
-Every request also carries what any request from a browser carries, such as your IP address and the user agent of Electron, which names Nibbler-NG and its version. The interface is allowed to connect to the three hosts of Lichess and ChessDB.cn only (content security policy of the page), and the code of Nibbler-NG opens no other connection.
+Every request also carries what any request from a browser carries, such as your IP address and the user agent of Electron, which names Nibbler-NG and its version. The interface is allowed to connect to the three hosts of Lichess and ChessDB.cn only (content security policy of the page). The check for a new version is made by the main process of Electron, outside the page, and the code of Nibbler-NG opens no other connection.
 
 ## Lichess
 
@@ -191,6 +193,14 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
 | `No data found.` | Lichess sent no game, no chapter and no puzzle that Nibbler-NG can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler-NG cannot play for instance |
+
+## Check for a new version
+
+With File > Check for a new version at startup ticked (`check_new_version`, on by default), Nibbler-NG sends one request at each start, once its window is ready: `https://api.github.com/repos/deuza/nibbler-ng/releases/latest`, without a token. This address of the GitHub API gives the latest published release, never a draft or a pre-release. Nibbler-NG compares its tag (`v4.1.0`, for instance) with its own version: if the tag is newer, it shows the box; otherwise, nothing.
+
+* **Silent on failure.** Without a network, when GitHub cannot be reached or answers with an error (such as the limit of 60 requests per hour of its API without a token), or when its answer cannot be read, nothing is shown: Nibbler-NG only writes one line in the console of its main process.
+* **Outside the page.** The request is made by the main process of Electron, not by the interface: the content security policy of the page does not have to allow GitHub.
+* **Nothing downloaded.** Open the download page opens `https://github.com/deuza/nibbler-ng/releases/latest` in your browser, and Later closes the box. Nibbler-NG never downloads or installs anything: to update, install the new release as you installed this one.
 
 ## Evaluations in the PGN
 

@@ -26,6 +26,7 @@ Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, wi
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`)
 * the **opening book reloaded at startup**
 * **your Lichess games, studies and puzzles**, loaded with your Lichess API token, or a single game from its URL or its ID
+* a **check for a new version** at startup
 * **menus entirely in French**, the entries of Nibbler-NG included
 * two **fixes to the PGN export**
 * **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler-NG can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed
@@ -36,7 +37,7 @@ Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, wi
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its technical details (the settings files and how to copy those of Nibbler, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the PGN, the engines included, the installation scripts, verifying a release, building one, running from the sources) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its technical details (the settings files and how to copy those of Nibbler, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines included, the installation scripts, verifying a release, building one, running from the sources) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Installation
 
@@ -99,6 +100,7 @@ Each one is a menu checkbox, and your choice is kept: you can switch it on or of
 | Evaluation bar | Display > Evaluation bar | on |
 | Board coordinates | Display > Coordinates | on |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
+| Check for a new version | File > Check for a new version at startup | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off |
 | Lichess games, studies and puzzles | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
 
@@ -123,6 +125,10 @@ With this option, each saved move keeps its evaluation in the PGN file, as a `[%
 Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. Book loads are now written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
 
 ![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
+
+### Check for a new version
+
+At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If it is newer than yours, a box says so and offers Open the download page, which opens the page of that release in your browser, or Later. Nothing is downloaded or installed. Without an Internet connection, or if GitHub does not answer, nothing is shown. To stop this request, untick File > Check for a new version at startup. Details: [Check for a new version](TECHNICAL.md#check-for-a-new-version).
 
 ### Lichess games, studies and puzzles
 

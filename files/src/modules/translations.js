@@ -23,6 +23,7 @@ let translations = {
 	"Français": {
 		"File": "Fichier",
 			"About": "À propos",
+			"Check for a new version at startup": "Rechercher une nouvelle version au démarrage",
 			"New game": "Nouvelle partie",
 			"New 960 game": "Nouvelle partie 960",
 			"Open PGN...": "Ouvrir PGN...",

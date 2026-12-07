@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, les évaluations conservées dans le PGN et les corrections de son export, les moteurs fournis, les scripts d'installation, et comment vérifier ou construire une version. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs fournis, les scripts d'installation, et comment vérifier ou construire une version. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Fichiers de réglages
 
@@ -30,6 +30,7 @@ Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient d
 | Barre d'évaluation | Affichage > Barre d'évaluation | `eval_bar` | `true` |
 | Coordonnées | Affichage > Coordonnées | `coordinates` | `true` |
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | `pgn_eval_command` | `true` |
+| Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | `check_new_version` | `true` |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | `book_reload_at_startup` | `false` |
 | Pas d'accélération matérielle pour l'interface | Dev > Désactiver accélération matérielle GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
 
@@ -73,7 +74,7 @@ cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
 À savoir :
 
 * **Si Nibbler-NG a déjà démarré**, il a créé ses propres fichiers : fermez-le, supprimez son dossier, puis copiez les vôtres.
-* **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation, les coordonnées et `[%eval]`.
+* **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation, les coordonnées, `[%eval]` et la recherche d'une nouvelle version.
 * **Retirer Nibbler.** Nibbler-NG ne touche jamais aux réglages de Nibbler : vous pouvez garder les deux. Pour retirer Nibbler plus tard : sous Windows, supprimez son dossier ; sous Linux, après `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg` ; sous macOS, supprimez `~/Applications/Nibbler.app`.
 
 ## Un Electron à jour
@@ -103,8 +104,9 @@ Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne u
 | Charger une partie Lichess du presse-papiers | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), et le jeton s'il est enregistré |
 | Évals ChessDB.cn, une fois choisies | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
+| Recherche d'une nouvelle version, au démarrage | `api.github.com` | rien qui vous concerne : ni le jeton, ni aucun réglage |
 
-Chaque requête porte aussi ce que porte toute requête d'un navigateur, comme votre adresse IP et le user agent d'Electron, qui nomme Nibbler-NG et sa version. L'interface n'a le droit de se connecter qu'aux trois hôtes de Lichess et de ChessDB.cn (politique de sécurité de contenu de la page), et le code de Nibbler-NG n'ouvre aucune autre connexion.
+Chaque requête porte aussi ce que porte toute requête d'un navigateur, comme votre adresse IP et le user agent d'Electron, qui nomme Nibbler-NG et sa version. L'interface n'a le droit de se connecter qu'aux trois hôtes de Lichess et de ChessDB.cn (politique de sécurité de contenu de la page). La recherche d'une nouvelle version est faite par le processus principal d'Electron, hors de la page, et le code de Nibbler-NG n'ouvre aucune autre connexion.
 
 ## Lichess
 
@@ -191,6 +193,14 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
 | `No data found.` | Lichess n'a envoyé aucune partie, aucun chapitre ni aucun problème que Nibbler-NG puisse utiliser, ou aucun du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler-NG ne sait pas jouer par exemple |
+
+## Recherche d'une nouvelle version
+
+Avec Fichier > Rechercher une nouvelle version au démarrage coché (`check_new_version`, activé par défaut), Nibbler-NG envoie une seule requête à chaque démarrage, une fois sa fenêtre prête : `https://api.github.com/repos/deuza/nibbler-ng/releases/latest`, sans jeton. Cette adresse de l'API de GitHub donne la dernière version publiée, jamais un brouillon ni une préversion. Nibbler-NG compare son tag (`v4.1.0`, par exemple) à sa propre version : si le tag est plus récent, il affiche la boîte ; sinon, rien.
+
+* **Muette en cas d'échec.** Sans réseau, quand GitHub est injoignable ou répond par une erreur (comme la limite de 60 requêtes par heure de son API sans jeton), ou quand sa réponse est illisible, rien ne s'affiche : Nibbler-NG écrit seulement une ligne dans la console de son processus principal.
+* **Hors de la page.** La requête est faite par le processus principal d'Electron, pas par l'interface : la politique de sécurité de contenu de la page n'a pas à autoriser GitHub.
+* **Rien n'est téléchargé.** Open the download page ouvre `https://github.com/deuza/nibbler-ng/releases/latest` dans votre navigateur, et Later ferme la boîte. Nibbler-NG ne télécharge et n'installe jamais rien : pour mettre à jour, installez la nouvelle version comme vous avez installé celle-ci.
 
 ## Évaluations dans le PGN
 

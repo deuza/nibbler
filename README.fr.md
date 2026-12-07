@@ -26,6 +26,7 @@ Nibbler-NG est un fork du Nibbler officiel, sous la même licence GPL-3.0, avec 
 * des **évaluations qui survivent à l'enregistrement et à la réouverture d'un PGN** (`[%eval]`)
 * le **livre d'ouverture rechargé au démarrage**
 * **vos parties, vos études et vos problèmes Lichess**, chargés avec votre jeton d'API Lichess, ou une seule partie à partir de son URL ou de son identifiant
+* une **recherche de nouvelle version** au démarrage
 * des **menus entièrement en français**, entrées de Nibbler-NG comprises
 * deux **corrections de l'export PGN**
 * des **moteurs fournis** : Lc0 et Stockfish dans l'archive Windows, Stockfish dans l'archive Linux, pour que Nibbler-NG puisse analyser dès le premier lancement ; sous macOS, les Lc0 et Stockfish de Homebrew, s'ils sont installés
@@ -36,7 +37,7 @@ Nibbler-NG est un fork du Nibbler officiel, sous la même licence GPL-3.0, avec 
 
 *Stockfish 16 analyse la partie de l'Opéra (Morphy, Paris 1858) après 9...b5, avec la barre d'évaluation et les coordonnées activées. Le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages et copie de ceux de Nibbler, Electron, ce qui sort de votre machine, détails des commandes Lichess et leurs messages d'erreur, PGN, moteurs fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages et copie de ceux de Nibbler, Electron, ce qui sort de votre machine, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, moteurs fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
 ## Installation
 
@@ -99,6 +100,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | Barre d'évaluation | Affichage > Barre d'évaluation | activée |
 | Coordonnées | Affichage > Coordonnées | activées |
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | activé |
+| Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | activée |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé |
 | Parties, études et problèmes Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
 
@@ -123,6 +125,10 @@ Avec cette option, chaque coup enregistré garde son évaluation dans le fichier
 Nibbler-NG oublie le livre d'ouverture à chaque fermeture. Avec cette option, le dernier livre chargé avec succès, Polyglot ou PGN, est rechargé au démarrage. Les chargements de livre sont désormais inscrits dans le journal, et si le fichier a été déplacé ou supprimé, Nibbler-NG l'indique en rouge et cesse de le chercher.
 
 ![Messages du journal quand le livre est rechargé, puis quand le fichier a disparu](files/misc/screenshots/fork-book-reload.png)
+
+### Recherche d'une nouvelle version
+
+Au démarrage, Nibbler-NG demande à GitHub quelle est la dernière version publiée de Nibbler-NG. Si elle est plus récente que la vôtre, une boîte vous le dit et propose Open the download page, qui ouvre la page de cette version dans votre navigateur, ou Later. Rien n'est téléchargé ni installé. Sans connexion Internet, ou si GitHub ne répond pas, rien ne s'affiche. Pour ne plus faire cette requête, décochez Fichier > Rechercher une nouvelle version au démarrage. Détails : [Recherche d'une nouvelle version](TECHNICAL.fr.md#recherche-dune-nouvelle-version).
 
 ### Parties, études et problèmes Lichess
 
