@@ -1885,7 +1885,17 @@ let hub_props = {
 		this.loaders.push(loader);
 	},
 
-	load_bundled_book: function() {			// Fork: Play > Use the bundled book, and the box of the first start (see bundled_book_path).
+	toggle_bundled_book: function() {			// Fork: Play > Use the bundled book. A checkbox can be unticked, so a click while that
+											// book is in use unloads it, as Unload book / abort load does, rather than loading it again.
+		if (this.book && config.book_type === "bundled") {
+			this.unload_book();
+			return;
+		}
+		this.load_bundled_book();
+	},
+
+	load_bundled_book: function() {			// Fork: the book that comes with Nibbler-NG, for the menu, the box of the first start and the
+											// reload at startup (see bundled_book_path).
 
 		if (!fs.existsSync(bundled_book_path)) {
 			alert(`Book file not found: ${bundled_book_path}`);

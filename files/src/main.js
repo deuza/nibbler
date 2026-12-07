@@ -4172,7 +4172,7 @@ function menu_build() {
 					type: "checkbox",
 					checked: false,
 					click: () => {
-						win.webContents.send("call", "load_bundled_book");
+						win.webContents.send("call", "toggle_bundled_book");		// A click while it is in use unloads it.
 						// Will receive an ack IPC which sets menu checks.
 					}
 				},
