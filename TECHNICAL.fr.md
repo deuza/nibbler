@@ -167,7 +167,7 @@ Acceptés :
 Autres points :
 
 * **Aucun jeton.** La commande ne l'envoie jamais : un jeton enregistré que Lichess refuse ne la gêne donc pas.
-* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : une partie qui se joue encore est refusée, avec "This game is still being played. Nibbler does not load Lichess games in progress.". Utilisez la commande une fois la partie terminée. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
+* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : une partie qui se joue encore est refusée, avec "This game is still being played. Nibbler-NG does not load Lichess games in progress.". Utilisez la commande une fois la partie terminée. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
 * **La requête.** `https://lichess.org/game/export/<id>?pgnInJson=true&clocks=false&evals=false`, en JSON, qui dit si la partie est terminée. La partie devient une liste d'une seule partie, intitulée Lichess, avec sa date : Arbre > Afficher la liste des parties PGN (Ctrl/Cmd+P) l'affiche, à la place de la liste d'un fichier PGN ouvert auparavant.
 * **Variantes.** Une partie isolée n'est pas filtrée. Une partie Chess960 s'ouvre, et Nibbler-NG vous prévient si le moteur ne gère pas Chess960. Une partie d'une autre variante peut ne pas se charger, avec une boîte d'erreur qui nomme le coup que Nibbler-NG n'a pas pu lire.
 
@@ -189,20 +189,20 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | --- | --- |
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Charger mes parties Lichess a besoin d'un jeton et aucun n'est enregistré |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | ce que vous avez copié n'est pas l'une des formes acceptées |
-| `This game is still being played. Nibbler does not load Lichess games in progress.` | Charger une partie Lichess du presse-papiers : la partie n'est pas terminée |
+| `This game is still being played. Nibbler-NG does not load Lichess games in progress.` | Charger une partie Lichess du presse-papiers : la partie n'est pas terminée |
 | `Could not reach Lichess.` | la requête a échoué : pas de réseau, problème de DNS ou de pare-feu |
 | `Lichess rejected the API token.` | HTTP 401 : le jeton est erroné, expiré ou révoqué |
 | `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie) |
 | `Lichess says: too many requests. Please wait a minute.` | HTTP 429 : les deux commandes n'envoient alors plus rien à Lichess pendant 60 secondes |
-| `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | l'une des deux commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
-| `Nibbler is already waiting for Lichess. Please wait.` | l'autre commande n'a pas fini : Lichess demande une requête à la fois |
+| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | l'une des deux commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
+| `Nibbler-NG is already waiting for Lichess. Please wait.` | l'autre commande n'a pas fini : Lichess demande une requête à la fois |
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
-| `Lichess sent a reply that Nibbler cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
+| `Lichess sent a reply that Nibbler-NG cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
 | `No data found.` | Lichess n'a envoyé aucune partie, aucun chapitre ni aucun problème que Nibbler-NG puisse utiliser, ou aucun du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler-NG ne sait pas jouer par exemple |
 
-Les 60 secondes qui suivent un HTTP 429 viennent de la règle de Lichess, qui demande d'attendre une minute entière. Nibbler-NG ne fixe aucun délai à une requête : si Lichess ne répondait jamais, les deux commandes continueraient d'afficher "Nibbler is already waiting for Lichess. Please wait." jusqu'à l'échec de la requête ou au redémarrage de Nibbler-NG.
+Les 60 secondes qui suivent un HTTP 429 viennent de la règle de Lichess, qui demande d'attendre une minute entière. Nibbler-NG ne fixe aucun délai à une requête : si Lichess ne répondait jamais, les deux commandes continueraient d'afficher "Nibbler-NG is already waiting for Lichess. Please wait." jusqu'à l'échec de la requête ou au redémarrage de Nibbler-NG.
 
 ## Recherche d'une nouvelle version
 
@@ -240,7 +240,7 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 Le [README](README.fr.md#moteurs-fournis) présente les moteurs fournis avec Nibbler-NG, et ce qui se passe au premier lancement. Les détails :
 
-* **Premier lancement.** Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Chaque boîte donne le dossier et le fichier de son moteur, et son nom (`Stockfish 19, bundled with Nibbler`, par exemple), puis propose 1, 1 000, 10 000, 100 000, 1 000 000 et 10 000 000 de nœuds, ou Unlimited. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler-NG demande ces limites la première fois que vous choisissez ces moteurs.
+* **Premier lancement.** Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Chaque boîte donne le dossier et le fichier de son moteur, et son nom (`Stockfish 19, bundled with Nibbler-NG`, par exemple), puis propose 1, 1 000, 10 000, 100 000, 1 000 000 et 10 000 000 de nœuds, ou Unlimited. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler-NG demande ces limites la première fois que vous choisissez ces moteurs.
 * **Où.** Le dossier `engines` se trouve à côté de `nibbler-ng.exe` sous Windows, et à côté de `nibbler-ng` sous Linux (`/opt/nibbler-ng/engines` avec `install.sh`). Son propre `engines.json` décrit les moteurs au format de l'`engines.json` du dossier de réglages, avec des chemins relatifs au dossier `engines` et un nom (`name`), affiché dans Moteur > Choisir moteur connu...
 * **Mises à jour.** Seules les versions stables des moteurs sont fournies, jamais une version candidate ni une version de développement. Nibbler-NG ne met jamais à jour les moteurs qu'il fournit : une nouvelle version d'un moteur arrive avec une nouvelle version de ce fork. Les dossiers ne portent pas de numéro de version : un moteur garde donc ses réglages d'une version à l'autre quand la nouvelle version est installée au même endroit, comme le fait `install.sh`.
 * **Une nouvelle version dans un autre dossier.** Les moteurs sont retenus par leur chemin complet, dans `engines.json` et sous `path` dans `config.json`. Une nouvelle version décompressée dans un autre dossier (les dossiers des archives portent la version) continue de démarrer le moteur de l'ancien dossier tant que celui-ci existe, et affiche "Engine not found..." une fois qu'il est supprimé. Choisissez le moteur du nouveau dossier dans Moteur > Choisir moteur connu... : Nibbler-NG demande sa limite de nœuds, comme pour tout nouveau moteur. Le livre d'ouverture fourni, retenu par son type, est retrouvé sans cette étape.
@@ -364,10 +364,10 @@ Pour revenir en arrière, supprimez `app` et renommez `app.avant-test` en `app`.
 
 | À coller dans la console | Une commande Lichess donne alors |
 | --- | --- |
-| `window.fetch = () => Promise.resolve(new Response("", {status: 429}))` | `Lichess says: too many requests. Please wait a minute.`, puis `Lichess asked Nibbler to slow down. Please wait <n> seconds.` |
+| `window.fetch = () => Promise.resolve(new Response("", {status: 429}))` | `Lichess says: too many requests. Please wait a minute.`, puis `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` |
 | `window.fetch = () => Promise.reject(new TypeError("Failed to fetch"))` | `Could not reach Lichess.` |
-| `window.fetch = () => Promise.resolve(new Response("<html>oops</html>"))` | `Lichess sent a reply that Nibbler cannot read.` |
-| `window.fetch = (u, o) => new Promise(r => setTimeout(r, 20000)).then(() => nibbler_fetch(u, o))` | chaque requête attend 20 secondes, le temps de voir `Nibbler is already waiting for Lichess. Please wait.` |
+| `window.fetch = () => Promise.resolve(new Response("<html>oops</html>"))` | `Lichess sent a reply that Nibbler-NG cannot read.` |
+| `window.fetch = (u, o) => new Promise(r => setTimeout(r, 20000)).then(() => nibbler_fetch(u, o))` | chaque requête attend 20 secondes, le temps de voir `Nibbler-NG is already waiting for Lichess. Please wait.` |
 
 `window.fetch = nibbler_fetch` remet tout en place. L'explorateur d'ouvertures passe par la même fonction, et la recherche d'une nouvelle version, faite par le processus principal, n'est pas touchée.
 

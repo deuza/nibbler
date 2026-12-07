@@ -167,7 +167,7 @@ Good to know:
 Other points:
 
 * **No token.** The command never sends it, so a saved token that Lichess rejects does not affect it.
-* **No game in progress.** Lichess forbids outside help during a game: a game that is still being played is refused, with "This game is still being played. Nibbler does not load Lichess games in progress.". Use the command once the game is over. A game you imported on Lichess without a result is not concerned.
+* **No game in progress.** Lichess forbids outside help during a game: a game that is still being played is refused, with "This game is still being played. Nibbler-NG does not load Lichess games in progress.". Use the command once the game is over. A game you imported on Lichess without a result is not concerned.
 * **The request.** `https://lichess.org/game/export/<id>?pgnInJson=true&clocks=false&evals=false`, in JSON, which says whether the game is over. The game becomes a list of one game, titled Lichess, with its date: Tree > Show PGN games list (Ctrl/Cmd+P) shows it, in place of the list of a PGN file opened before.
 * **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler-NG warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler-NG could not read.
 
@@ -189,20 +189,20 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | --- | --- |
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games needs a token and none is saved |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | what you copied is not one of the accepted forms |
-| `This game is still being played. Nibbler does not load Lichess games in progress.` | Load Lichess game from clipboard: the game is not over |
+| `This game is still being played. Nibbler-NG does not load Lichess games in progress.` | Load Lichess game from clipboard: the game is not over |
 | `Could not reach Lichess.` | the request failed: no network, DNS or firewall problem |
 | `Lichess rejected the API token.` | HTTP 401: the token is wrong, expired or revoked |
 | `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game) |
 | `Lichess says: too many requests. Please wait a minute.` | HTTP 429: the two commands then send nothing to Lichess for 60 seconds |
-| `Lichess asked Nibbler to slow down. Please wait <n> seconds.` | one of the two commands got HTTP 429 less than 60 seconds ago: nothing is sent |
-| `Nibbler is already waiting for Lichess. Please wait.` | the other command has not finished: Lichess asks for one request at a time |
+| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | one of the two commands got HTTP 429 less than 60 seconds ago: nothing is sent |
+| `Nibbler-NG is already waiting for Lichess. Please wait.` | the other command has not finished: Lichess asks for one request at a time |
 | `Lichess replied with HTTP status <n>.` | any other error status |
-| `Lichess sent a reply that Nibbler cannot read.` | an answer of Lichess was not what Lichess normally sends |
+| `Lichess sent a reply that Nibbler-NG cannot read.` | an answer of Lichess was not what Lichess normally sends |
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
 | `No data found.` | Lichess sent no game, no chapter and no puzzle that Nibbler-NG can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler-NG cannot play for instance |
 
-The 60 seconds after an HTTP 429 follow the rule of Lichess, which asks to wait a full minute. Nibbler-NG sets no time limit of its own on a request: if Lichess never answered, the two commands would keep giving "Nibbler is already waiting for Lichess. Please wait." until the request fails or Nibbler-NG is restarted.
+The 60 seconds after an HTTP 429 follow the rule of Lichess, which asks to wait a full minute. Nibbler-NG sets no time limit of its own on a request: if Lichess never answered, the two commands would keep giving "Nibbler-NG is already waiting for Lichess. Please wait." until the request fails or Nibbler-NG is restarted.
 
 ## Check for a new version
 
@@ -240,7 +240,7 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 The [README](README.md#engines-included) lists the engines that come with Nibbler-NG, and what happens on the first start. The details:
 
-* **First start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
+* **First start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
 * **Where.** The `engines` folder is next to `nibbler-ng.exe` on Windows, and next to `nibbler-ng` on Linux (`/opt/nibbler-ng/engines` with `install.sh`). Its own `engines.json` lists the engines in the format of the `engines.json` of the settings folder, with paths relative to the `engines` folder and a `name`, shown in Engine > Choose known engine...
 * **Updates.** Only stable releases of the engines are included, never a release candidate nor a development build. Nibbler-NG never updates the engines it comes with: a new version of an engine comes with a new release of this fork. The folders have no version number, so an engine keeps its settings from one release to the next when the new release is installed in the same place, as `install.sh` does.
 * **A new release in another folder.** The engines are remembered by their full path, in `engines.json` and under `path` in `config.json`. A new release extracted into another folder (the folders of the archives carry the version) keeps starting the engine of the old folder while that folder exists, and says "Engine not found..." once it is deleted. Choose the engine of the new folder in Engine > Choose known engine...: Nibbler-NG asks for its node limit, as for any new engine. The opening book included, remembered by its type, is found again without this step.
@@ -364,10 +364,10 @@ To go back, delete `app` and rename `app.before-test` to `app`. To start from ne
 
 | Paste in the console | Then a Lichess command gives |
 | --- | --- |
-| `window.fetch = () => Promise.resolve(new Response("", {status: 429}))` | `Lichess says: too many requests. Please wait a minute.`, then `Lichess asked Nibbler to slow down. Please wait <n> seconds.` |
+| `window.fetch = () => Promise.resolve(new Response("", {status: 429}))` | `Lichess says: too many requests. Please wait a minute.`, then `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` |
 | `window.fetch = () => Promise.reject(new TypeError("Failed to fetch"))` | `Could not reach Lichess.` |
-| `window.fetch = () => Promise.resolve(new Response("<html>oops</html>"))` | `Lichess sent a reply that Nibbler cannot read.` |
-| `window.fetch = (u, o) => new Promise(r => setTimeout(r, 20000)).then(() => nibbler_fetch(u, o))` | each request waits 20 seconds, time to see `Nibbler is already waiting for Lichess. Please wait.` |
+| `window.fetch = () => Promise.resolve(new Response("<html>oops</html>"))` | `Lichess sent a reply that Nibbler-NG cannot read.` |
+| `window.fetch = (u, o) => new Promise(r => setTimeout(r, 20000)).then(() => nibbler_fetch(u, o))` | each request waits 20 seconds, time to see `Nibbler-NG is already waiting for Lichess. Please wait.` |
 
 `window.fetch = nibbler_fetch` puts things back. The opening explorer goes through the same function, and the check for a new version, made by the main process, is not affected.
 

@@ -2163,13 +2163,13 @@ let hub_props = {
 		// Lichess asks for one request at a time, and for a pause of a minute after it answers 429.
 
 		if (this.lichess_busy) {
-			return "Nibbler is already waiting for Lichess. Please wait.";
+			return "Nibbler-NG is already waiting for Lichess. Please wait.";
 		}
 
 		if (this.lichess_ban_time !== null) {
 			let seconds = Math.ceil((60000 - (performance.now() - this.lichess_ban_time)) / 1000);
 			if (seconds > 0) {
-				return `Lichess asked Nibbler to slow down. Please wait ${seconds} second${seconds === 1 ? "" : "s"}.`;
+				return `Lichess asked Nibbler-NG to slow down. Please wait ${seconds} second${seconds === 1 ? "" : "s"}.`;
 			}
 		}
 
@@ -2204,7 +2204,7 @@ let hub_props = {
 		this.lichess_fetch(url, "application/json", false).then(text => {
 			let game = this.lichess_parse(text, false)[0];
 			if (LichessGameInProgress(game)) {
-				throw new Error("This game is still being played. Nibbler does not load Lichess games in progress.");
+				throw new Error("This game is still being played. Nibbler-NG does not load Lichess games in progress.");
 			}
 			this.lichess_end();
 			this.load_pgn_from_string(game.pgn, "Lichess", true);
@@ -2231,13 +2231,13 @@ let hub_props = {
 				o = null;
 			}
 			if (!o || typeof o !== "object" || !is_valid(o)) {
-				throw new Error("Lichess sent a reply that Nibbler cannot read.");
+				throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
 			}
 			ret.push(o);
 		}
 
 		if (!ndjson && ret.length === 0) {
-			throw new Error("Lichess sent a reply that Nibbler cannot read.");
+			throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
 		}
 
 		return ret;
@@ -2360,7 +2360,7 @@ let hub_props = {
 			try {
 				account = JSON.parse(text);
 			} catch (err) {
-				throw new Error("Lichess sent a reply that Nibbler cannot read.");
+				throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
 			}
 
 			if (account && typeof account === "object") {

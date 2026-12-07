@@ -14,7 +14,7 @@ custom_uci.create_if_needed();
 
 Log("");
 Log("======================================================================================================================================");
-Log(`Nibbler startup at ${new Date().toUTCString()}`);
+Log(`Nibbler-NG startup at ${new Date().toUTCString()}`);
 
 let hub = NewHub();
 

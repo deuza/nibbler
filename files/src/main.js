@@ -20,7 +20,7 @@ if (config.disable_hw_accel) {
 	try {
 		electron.app.disableHardwareAcceleration();
 		actually_disabled_hw_accel = true;
-		console.log("Hardware acceleration for Nibbler (GUI, not engine) disabled by config setting.");
+		console.log("Hardware acceleration for Nibbler-NG (GUI, not engine) disabled by config setting.");
 	} catch (err) {
 		console.log("Failed to disable hardware acceleration.");
 	}
