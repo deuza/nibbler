@@ -1829,6 +1829,12 @@ let hub_props = {
 	// Books...
 
 	unload_book: function() {
+		if (this.book) {			// Fork: say which book goes, as a load says which one comes (see load_polyglot_book()), and in the
+									// status line too, since the log is hidden while the engine analyses. Aborting a load says nothing.
+			let filename = config.book_type === "bundled" ? bundled_book_path : config.book_path;
+			this.err_receive(`Unloaded ${config.book_type === "pgn" ? "PGN" : "Polyglot"} book: <span class="blue">${SafeStringHTML(filename)}</span>`);
+			this.set_special_message("Book unloaded", "green");
+		}
 		this.book = null;
 		config.book_path = "";
 		config.book_type = "";
