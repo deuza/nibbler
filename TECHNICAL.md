@@ -97,7 +97,9 @@ Electron is updated regularly. Each update of Electron is a new release of Nibbl
 
 | When | Host | What is sent |
 | --- | --- | --- |
-| Load my Lichess games | [`lichess.org`](https://lichess.org) | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed in [Load my Lichess games](#load-my-lichess-games), except for Bookmarked and Imported |
+| Load my Lichess games, the seven types of games | [`lichess.org`](https://lichess.org) | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed in [Load my Lichess games](#load-my-lichess-games), except for Bookmarked and Imported |
+| Load my Lichess games > Studies | [`lichess.org`](https://lichess.org) | the token and your user name |
+| Load my Lichess games > Puzzles | [`lichess.org`](https://lichess.org) | the token and the number of puzzles you asked for |
 | Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), and the token if one is saved |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
@@ -114,7 +116,9 @@ The [README](README.md#lichess) describes the four places where Nibbler-NG uses 
 
 **Protecting it.** Treat it like a password. Nibbler-NG does not restrict the permissions of `config.json`: with the usual umask (022) the file is created with mode 644, which lets the other accounts of a Linux or macOS machine read it, unless its folder is protected. If other people use the machine, run `chmod 600` on it; Nibbler-NG rewrites the file in place, so the permissions stay. Do not share `config.json`. If you think the token has leaked, revoke it on the page of Lichess where you created it, <https://lichess.org/account/oauth/token>.
 
-**Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games and with the requests of the opening explorer, never with Load Lichess game from clipboard, which does not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
+**Permissions.** The games and the opening explorer need no permission. Studies needs the permission `study:read` ("Read private studies and broadcasts"), Puzzles the permission `puzzle:read` ("Read puzzle activity"). The link of the box Set Lichess API token opens `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, the page of Lichess that creates a token, with the name Nibbler-NG and these two permissions already ticked. When the token lacks the permission, Lichess answers HTTP 403 with `Missing scope`: Nibbler-NG then opens the box of the token, with that link and an explanation, instead of an error message. Lichess cannot add a permission to a token: create a new one, then delete the old one.
+
+**Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games, all nine entries, and with the requests of the opening explorer, never with Load Lichess game from clipboard, which does not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
 
 ### Load my Lichess games
 
@@ -127,12 +131,15 @@ The [README](README.md#lichess) describes the four places where Nibbler-NG uses 
 | Draws | your latest games: Lichess has no filter for draws | the draws only, so fewer games than asked |
 | Bookmarked | the games you bookmarked, the most recently bookmarked first | all of them |
 | Imported | all the games you imported on Lichess, the most recently imported first: Lichess offers no limit | as many as you asked |
+| Studies | every chapter of every study of yours, public, unlisted or private, in the order of Lichess | all of them |
+| Puzzles | your puzzle activity: the puzzles you played, the most recent first | all of them, except a puzzle that Nibbler-NG cannot read |
 
-* **As many as you ask, at most.** Neither Nibbler-NG nor Lichess sets a limit, beyond what the account has. Lichess sends at most 60 of your own games per second (1,000 games take about 17 seconds), 30 bookmarked games and 20 imported games per second, and fewer through a VPN or Tor. For Imported, Lichess sends all your imported games, whatever the number asked: 1,000 of them take about 50 seconds. Fewer come when the account has fewer, or after the filters described here; none at all gives "No data found.".
-* **Usual time controls and Chess960 only.** Nibbler-NG requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out, also from your bookmarked and imported games.
+* **As many as you ask, at most.** Neither Nibbler-NG nor Lichess sets a limit, beyond what the account has. Lichess sends at most 60 of your own games per second (1,000 games take about 17 seconds), 30 bookmarked games, 20 imported games, 20 chapters of your studies and 20 puzzles per second, and fewer through a VPN or Tor. For Imported, Lichess sends all your imported games, whatever the number asked: 1,000 of them take about 50 seconds. Fewer come when the account has fewer, or after the filters described here; none at all gives "No data found.".
+* **Usual time controls and Chess960 only.** Nibbler-NG requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out, also from your bookmarked and imported games and from the chapters of your studies.
 * **No game in progress.** Lichess forbids outside help during a game, so Nibbler-NG leaves out the games that are still being played. A game you imported on Lichess without a result is not concerned.
-* **No clocks and no Lichess analysis.** Nibbler-NG asks for the opening name, but not for the clock times or for the computer evaluations of Lichess: the games carry no `[%eval]`. To get evaluations, analyse the game in Nibbler-NG and save it. Imported games come as you imported them.
-* **The dates of the list.** When the game started (for an imported game: the date of its PGN, or else when it was imported).
+* **No clocks and no Lichess analysis for the games.** Nibbler-NG asks for the opening name, but not for the clock times or for the computer evaluations of Lichess: the games carry no `[%eval]`. To get evaluations, analyse the game in Nibbler-NG and save it. Imported games come as you imported them. The chapters of studies come without clocks, but a chapter that Lichess has analysed (computer analysis requested in the study) comes with its `[%eval]` comments, which the [%eval] (restored on load) option reads.
+* **The dates of the list.** For a game, when it started (for an imported game: the date of its PGN, or else when it was imported); for a chapter, when it was created, or the date of the game it holds; for a puzzle, when you played it.
+* **Puzzles as PGN.** Each puzzle becomes a game: its `Event` gives its ID, its rating and `solved` or `failed`, its `Site` its page on Lichess (`https://lichess.org/training/<id>`), its `FEN` the position where you had to play (the one that Lichess gives, after the move of the opponent), and its moves the solution.
 
 ### Load Lichess game from clipboard
 
@@ -166,7 +173,7 @@ The choice of Display > Online API is saved in `config.json` (`looker_api`).
 
 ### Error messages
 
-Errors are shown in a box titled "Alert". The messages are in English in every language.
+Errors are shown in a box titled "Alert". The messages are in English in every language. When the token lacks the permission of Studies or Puzzles, no message is shown: Nibbler-NG opens the box of the token, which says so (see [The Lichess API token](#the-lichess-api-token)).
 
 | Message | Meaning |
 | --- | --- |
@@ -182,7 +189,7 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `Lichess replied with HTTP status <n>.` | any other error status |
 | `Lichess sent a reply that Nibbler cannot read.` | an answer of Lichess was not what Lichess normally sends |
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
-| `No data found.` | Lichess sent no game that Nibbler-NG can use, or none of the type you chose |
+| `No data found.` | Lichess sent no game, no chapter and no puzzle that Nibbler-NG can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler-NG cannot play for instance |
 
 ## Evaluations in the PGN

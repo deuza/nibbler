@@ -97,7 +97,9 @@ Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne u
 
 | Quand | Hôte | Ce qui est envoyé |
 | --- | --- | --- |
-| Charger mes parties Lichess | [`lichess.org`](https://lichess.org) | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées dans [Charger mes parties Lichess](#charger-mes-parties-lichess), sauf pour Favoris et Importées |
+| Charger mes parties Lichess, les sept types de parties | [`lichess.org`](https://lichess.org) | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées dans [Charger mes parties Lichess](#charger-mes-parties-lichess), sauf pour Favoris et Importées |
+| Charger mes parties Lichess > Études | [`lichess.org`](https://lichess.org) | le jeton et votre nom d'utilisateur |
+| Charger mes parties Lichess > Problèmes | [`lichess.org`](https://lichess.org) | le jeton et le nombre de problèmes que vous avez demandés |
 | Charger une partie Lichess du presse-papiers | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), et le jeton s'il est enregistré |
 | Évals ChessDB.cn, une fois choisies | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
@@ -114,7 +116,9 @@ Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG uti
 
 **Le protéger.** Traitez-le comme un mot de passe. Nibbler-NG ne restreint pas les droits de `config.json` : avec l'umask habituel (022), le fichier est créé en mode 644, ce qui permet aux autres comptes d'une machine Linux ou macOS de le lire, sauf si son dossier est protégé. Si d'autres personnes utilisent la machine, faites un `chmod 600` dessus ; Nibbler-NG réécrit le fichier sur place, donc les droits restent. Ne partagez pas `config.json`. Si vous pensez que le jeton a fuité, révoquez-le sur la page de Lichess où vous l'avez créé, <https://lichess.org/account/oauth/token>.
 
-**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
+**Permissions.** Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission. Études demande la permission `study:read` ("Lire les études privées et les diffusions"), Problèmes la permission `puzzle:read` ("Lire l'activité des problèmes"). Le lien de la boîte Définir le jeton API Lichess ouvre `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, la page de Lichess qui crée un jeton, avec le nom Nibbler-NG et ces deux permissions déjà cochées. Quand le jeton n'a pas la permission, Lichess répond HTTP 403 avec `Missing scope` : Nibbler-NG ouvre alors la boîte du jeton, avec ce lien et une explication, au lieu d'un message d'erreur. Lichess ne permet pas d'ajouter une permission à un jeton : créez-en un nouveau, puis supprimez l'ancien.
+
+**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess, ses neuf entrées, et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
 
 ### Charger mes parties Lichess
 
@@ -127,12 +131,15 @@ Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG uti
 | Nulles | vos dernières parties : Lichess n'a pas de filtre pour les nulles | les nulles seulement, donc moins de parties que demandé |
 | Favoris | les parties que vous avez mises en favori, les plus récemment ajoutées d'abord | toutes |
 | Importées | toutes les parties que vous avez importées sur Lichess, les plus récemment importées d'abord : Lichess n'offre aucune limite | autant que vous en avez demandé |
+| Études | tous les chapitres de toutes vos études, publiques, non listées ou privées, dans l'ordre de Lichess | tous |
+| Problèmes | votre activité de problèmes : les problèmes que vous avez joués, les plus récents d'abord | tous, sauf un problème que Nibbler-NG ne sait pas lire |
 
-* **Au plus autant que demandé.** Ni Nibbler-NG ni Lichess ne fixent de limite, en dehors de ce que le compte contient. Lichess envoie au plus 60 de vos propres parties par seconde (1 000 parties prennent environ 17 secondes), 30 parties en favori et 20 parties importées par seconde, et moins à travers un VPN ou Tor. Pour Importées, Lichess envoie toutes vos parties importées, quel que soit le nombre demandé : 1 000 d'entre elles prennent environ 50 secondes. Il en vient moins quand le compte en a moins, ou après les filtres décrits ici ; aucune donne "No data found.".
-* **Cadences habituelles et Chess960 seulement.** Nibbler-NG demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées, y compris de vos favoris et de vos parties importées.
+* **Au plus autant que demandé.** Ni Nibbler-NG ni Lichess ne fixent de limite, en dehors de ce que le compte contient. Lichess envoie au plus 60 de vos propres parties par seconde (1 000 parties prennent environ 17 secondes), 30 parties en favori, 20 parties importées, 20 chapitres de vos études et 20 problèmes par seconde, et moins à travers un VPN ou Tor. Pour Importées, Lichess envoie toutes vos parties importées, quel que soit le nombre demandé : 1 000 d'entre elles prennent environ 50 secondes. Il en vient moins quand le compte en a moins, ou après les filtres décrits ici ; aucune donne "No data found.".
+* **Cadences habituelles et Chess960 seulement.** Nibbler-NG demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées, y compris de vos favoris, de vos parties importées et des chapitres de vos études.
 * **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : Nibbler-NG écarte donc les parties qui se jouent encore. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
-* **Ni pendules ni analyse de Lichess.** Nibbler-NG demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess : les parties ne portent aucun `[%eval]`. Pour obtenir des évaluations, analysez la partie dans Nibbler-NG et enregistrez-la. Les parties importées arrivent telles que vous les avez importées.
-* **Les dates de la liste.** Le début de la partie (pour une partie importée : la date de son PGN, sinon celle de l'import).
+* **Ni pendules ni analyse de Lichess pour les parties.** Nibbler-NG demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess : les parties ne portent aucun `[%eval]`. Pour obtenir des évaluations, analysez la partie dans Nibbler-NG et enregistrez-la. Les parties importées arrivent telles que vous les avez importées. Les chapitres d'études arrivent sans pendules, mais un chapitre que Lichess a analysé (analyse par ordinateur demandée dans l'étude) arrive avec ses commentaires `[%eval]`, que l'option [%eval] (relu au chargement) lit.
+* **Les dates de la liste.** Pour une partie, son début (pour une partie importée : la date de son PGN, sinon celle de l'import) ; pour un chapitre, sa création, ou la date de la partie qu'il contient ; pour un problème, le moment où vous l'avez joué.
+* **Les problèmes en PGN.** Chaque problème devient une partie : son `Event` donne son identifiant, sa cote et `solved` ou `failed`, son `Site` sa page sur Lichess (`https://lichess.org/training/<id>`), sa `FEN` la position où vous deviez jouer (celle que donne Lichess, après le coup de l'adversaire), et ses coups la solution.
 
 ### Charger une partie Lichess du presse-papiers
 
@@ -166,7 +173,7 @@ Le choix d'Affichage > API en ligne est enregistré dans `config.json` (`looker_
 
 ### Messages d'erreur
 
-Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en anglais dans toutes les langues.
+Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en anglais dans toutes les langues. Quand le jeton n'a pas la permission d'Études ou de Problèmes, aucun message ne s'affiche : Nibbler-NG ouvre la boîte du jeton, qui l'explique (voir [Le jeton d'API Lichess](#le-jeton-dapi-lichess)).
 
 | Message | Signification |
 | --- | --- |
@@ -182,7 +189,7 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
 | `Lichess sent a reply that Nibbler cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
-| `No data found.` | Lichess n'a envoyé aucune partie que Nibbler-NG puisse utiliser, ou aucune du type choisi |
+| `No data found.` | Lichess n'a envoyé aucune partie, aucun chapitre ni aucun problème que Nibbler-NG puisse utiliser, ou aucun du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler-NG ne sait pas jouer par exemple |
 
 ## Évaluations dans le PGN

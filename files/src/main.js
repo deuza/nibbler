@@ -501,6 +501,27 @@ function menu_build() {
 								});
 							}
 						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Studies"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["studies"]
+								});
+							}
+						},
+						{
+							label: translate.t("Puzzles"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["puzzles"]
+								});
+							}
+						},
 					]
 				},
 				{
@@ -1676,8 +1697,8 @@ function menu_build() {
 							label: translate.t("Set Lichess API token"),
 							click : () => {
 								win.webContents.send("call", {
-									fn: "show_config_item_editor",
-									args: ["lichess_token", "https://lichess.org/account/oauth/token/create", "Acquire a token here (no need for specific permissions)"]
+									fn: "show_lichess_token_box",
+									args: []
 								});
 							}
 						},

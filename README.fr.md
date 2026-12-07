@@ -25,7 +25,7 @@ Nibbler-NG est un fork du Nibbler officiel, sous la même licence GPL-3.0, avec 
 * les **coordonnées** sur l'échiquier
 * des **évaluations qui survivent à l'enregistrement et à la réouverture d'un PGN** (`[%eval]`)
 * le **livre d'ouverture rechargé au démarrage**
-* **vos parties Lichess**, chargées avec votre jeton d'API Lichess, ou une seule partie à partir de son URL ou de son identifiant
+* **vos parties, vos études et vos problèmes Lichess**, chargés avec votre jeton d'API Lichess, ou une seule partie à partir de son URL ou de son identifiant
 * des **menus entièrement en français**, entrées de Nibbler-NG comprises
 * deux **corrections de l'export PGN**
 * des **moteurs fournis** : Lc0 et Stockfish dans l'archive Windows, Stockfish dans l'archive Linux, pour que Nibbler-NG puisse analyser dès le premier lancement ; sous macOS, les Lc0 et Stockfish de Homebrew, s'ils sont installés
@@ -100,7 +100,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | Coordonnées | Affichage > Coordonnées | activées |
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | activé |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé |
-| Parties Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
+| Parties, études et problèmes Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
 
 ### Barre d'évaluation
 
@@ -124,9 +124,9 @@ Nibbler-NG oublie le livre d'ouverture à chaque fermeture. Avec cette option, l
 
 ![Messages du journal quand le livre est rechargé, puis quand le fichier a disparu](files/misc/screenshots/fork-book-reload.png)
 
-### Parties Lichess
+### Parties, études et problèmes Lichess
 
-Deux entrées du menu Fichier chargent vos parties Lichess, ou une seule partie, directement dans Nibbler-NG, sans fichier PGN à télécharger au préalable. Elles sont décrites, avec tout le reste de ce qui relie Nibbler-NG à Lichess, dans le chapitre suivant.
+Deux entrées du menu Fichier chargent vos parties, vos études et vos problèmes Lichess, ou une seule partie, directement dans Nibbler-NG, sans fichier PGN à télécharger au préalable. Elles sont décrites, avec tout le reste de ce qui relie Nibbler-NG à Lichess, dans le chapitre suivant.
 
 ## Lichess
 
@@ -134,7 +134,7 @@ Nibbler-NG utilise Lichess à quatre endroits. Les deux premiers sont les comman
 
 | Fonction | Où | Jeton d'API Lichess | Contacte Lichess |
 | --- | --- | --- | --- |
-| Charger mes parties Lichess | Fichier > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées | obligatoire | quand vous lancez la commande |
+| Charger mes parties Lichess | Fichier > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées, Études, Problèmes | obligatoire, avec une permission pour Études et une autre pour Problèmes | quand vous lancez la commande |
 | Charger une partie Lichess du presse-papiers | Fichier > Charger une partie Lichess du presse-papiers | inutile | quand vous lancez la commande |
 | Explorateur d'ouvertures, Résultats Lichess (maîtres) et (ordinaires) | Affichage > API en ligne | envoyé si vous en avez un ; Nibbler-NG prévient que cela ne marchera probablement pas sans | au démarrage et à chaque nouvelle position, dès que vous en avez choisi un |
 | Flèches fréquence Lichess | Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) | aucun en propre | aucune requête en propre : elle dessine les résultats de l'explorateur |
@@ -143,25 +143,29 @@ Elles partagent un seul réglage, le jeton d'API Lichess, décrit ci-dessous. Ce
 
 ### Le jeton d'API Lichess
 
-Un jeton d'API personnel indique à Lichess de quel compte provient une requête. Nibbler-NG en a besoin pour savoir de qui charger les parties, et il l'envoie aussi avec les requêtes de l'explorateur d'ouvertures.
+Un jeton d'API personnel indique à Lichess de quel compte provient une requête. Nibbler-NG en a besoin pour savoir de qui charger les parties, les études et les problèmes, et il l'envoie aussi avec les requêtes de l'explorateur d'ouvertures.
 
-1. **Le créer** sur Lichess, sur la page que Lichess documente pour les jetons d'API personnels : <https://lichess.org/account/oauth/token>. Aucune permission n'a besoin d'être cochée : un jeton créé sans aucune fonctionne avec Charger mes parties Lichess.
+1. **Le créer** sur Lichess. La boîte d'Affichage > API en ligne > Définir le jeton API Lichess contient un lien vers la page de Lichess qui crée un jeton, avec deux permissions déjà cochées : "Lire les études privées et les diffusions" et "Lire l'activité des problèmes". Seules Études et Problèmes en ont besoin : décochez-les si vous ne vous servez pas de ces deux entrées. Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission.
 2. **Le renseigner** dans Nibbler-NG : Affichage > API en ligne > Définir le jeton API Lichess, collez le jeton, Save. Pour le supprimer, videz la boîte et cliquez sur Save : il n'y a pas de confirmation.
 3. Nibbler-NG ne teste pas le jeton quand vous l'enregistrez. La première commande qui l'utilise vous dit si Lichess le refuse.
+
+**Ajouter une permission.** Lichess ne permet pas de modifier un jeton. Si le vôtre n'a pas la permission qu'Études ou Problèmes demande, Nibbler-NG ouvre la boîte du jeton et vous le dit : créez un nouveau jeton par le lien de la boîte, collez-le, Save, puis supprimez l'ancien sur Lichess.
 
 **Gardez-le pour vous.** Le jeton est stocké en clair dans `config.json`, et la boîte où vous le saisissez l'affiche en clair : traitez-le comme un mot de passe, ne partagez ni `config.json` ni une capture d'écran de cette boîte, et révoquez le jeton sur <https://lichess.org/account/oauth/token> si vous pensez qu'il a fuité. Nibbler-NG ne l'envoie qu'avec Charger mes parties Lichess et avec les requêtes de l'explorateur d'ouvertures. Détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
 
 ### Charger mes parties Lichess
 
-Fichier > Charger mes parties Lichess est un sous-menu de sept entrées, les sept types de parties des onglets d'un profil Lichess : Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris et Importées. Chacune a besoin du jeton : sans lui, Nibbler-NG vous le dit et n'envoie rien.
+Fichier > Charger mes parties Lichess est un sous-menu de neuf entrées : les sept types de parties des onglets d'un profil Lichess (Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris et Importées), puis Études et Problèmes. Chacune a besoin du jeton : sans lui, Nibbler-NG vous le dit et n'envoie rien.
 
-1. Nibbler-NG demande combien de parties charger. La boîte propose 100 : tapez n'importe quel nombre entier, 1 ou plus, puis cliquez sur Load ou appuyez sur Entrée ; toute autre saisie est refusée en rouge sous la boîte. Cancel ferme la boîte et n'envoie rien.
-2. Nibbler-NG demande à Lichess à qui appartient le jeton, puis les parties de ce compte.
-3. Il les présente dans une liste, chaque ligne commençant par une date, à l'heure de votre ordinateur. Cliquez sur une ligne pour la charger. Tant que la liste n'est pas arrivée, la barre d'état affiche "Loading games from Lichess...".
+1. Pour les parties et les problèmes, Nibbler-NG demande combien en charger. La boîte propose 100 : tapez n'importe quel nombre entier, 1 ou plus, puis cliquez sur Load ou appuyez sur Entrée ; toute autre saisie est refusée en rouge sous la boîte. Cancel ferme la boîte et n'envoie rien. Études ne pose pas la question : vous recevez tous les chapitres de toutes vos études.
+2. Nibbler-NG demande à Lichess à qui appartient le jeton, puis les parties, les chapitres ou les problèmes de ce compte.
+3. Il les présente dans une liste, chaque ligne commençant par une date, à l'heure de votre ordinateur. Cliquez sur une ligne pour la charger. Tant que la liste n'est pas arrivée, la barre d'état affiche "Loading games from Lichess..." (ou studies, ou puzzles).
 
 Ce que vous obtenez :
 
 * **Parties** : au plus autant que demandé, les plus récentes d'abord, sans les pendules ni l'analyse de Lichess. Seules les cadences habituelles et Chess960 sont gardées, et jamais une partie en cours, car Lichess interdit toute aide extérieure pendant une partie.
+* **Études** : chaque chapitre de vos études, publiques, non listées ou privées, avec ses variantes. La liste affiche l'étude et le chapitre. Un chapitre analysé par l'ordinateur de Lichess arrive avec ses évaluations, qui vont sur le graphique avec l'option `[%eval]`.
+* **Problèmes** : les derniers problèmes que vous avez joués, les plus récents d'abord. Chacun s'ouvre à la position où vous deviez jouer, avec la solution en ligne principale, et la liste affiche son identifiant, sa cote, et si vous l'avez résolu (solved) ou non (failed).
 * **La partie ouverte n'est pas touchée** tant que vous ne cliquez pas sur une ligne de la liste, mais la liste d'un fichier PGN ouvert auparavant est remplacée dès que la nouvelle apparaît. Si la liste n'a qu'une ligne, elle est chargée aussitôt et remplace la partie ouverte, sans confirmation.
 
 Ce que chaque entrée demande à Lichess, ses filtres et le débit de Lichess sont dans [Charger mes parties Lichess](TECHNICAL.fr.md#charger-mes-parties-lichess).

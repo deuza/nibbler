@@ -36,6 +36,8 @@ let translations = {
 				"Draws": "Nulles",
 				"Bookmarked": "Favoris",
 				"Imported": "Importées",
+				"Studies": "Études",
+				"Puzzles": "Problèmes",
 			"Save this game...": "Sauvegarder cette partie...",
 			"Write PGN to clipboard": "Copier PGN dans le presse-papiers",
 			"PGN saved statistics": "Statistiques PGN sauvegardées",

@@ -1969,7 +1969,7 @@ let hub_props = {
 		}
 	},
 
-	load_pgn_from_string: function(s, source = "From clipboard", show_dates = false) {
+	load_pgn_from_string: function(s, source = "From clipboard", show_dates = false, show_events = false) {
 
 		if (typeof s !== "string") {
 			return;
@@ -1988,6 +1988,7 @@ let hub_props = {
 			if (!err) {
 				pgndata.source = source;
 				pgndata.show_dates = show_dates;			// The game list then shows when each game started (games from Lichess).
+				pgndata.show_events = show_events;			// Fork: and the study and chapter, or the Event, instead of the players.
 				this.handle_loaded_pgndata(pgndata);
 			} else {
 				console.log(err);
@@ -2084,6 +2085,16 @@ let hub_props = {
 			if (response.status === 401 && send_token) {
 				throw new Error("Lichess rejected the API token.");
 			}
+			if (response.status === 403 && send_token) {					// Fork: lila answers {"error": "Missing scope: study:read"}
+				return response.text().catch(() => "").then(body => {		// when the token lacks the permission that the route needs.
+					if (body.includes("Missing scope")) {
+						let err = new Error("The Lichess API token does not have the permission that this command needs.");
+						err.missing_scope = true;								// See show_lichess_token_box().
+						throw err;
+					}
+					throw new Error(`Lichess replied with HTTP status ${response.status}.`);
+				});
+			}
 			if (response.status === 404) {
 				throw new Error("Lichess says: not found.");
 			}
@@ -2154,7 +2165,9 @@ let hub_props = {
 		});
 	},
 
-	lichess_parse: function(text, ndjson) {		// The games of an answer of Lichess: JSON (one game) or ND-JSON (one game per line).
+	lichess_parse: function(text, ndjson, is_valid = o => typeof o.pgn === "string") {
+
+		// The objects of an answer of Lichess: JSON (one object) or ND-JSON (one object per line). By default they must be games.
 
 		let ret = [];
 
@@ -2168,7 +2181,7 @@ let hub_props = {
 			} catch (err) {
 				o = null;
 			}
-			if (!o || typeof o !== "object" || typeof o.pgn !== "string") {
+			if (!o || typeof o !== "object" || !is_valid(o)) {
 				throw new Error("Lichess sent a reply that Nibbler cannot read.");
 			}
 			ret.push(o);
@@ -2198,7 +2211,8 @@ let hub_props = {
 	},
 
 	lichess_type_label: function(type) {			// The label of a type of games of Load my Lichess games, as in the menu, or undefined.
-		let labels = {all: "All", rated: "Rated", wins: "Wins", losses: "Losses", draws: "Draws", bookmarked: "Bookmarked", imported: "Imported"};
+		let labels = {all: "All", rated: "Rated", wins: "Wins", losses: "Losses", draws: "Draws", bookmarked: "Bookmarked", imported: "Imported",
+			studies: "Studies", puzzles: "Puzzles"};
 		return Object.prototype.hasOwnProperty.call(labels, type) ? labels[type] : undefined;
 	},
 
@@ -2219,6 +2233,11 @@ let hub_props = {
 			return;
 		}
 
+		if (type === "studies") {						// Fork: Lichess exports all the studies at once, with no maximum.
+			this.download_lichess_games(type, 0);
+			return;
+		}
+
 		this.show_lichess_count_box(type);
 	},
 
@@ -2228,7 +2247,7 @@ let hub_props = {
 
 		let lines = [];
 		lines.push(`<div class="infoline">Load my Lichess games: <span class="green">${this.lichess_type_label(type)}</span></div>`);
-		lines.push(`<div class="infoline">How many games?</div>`);
+		lines.push(`<div class="infoline">How many ${type === "puzzles" ? "puzzles" : "games"}?</div>`);
 		lines.push(`<input id="lichess_count_input" type="text" value="100">`);
 		lines.push(`<div class="infoline"><span id="lichess_count_load" class="blue">Load</span> | <span id="lichess_count_cancel" class="red">Cancel</span></div>`);
 		lines.push(`<div id="lichess_count_error" class="infoline">&nbsp;</div>`);
@@ -2263,7 +2282,7 @@ let hub_props = {
 		if (!Number.isSafeInteger(n) || n < 1) {
 			let errdiv = document.getElementById("lichess_count_error");
 			if (errdiv) {
-				errdiv.innerHTML = `<span class="red">Please enter a whole number of games, 1 or more.</span>`;
+				errdiv.innerHTML = `<span class="red">Please enter a whole number of ${type === "puzzles" ? "puzzles" : "games"}, 1 or more.</span>`;
 			}
 			return;
 		}
@@ -2280,7 +2299,7 @@ let hub_props = {
 			return;
 		}
 
-		this.lichess_start("Loading games from Lichess...");
+		this.lichess_start(`Loading ${type === "studies" || type === "puzzles" ? type : "games"} from Lichess...`);
 
 		let username = "";
 		let user_id = "";
@@ -2309,6 +2328,15 @@ let hub_props = {
 				return this.lichess_fetch("https://lichess.org/api/games/export/imports", "application/x-chess-pgn", true);
 			}
 
+			if (type === "studies") {			// Fork: every chapter of every study of the user, private ones too (needs study:read).
+				return this.lichess_fetch(`https://lichess.org/api/study/by/${encodeURIComponent(username)}/export.pgn?clocks=false&orientation=false`,
+					"application/x-chess-pgn", true);
+			}
+
+			if (type === "puzzles") {			// Fork: the puzzles that the user played, most recent first (needs puzzle:read).
+				return this.lichess_fetch(`https://lichess.org/api/puzzle/activity?max=${n}`, "application/x-ndjson", true);
+			}
+
 			let url;
 
 			if (type === "bookmarked") {
@@ -2334,6 +2362,11 @@ let hub_props = {
 
 			if (type === "imported") {													// Most recently imported first.
 				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n);
+			} else if (type === "studies") {											// In the order of Lichess.
+				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")));
+			} else if (type === "puzzles") {											// Most recently played first.
+				pgns = this.lichess_parse(text, true, o => o.puzzle !== null && typeof o.puzzle === "object")
+					.map(o => this.lichess_puzzle_pgn(o)).filter(pgn => pgn !== null);
 			} else {
 				let wanted = {wins: "win", losses: "loss", draws: "draw"}[type];		// Lichess has no filter for draws.
 				pgns = this.lichess_parse(text, true).filter(game => {
@@ -2345,12 +2378,110 @@ let hub_props = {
 			}
 
 			this.lichess_end();
-			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true);
+			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true,
+				type === "studies" || type === "puzzles");
 
 		}).catch(err => {
 			this.lichess_end();
-			alert(err.message);
+			if (err.missing_scope) {
+				this.show_lichess_token_box(type);
+			} else {
+				alert(err.message);
+			}
 		});
+	},
+
+	show_lichess_token_box: function(missing_scope_type = null) {	// Fork: the editor of the token, with the page that creates one.
+
+		// That page is opened with the description and the two permissions that only Studies and Puzzles need already filled in
+		// (lila reads description and scopes[] there, OAuthToken.create); the user can untick them. Lichess can't add a permission
+		// to an existing token: when one is missing, the user must create a new token, then delete the old one on Lichess.
+
+		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
+		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
+
+		if (missing_scope_type) {
+			let what = missing_scope_type === "puzzles" ? "your puzzles" : "your studies";
+			text = `Your token does not allow Nibbler-NG to load ${what}, and Lichess can't add a permission to a token. ` +
+				`Create a new token here, paste it below and click Save, then delete the old one on Lichess`;
+		}
+
+		this.show_config_item_editor("lichess_token", url, text);
+	},
+
+	lichess_puzzle_pgn: function(o) {			// Fork: an entry of the puzzle activity of Lichess, as the text of a PGN game, or null.
+
+		// The position is the one that Lichess shows, after the move of the opponent, and the solution is the main line. Everything
+		// that goes into the text is checked first: the moves must be legal, and the tags only get values that can't break a PGN.
+
+		let p = o.puzzle;
+
+		if (typeof p.id !== "string" || !/^[A-Za-z0-9]{1,16}$/.test(p.id) || typeof p.fen !== "string") {
+			return null;
+		}
+
+		if (!Array.isArray(p.solution) || p.solution.length === 0) {
+			return null;
+		}
+
+		let board;
+
+		try {
+			board = LoadFEN(p.fen);
+		} catch (err) {
+			return null;
+		}
+
+		let start_fen = board.fen(true);
+		let moves = [];
+
+		for (let s of p.solution) {
+			if (typeof s !== "string") {
+				return null;
+			}
+			s = board.c960_castling_converter(s);			// Lichess writes castling as e1g1, Nibbler as e1h1.
+			if (board.illegal(s) !== "") {
+				return null;
+			}
+			if (board.active === "w") {
+				moves.push(`${board.fullmove}.`);
+			} else if (moves.length === 0) {
+				moves.push(`${board.fullmove}...`);
+			}
+			moves.push(board.nice_string(s));
+			board = board.move(s);
+		}
+
+		let event = `Lichess puzzle ${p.id}`;
+		if (Number.isSafeInteger(p.rating)) {
+			event += ` (${p.rating})`;
+		}
+		if (o.win === true || o.win === false) {
+			event += o.win ? ": solved" : ": failed";
+		}
+
+		let tags = [
+			`[Event "${event}"]`,
+			`[Site "https://lichess.org/training/${p.id}"]`,
+		];
+
+		let played = Number.isSafeInteger(o.date) ? new Date(o.date) : null;		// When the user played it, in milliseconds.
+
+		if (played && !Number.isNaN(played.getTime())) {
+			let two = (x) => x.toString().padStart(2, "0");
+			let date = `${played.getUTCFullYear()}.${two(played.getUTCMonth() + 1)}.${two(played.getUTCDate())}`;
+			tags.push(`[Date "${date}"]`);
+			tags.push(`[UTCDate "${date}"]`);
+			tags.push(`[UTCTime "${two(played.getUTCHours())}:${two(played.getUTCMinutes())}:${two(played.getUTCSeconds())}"]`);
+		}
+
+		tags.push(`[White "?"]`);
+		tags.push(`[Black "?"]`);
+		tags.push(`[Result "*"]`);
+		tags.push(`[FEN "${start_fen}"]`);
+		tags.push(`[SetUp "1"]`);
+
+		return `${tags.join("\n")}\n\n${moves.join(" ")} *`;
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -3073,7 +3204,10 @@ let hub_props = {
 				let date = this.pgndata.show_dates ?												// Fixed width, so that the names stay aligned.
 					`<span class="gray">${PGNStartString(p.tags).padEnd(16)}</span>  ` : "";
 
-				if (p.tags.Result === "1-0") {
+				if (this.pgndata.show_events) {			// Fork: studies and puzzles of Lichess. Tags are already HTML-escaped (PreParsePGN).
+					let name = (p.tags.StudyName && p.tags.ChapterName) ? `${p.tags.StudyName}: ${p.tags.ChapterName}` : (p.tags.Event || "Unknown");
+					s = `${pad}${n}. ${date}${name}`;
+				} else if (p.tags.Result === "1-0") {
 					s = `${pad}${n}. ${date}<span class="blue">${p.tags.White || "Unknown"}</span> - ${p.tags.Black || "Unknown"}`;
 				} else if (p.tags.Result === "0-1") {
 					s = `${pad}${n}. ${date}${p.tags.White || "Unknown"} - <span class="blue">${p.tags.Black || "Unknown"}</span>`;

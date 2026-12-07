@@ -25,7 +25,7 @@ Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, wi
 * **board coordinates**
 * **evaluations that survive saving and reopening a PGN** (`[%eval]`)
 * the **opening book reloaded at startup**
-* **your Lichess games**, loaded with your Lichess API token, or a single game from its URL or its ID
+* **your Lichess games, studies and puzzles**, loaded with your Lichess API token, or a single game from its URL or its ID
 * **menus entirely in French**, the entries of Nibbler-NG included
 * two **fixes to the PGN export**
 * **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler-NG can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed
@@ -100,7 +100,7 @@ Each one is a menu checkbox, and your choice is kept: you can switch it on or of
 | Board coordinates | Display > Coordinates | on |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off |
-| Lichess games | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
+| Lichess games, studies and puzzles | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
 
 ### Evaluation bar
 
@@ -124,9 +124,9 @@ Nibbler-NG forgets the opening book every time it closes. With this option, the 
 
 ![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
 
-### Lichess games
+### Lichess games, studies and puzzles
 
-Two entries of the File menu load your Lichess games, or a single game, directly into Nibbler-NG, with no PGN file to download first. They are described, with everything else that connects Nibbler-NG to Lichess, in the next chapter.
+Two entries of the File menu load your Lichess games, studies and puzzles, or a single game, directly into Nibbler-NG, with no PGN file to download first. They are described, with everything else that connects Nibbler-NG to Lichess, in the next chapter.
 
 ## Lichess
 
@@ -134,7 +134,7 @@ Nibbler-NG uses Lichess in four places. The first two are the commands of Nibble
 
 | Function | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
-| Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported | required | when you run the command |
+| Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
 | Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
 | Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one; Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
@@ -143,25 +143,29 @@ They share one setting, the Lichess API token, described next. What each of them
 
 ### The Lichess API token
 
-A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games to load, and it also sends it with the requests of the opening explorer.
+A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games, studies and puzzles to load, and it also sends it with the requests of the opening explorer.
 
-1. **Create it** on Lichess, on the page that Lichess documents for personal API tokens: <https://lichess.org/account/oauth/token>. No permission needs to be ticked: a token created without any works for Load my Lichess games.
+1. **Create it** on Lichess. The box of Display > Online API > Set Lichess API token has a link to the page of Lichess that creates a token, with two permissions already ticked: "Read private studies and broadcasts" and "Read puzzle activity". Only Studies and Puzzles need them: untick them if you do not use those two entries. The games and the opening explorer need no permission.
 2. **Set it** in Nibbler-NG: Display > Online API > Set Lichess API token, paste the token, Save. To remove it, empty the box and click Save: there is no confirmation.
 3. Nibbler-NG does not test the token when you save it. The first command that uses it tells you if Lichess rejects it.
+
+**Adding a permission.** Lichess cannot change a token. If yours lacks the permission that Studies or Puzzles needs, Nibbler-NG opens the box of the token and says so: create a new token with the link of the box, paste it, Save, then delete the old one on Lichess.
 
 **Keep it private.** The token is stored as plain text in `config.json`, and the box where you enter it shows it in clear: treat it like a password, share neither `config.json` nor a screenshot of that box, and revoke the token on <https://lichess.org/account/oauth/token> if you think it has leaked. Nibbler-NG sends it only with Load my Lichess games and with the requests of the opening explorer. Details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
 
 ### Load my Lichess games
 
-File > Load my Lichess games is a submenu of seven entries, the seven types of games of the game tabs of a Lichess profile: All, Rated, Wins, Losses, Draws, Bookmarked and Imported. Each one needs the token: without one, Nibbler-NG says so and sends nothing.
+File > Load my Lichess games is a submenu of nine entries: the seven types of games of the game tabs of a Lichess profile (All, Rated, Wins, Losses, Draws, Bookmarked and Imported), then Studies and Puzzles. Each one needs the token: without one, Nibbler-NG says so and sends nothing.
 
-1. Nibbler-NG asks how many games to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter; anything else is refused in red under the box. Cancel closes the box and sends nothing.
-2. Nibbler-NG asks Lichess to whom the token belongs, then for the games of that account.
-3. It shows them in a list, each line starting with a date, in the time zone of your computer. Click a line to load it. Until the list has arrived, the status bar says "Loading games from Lichess...".
+1. For games and puzzles, Nibbler-NG asks how many to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter; anything else is refused in red under the box. Cancel closes the box and sends nothing. Studies does not ask: you get every chapter of every study of yours.
+2. Nibbler-NG asks Lichess to whom the token belongs, then for the games, the chapters or the puzzles of that account.
+3. It shows them in a list, each line starting with a date, in the time zone of your computer. Click a line to load it. Until the list has arrived, the status bar says "Loading games from Lichess..." (or studies, or puzzles).
 
 What you get:
 
 * **Games**: as many as you ask at most, the most recent first, without the clocks or the analysis of Lichess. Only the usual time controls and Chess960 are kept, and never a game in progress, since Lichess forbids outside help during a game.
+* **Studies**: every chapter of your studies, public, unlisted or private, with its variations. The list shows the study and the chapter. A chapter analysed by the computer of Lichess comes with its evaluations, which go onto the graph with the `[%eval]` option.
+* **Puzzles**: the puzzles you played last, the most recent first. Each one opens at the position where you had to play, with the solution as its main line, and the list shows its ID, its rating, and whether you solved it (solved) or not (failed).
 * **The game you have open is not touched** until you click a line of the list, but the list of a PGN file opened before is replaced as soon as the new one appears. If the list has only one line, it is loaded at once and replaces the open game, with no confirmation.
 
 What each entry asks Lichess for, its filters and the rate of Lichess are in [Load my Lichess games](TECHNICAL.md#load-my-lichess-games).
