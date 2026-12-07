@@ -1,7 +1,10 @@
 {
 	"name": "Nibbler",
 	"version": "3.2.0",
-	"author": "Rooklift",
+	"author": "DeuZa <github@deuza.net>",
+	"contributors": [
+		"Rooklift"
+	],
 	"description": "Leela Chess Zero (Lc0) interface",
 	"license": "GPL-3.0",
 	"main": "main.js",

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README: the badges of the repository and those of the software that Nibbler uses or comes with (Electron, Lc0, Stockfish, Lichess) each have their own row.
 - README: the addresses cited in the text are now links: lichess.org, the page lichess.org/analysis, deuza.net and keys.openpgp.org. The models of addresses (`lichess.org/<id>`), the example of a sub-domain and explorer.lichess.org, the server of the opening explorer, which has no page, stay as they are.
+- `files/src/package.json` names DeuZa, who maintains this fork, as its author, and Rooklift, the author of the official Nibbler, as a contributor. It named Rooklift as the author.
 
 ### Fixed
 
