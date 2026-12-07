@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept, the Electron it is built with, what it sends to Lichess and its error messages, the fixes to the PGN export, the engines included, and how to verify a release or build one. Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the evaluations kept in the PGN and the fixes to its export, the engines included, the installation scripts, and how to verify a release or build one. Menu names are those of the English menus.
 
 ## Settings files
 
@@ -17,11 +17,13 @@ Nibbler-NG keeps its settings in a folder of its own, named after the applicatio
 Dev > Show config.json and Dev > Show engines.json open this folder in the file manager. It holds:
 
 * `config.json`: the settings of the menus and of the window, the Lichess API token included. Nibbler-NG rewrites it whole, with all its keys, each time it saves it (at the latest when it closes), and gives its default value to a key that is missing. Edit it only while Nibbler-NG is closed: otherwise Nibbler-NG overwrites your changes.
-* `engines.json`: one entry per engine, under the path of its executable: its arguments, its UCI options and its node limits. Dev > Reload engines.json (and restart engine) reads it again.
+* `engines.json`: one entry per engine, under the path of its executable: its arguments, its UCI options and its node limits. Dev > Reload engines.json (and restart engine) reads it again. Any UCI option that the Engine menu does not offer goes in the `options` of the engine's entry: Nibbler-NG sends them to the engine when it starts it.
 * `scripts`: the scripts listed in Engine > Custom scripts, raw UCI commands to send to the engine (see Engine > Custom scripts > How to add scripts).
-* the other files and folders belong to Chromium, the browser engine of Electron (caches, for instance): they hold no setting of Nibbler-NG.
+* The other files and folders belong to Chromium, the browser engine of Electron (caches, for instance): they hold no setting of Nibbler-NG.
 
-Their format is that of the official Nibbler, so the files of Nibbler can be copied as they are (see [Keep your settings from Nibbler](README.md#keep-your-settings-from-nibbler)); a key that the official Nibbler does not know is missing from its files, and takes its default value. The settings that Nibbler-NG adds, or whose default it changes:
+Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
+
+Their format is that of the official Nibbler, so the files of Nibbler can be copied as they are (see [Keeping the settings of Nibbler](#keeping-the-settings-of-nibbler)); a key that the official Nibbler does not know is missing from its files, and takes its default value. The settings that Nibbler-NG adds, or whose default it changes:
 
 | Setting | Where | `config.json` key | Default |
 | --- | --- | --- | --- |
@@ -32,6 +34,47 @@ Their format is that of the official Nibbler, so the files of Nibbler can be cop
 | No hardware acceleration for the interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (official Nibbler: `false`) |
 
 The Lichess API token is kept under `lichess_token` (see [The Lichess API token](#the-lichess-api-token)), and the choice of Display > Online API under `looker_api`.
+
+### Keeping the settings of Nibbler
+
+Nibbler-NG starts without the settings of Nibbler, since its settings folder has another name. To keep yours, copy them into the folder of Nibbler-NG before you start Nibbler-NG for the first time:
+
+| System | Settings of Nibbler | Settings of Nibbler-NG |
+| --- | --- | --- |
+| Windows | `%APPDATA%\Nibbler` | `%APPDATA%\Nibbler-NG` |
+| Linux | `~/.config/Nibbler` | `~/.config/Nibbler-NG` |
+| macOS | `~/Library/Application Support/Nibbler` | `~/Library/Application Support/Nibbler-NG` |
+
+Copy `config.json`, `engines.json` and the `scripts` folder: they hold all your settings, and their format has not changed. The other files of the folder belong to the browser engine and are not needed. On Linux, if `XDG_CONFIG_HOME` is set, both folders are in `$XDG_CONFIG_HOME` instead of `~/.config`.
+
+Windows, in PowerShell:
+
+```powershell
+New-Item -ItemType Directory "$env:APPDATA\Nibbler-NG"
+Copy-Item "$env:APPDATA\Nibbler\config.json", "$env:APPDATA\Nibbler\engines.json" "$env:APPDATA\Nibbler-NG"
+Copy-Item -Recurse "$env:APPDATA\Nibbler\scripts" "$env:APPDATA\Nibbler-NG"
+```
+
+Linux:
+
+```bash
+mkdir -p ~/.config/Nibbler-NG
+cp -R ~/.config/Nibbler/config.json ~/.config/Nibbler/engines.json ~/.config/Nibbler/scripts ~/.config/Nibbler-NG/
+```
+
+macOS:
+
+```bash
+cd ~/Library/Application\ Support
+mkdir -p Nibbler-NG
+cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
+```
+
+Good to know:
+
+* **If Nibbler-NG has already started**, it has created its own files: close it, delete its folder, then copy yours.
+* **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar and the coordinates are on.
+* **Removing Nibbler.** Nibbler-NG never touches the settings of Nibbler, so you can keep both. To remove Nibbler later: on Windows, delete its folder; on Linux, after `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg`; on macOS, delete `~/Applications/Nibbler.app`.
 
 ## A current Electron
 
@@ -50,9 +93,20 @@ Electron 45 needs a 64-bit system (x64 or arm64), macOS 13 (Ventura) or later an
 
 Electron is updated regularly. Each update of Electron is a new release of Nibbler-NG and increments the third number of its version (4.0.1, 4.0.2, ...); a release that brings new features increments the second number (4.1.0). The first number changes only if the settings stop being read or if the minimum system requirements are raised: 4.0.0 renames the application, and with it the folder of its settings (see [Settings files](#settings-files)).
 
+## What leaves your machine
+
+| When | Host | What is sent |
+| --- | --- | --- |
+| Load my Lichess games | [`lichess.org`](https://lichess.org) | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed in [Load my Lichess games](#load-my-lichess-games), except for Bookmarked and Imported |
+| Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
+| Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), and the token if one is saved |
+| ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
+
+Every request also carries what any request from a browser carries, such as your IP address and the user agent of Electron, which names Nibbler-NG and its version. The interface is allowed to connect to the three hosts of Lichess and ChessDB.cn only (content security policy of the page), and the code of Nibbler-NG opens no other connection.
+
 ## Lichess
 
-The [README](README.md#lichess) describes the four places where Nibbler-NG uses Lichess, and how to use them. This chapter gives what they keep and send, and the error messages they show.
+The [README](README.md#lichess) describes the four places where Nibbler-NG uses Lichess, and how to use them. This chapter gives their details and the error messages they show; what they send is in [What leaves your machine](#what-leaves-your-machine).
 
 ### The Lichess API token
 
@@ -62,16 +116,53 @@ The [README](README.md#lichess) describes the four places where Nibbler-NG uses 
 
 **Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games and with the requests of the opening explorer, never with Load Lichess game from clipboard, which does not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
 
-### What leaves your machine
+### Load my Lichess games
 
-| When | Host | What is sent |
+| Entry | What Nibbler-NG asks Lichess for | What Nibbler-NG keeps |
 | --- | --- | --- |
-| Load my Lichess games | [`lichess.org`](https://lichess.org) | the token, the type and the number of games you asked for, and the opening name; also your user name and the time controls listed in the [README](README.md#load-my-lichess-games), except for Bookmarked and Imported |
-| Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
-| Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), the token if one is saved, and the user agent `Nibbler` |
-| ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
+| All | your latest games | all of them |
+| Rated | your latest rated games | all of them |
+| Wins | your latest wins (a filter that the API documentation of Lichess does not list) | the games whose result is a win for you |
+| Losses | your latest losses (same remark) | the games whose result is a loss for you |
+| Draws | your latest games: Lichess has no filter for draws | the draws only, so fewer games than asked |
+| Bookmarked | the games you bookmarked, the most recently bookmarked first | all of them |
+| Imported | all the games you imported on Lichess, the most recently imported first: Lichess offers no limit | as many as you asked |
 
-Every request also carries what any request from a browser carries, such as your IP address. The interface is allowed to connect to these three hosts only (content security policy of the page), and the code of Nibbler-NG opens no other connection.
+* **As many as you ask, at most.** Neither Nibbler-NG nor Lichess sets a limit, beyond what the account has. Lichess sends at most 60 of your own games per second (1,000 games take about 17 seconds), 30 bookmarked games and 20 imported games per second, and fewer through a VPN or Tor. For Imported, Lichess sends all your imported games, whatever the number asked: 1,000 of them take about 50 seconds. Fewer come when the account has fewer, or after the filters described here; none at all gives "No data found.".
+* **Usual time controls and Chess960 only.** Nibbler-NG requests ultraBullet, bullet, blitz, rapid, classical, correspondence and Chess960 games. The other variants (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) are left out, also from your bookmarked and imported games.
+* **No game in progress.** Lichess forbids outside help during a game, so Nibbler-NG leaves out the games that are still being played. A game you imported on Lichess without a result is not concerned.
+* **No clocks and no Lichess analysis.** Nibbler-NG asks for the opening name, but not for the clock times or for the computer evaluations of Lichess: the games carry no `[%eval]`. To get evaluations, analyse the game in Nibbler-NG and save it. Imported games come as you imported them.
+* **The dates of the list.** When the game started (for an imported game: the date of its PGN, or else when it was imported).
+
+### Load Lichess game from clipboard
+
+Accepted:
+
+* `lichess.org/<id>` and `lichess.org/game/<id>`, with or without `https://` or `http://`, `www.`, `/white`, `/black`, a final `/`, a `?...` or `#...` suffix, and with spaces or line breaks around
+* the ID alone, which is 8 letters or digits
+
+Good to know:
+
+* Whatever follows `?` or `#` is ignored: a ply number after `#` does not move the game, which always opens at its first position.
+* In an address, an ID of 12 characters is cut to its first 8; alone, only 8 characters work.
+* The domain and the scheme must be in lower case; a sub-domain (`fr.lichess.org`), a port, several addresses or other text around the address are refused, with "The clipboard does not contain the URL or the ID of a Lichess game.".
+* Seven pages of Lichess have a name with the shape of an ID: `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` and `training`. Alone or in an address ([`lichess.org/analysis`](https://lichess.org/analysis)), they are refused like any other text. Any other address whose first part is 8 letters or digits is taken for a game ID: if Lichess has no game of that name, you get "Lichess says: not found.".
+
+Other points:
+
+* **No token.** The command never sends it, so a saved token that Lichess rejects does not affect it.
+* **No game in progress.** Lichess forbids outside help during a game: a game that is still being played is refused, with "This game is still being played. Nibbler does not load Lichess games in progress.". Use the command once the game is over. A game you imported on Lichess without a result is not concerned.
+* **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler-NG warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler-NG could not read.
+
+### Opening explorer
+
+The choice of Display > Online API is saved in `config.json` (`looker_api`).
+
+* Once a Lichess explorer is chosen, Nibbler-NG asks explorer.lichess.org about the current position at startup and each time the position changes, for standard chess only and up to move 25 (Display > Allow API after move 25 lifts that limit). The answers are kept for the session. This is the one Lichess feature that contacts Lichess without you doing anything, as soon as it is chosen.
+* In the line of the infobox, the number of games is rounded: 12.3k means about 12,300.
+* Display > Lichess frequency arrows (Ctrl/Cmd+E) needs one of the two Lichess explorers: otherwise the status bar says "Lichess frequency arrows only! (API not selected)". This setting is not saved, and it turns off Book frequency arrows.
+* If Lichess answers "429 Too Many Requests", Nibbler-NG shows that message in red for a few seconds and stops asking for 60 seconds. Other errors are silent: the infobox shows `API: ?`.
+* Without a token, Nibbler-NG warns you, when you choose an explorer, that it "likely will not work".
 
 ### Error messages
 
@@ -94,6 +185,16 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `No data found.` | Lichess sent no game that Nibbler-NG can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler-NG cannot play for instance |
 
+## Evaluations in the PGN
+
+With File > PGN saved statistics > [%eval] (restored on load) ticked (`pgn_eval_command`, off by default), each saved move gets a `[%eval]` command in its comment, from White's point of view, in pawns (`#N` or `#-N` for a forced mate):
+
+```text
+1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}
+```
+
+When a PGN file is opened with the option on, Nibbler-NG reads the `[%eval]` command of each comment and puts its value on the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. A value read from the file and not touched since is written back unchanged on the next save. The other PGN statistics (EV, CP, N, WDL...) work as before and can be combined with it. With the option off, the `[%eval]` commands of a file are ignored, and none is written.
+
 ## PGN export fixes
 
 These two are bug fixes rather than features, so they are always active. They only change the PGN text that Nibbler-NG saves or copies to the clipboard; the move list on screen is not affected.
@@ -111,10 +212,17 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 The [README](README.md#engines-included) lists the engines that come with Nibbler-NG, and what happens on the first start. The details:
 
+* **First start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
 * **Where.** The `engines` folder is next to `nibbler-ng.exe` on Windows, and next to `nibbler-ng` on Linux (`/opt/nibbler-ng/engines` with `install.sh`). Its own `engines.json` lists the engines in the format of the `engines.json` of the settings folder, with paths relative to the `engines` folder and a `name`, shown in Engine > Choose known engine...
 * **Updates.** Only stable releases of the engines are included, never a release candidate nor a development build. Nibbler-NG never updates the engines it comes with: a new version of an engine comes with a new release of this fork. The folders have no version number, so an engine keeps its settings from one release to the next when the new release is installed in the same place, as `install.sh` does.
+* **Homebrew on macOS.** Nibbler-NG looks for Lc0 and Stockfish in `/opt/homebrew/bin` (Apple Silicon), then in `/usr/local/bin` (Intel). Homebrew keeps them up to date, and their paths do not change, so they keep their settings.
 * **Licences and sources.** Lc0 and Stockfish are free software under the GPL v3, like Nibbler-NG. The `stockfish` folder holds the licence (`Copying.txt`) and the complete sources of Stockfish, as the Stockfish project publishes them. The `lc0` folder holds the licence of Lc0 (`COPYING`), those of the libraries it comes with (DNNL under the Apache 2.0 licence, mimalloc under the MIT licence), and the sources of Lc0 0.32.1 in `lc0/src`.
 * **Provenance.** `release.sh` checks the official archives of the engines against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses (see "Build it yourself"): this fork vouches for where the engines come from, not for how they were built.
+
+## Installation scripts
+
+* **`install.sh`** (Linux) downloads the latest release, checks the archive against the `SHA256SUMS` list of that release, and installs it in `/opt/nibbler-ng`, with the command `nibbler-ng` and a menu entry; it needs `sudo`. It does not check the OpenPGP signature of that list: see [Verifying a release](#verifying-a-release). The menu entry it creates starts Nibbler-NG with `--no-sandbox`, a Chromium option that turns off the sandbox of the browser engine.
+* **`install_mac.sh`** (macOS) builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, whose archive it checks against Electron's list of checksums.
 
 ## Verifying a release
 
@@ -173,10 +281,10 @@ awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
 
 `files/scripts/release.sh` then:
 
-* downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums;
-* refuses to build if `files/src`, `files/res`, `files/engines` or `files/scripts/engines.lock` differ in any way from the commit;
-* checks the archives of the engines against the SHA256 of `files/scripts/engines.lock`, and stops if one is missing or differs;
-* runs `builder.py`, puts the engines in the `engines` folder of each build, with the sources of Lc0 fetched by git at the commit given in `engines.lock`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
+* Downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums.
+* Refuses to build if `files/src`, `files/res`, `files/engines` or `files/scripts/engines.lock` differ in any way from the commit.
+* Checks the archives of the engines against the SHA256 of `files/scripts/engines.lock`, and stops if one is missing or differs.
+* Runs `builder.py`, puts the engines in the `engines` folder of each build, with the sources of Lc0 fetched by git at the commit given in `engines.lock`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
 
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead; they must be identical whatever the tools:
 
