@@ -361,7 +361,7 @@ function menu_build() {
 				{
 					label: translate.t("About"),
 					click: () => {
-						let s = `Nibbler ${electron.app.getVersion()} in Electron ${process.versions.electron}\n\n`;
+						let s = `${electron.app.getName()} ${electron.app.getVersion()} in Electron ${process.versions.electron}\n\n`;
 						s += `Engine: ${loaded_engine}\nWeights: ${loaded_weights || loaded_evalfile || "<auto>"}`;
 						alert(win, s);
 					}

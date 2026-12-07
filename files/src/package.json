@@ -1,5 +1,6 @@
 {
-	"name": "Nibbler",
+	"name": "nibbler-ng",
+	"productName": "Nibbler-NG",
 	"version": "3.2.0",
 	"author": "DeuZa <github@deuza.net>",
 	"contributors": [
@@ -10,6 +11,6 @@
 	"main": "main.js",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/deuza/nibbler"
+		"url": "https://github.com/deuza/nibbler-ng"
 	}
 }

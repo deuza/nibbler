@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-BASE_URL="https://github.com/deuza/nibbler"
+BASE_URL="https://github.com/deuza/nibbler-ng"
 
 # check curl
 if ! which curl 1>/dev/null 2>&1 ; then
@@ -18,12 +18,12 @@ if ! which sha256sum 1>/dev/null 2>&1 ; then
 fi
 
 # start
-echo "You are installing Nibbler"
+echo "You are installing Nibbler-NG"
 
 # get the latest release version
 VERSION=$(curl -fs -o /dev/null -w "%{redirect_url}" "${BASE_URL}/releases/latest" | xargs basename)
 echo "Latest release is ${VERSION}"
-ARCHIVE_NAME="nibbler-${VERSION#v}-linux.tar.gz"
+ARCHIVE_NAME="nibbler-ng-${VERSION#v}-linux.tar.gz"
 ARCHIVE_URL="${BASE_URL}/releases/download/${VERSION}/${ARCHIVE_NAME}"
 SUMS_URL="${BASE_URL}/releases/download/${VERSION}/SHA256SUMS"
 
@@ -53,18 +53,18 @@ fi
 # extract
 echo "Extracting..."
 tar -xzf "${ARCHIVE_NAME}"
-echo "Successfully extracted Nibbler"
+echo "Successfully extracted Nibbler-NG"
 EXTRACTED_NAME="${ARCHIVE_NAME%.tar.gz}"
 
 # prepare
-chmod +x "${EXTRACTED_NAME}/nibbler"
+chmod +x "${EXTRACTED_NAME}/nibbler-ng"
 mv "${EXTRACTED_NAME}/resources/"{nibbler.png,nibbler.svg,linux} ./
 
 # check if already installed
-INSTALL_DIR="/opt/nibbler"
+INSTALL_DIR="/opt/nibbler-ng"
 if [[ -d "${INSTALL_DIR}" ]]; then
     echo "${INSTALL_DIR} already exists!"
-    echo "It looks like there is an existing installation of Nibbler on your system"
+    echo "It looks like there is an existing installation of Nibbler-NG on your system"
     read -r -p "Would you like to overwrite it? [y/n]" -n 1 CONFIRM_INSTALL
     echo
     if ! [[ "$CONFIRM_INSTALL" =~ ^[Yy]$ ]]; then
@@ -74,11 +74,11 @@ if [[ -d "${INSTALL_DIR}" ]]; then
 fi
 
 # start install
-BIN_SYMLINK_PATH="/usr/local/bin/nibbler"
-DESKTOP_ENTRY_PATH="/usr/local/share/applications/nibbler.desktop"
-ICON_PNG_PATH="/usr/local/share/icons/hicolor/512x512/apps/nibbler.png"
-ICON_SVG_PATH="/usr/local/share/icons/hicolor/scalable/apps/nibbler.svg"
-echo "Installing Nibbler to ${INSTALL_DIR}"
+BIN_SYMLINK_PATH="/usr/local/bin/nibbler-ng"
+DESKTOP_ENTRY_PATH="/usr/local/share/applications/nibbler-ng.desktop"
+ICON_PNG_PATH="/usr/local/share/icons/hicolor/512x512/apps/nibbler-ng.png"
+ICON_SVG_PATH="/usr/local/share/icons/hicolor/scalable/apps/nibbler-ng.svg"
+echo "Installing Nibbler-NG to ${INSTALL_DIR}"
 echo "Creating binary symlink at ${BIN_SYMLINK_PATH}"
 echo "Installing desktop entry to ${DESKTOP_ENTRY_PATH}"
 echo "Installing icons to ${ICON_PNG_PATH} and ${ICON_SVG_PATH}"
@@ -93,12 +93,12 @@ done
 
 # install new
 sudo mv "${EXTRACTED_NAME}" "${INSTALL_DIR}"
-sudo ln -s "${INSTALL_DIR}/nibbler" "${BIN_SYMLINK_PATH}"
-sed -i "s|^Exec=.*|Exec=nibbler --no-sandbox|" "linux/nibbler.desktop"
+sudo ln -s "${INSTALL_DIR}/nibbler-ng" "${BIN_SYMLINK_PATH}"
+sed -i "s|^Exec=.*|Exec=nibbler-ng --no-sandbox|" "linux/nibbler.desktop"
 sudo mv "linux/nibbler.desktop" "${DESKTOP_ENTRY_PATH}"
 sudo mv "nibbler.png" "${ICON_PNG_PATH}"
 sudo mv "nibbler.svg" "${ICON_SVG_PATH}"
 
 # done
-echo "Successfully installed Nibbler ${VERSION}"
-echo "You will be able to find Nibbler in your launcher shortly"
+echo "Successfully installed Nibbler-NG ${VERSION}"
+echo "You will be able to find Nibbler-NG in your launcher shortly"

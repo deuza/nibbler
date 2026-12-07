@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Build the release archives of Nibbler in a reproducible way.
+# Build the release archives of Nibbler-NG in a reproducible way.
 #
 # Usage, from a clean clone of the repository, at the commit or tag to release:
 #
@@ -8,7 +8,7 @@
 #
 # What it does:
 #
-#   1. Reads the Nibbler version from files/src/package.json and the Electron
+#   1. Reads the Nibbler-NG version from files/src/package.json and the Electron
 #      version from files/scripts/builder.py, and checks that
 #      files/scripts/install_mac.sh, which builds the macOS version on the
 #      user's Mac, names the same two versions.
@@ -23,8 +23,8 @@
 #      fetched with git at the commit given in engines.lock.
 #   5. Normalises what could differ from one build to another (dates, file
 #      permissions, file order, owners) and creates:
-#          files/scripts/dist/nibbler-<version>-windows.zip
-#          files/scripts/dist/nibbler-<version>-linux.tar.gz
+#          files/scripts/dist/nibbler-ng-<version>-windows.zip
+#          files/scripts/dist/nibbler-ng-<version>-linux.tar.gz
 #          files/scripts/dist/SHA256SUMS
 #
 # All dates are set to SOURCE_DATE_EPOCH, see
@@ -91,7 +91,7 @@ mac_version=$(sed -n 's/^VERSION="\([^"]*\)".*/\1/p' files/scripts/install_mac.s
 mac_electron=$(sed -n 's/^ELECTRON_VERSION="\([^"]*\)".*/\1/p' files/scripts/install_mac.sh)
 [ -n "$mac_version" ] || die "cannot read VERSION from install_mac.sh"
 [ -n "$mac_electron" ] || die "cannot read ELECTRON_VERSION from install_mac.sh"
-[ "$mac_version" = "$version" ] || die "install_mac.sh installs Nibbler $mac_version but package.json says $version"
+[ "$mac_version" = "$version" ] || die "install_mac.sh installs Nibbler-NG $mac_version but package.json says $version"
 [ "$mac_electron" = "$electron" ] || die "install_mac.sh uses Electron $mac_electron but builder.py uses $electron"
 
 # The reference date of the build: the one given by the caller, or the date
@@ -104,7 +104,7 @@ case $SOURCE_DATE_EPOCH in
 esac
 export SOURCE_DATE_EPOCH
 
-info "Nibbler $version, Electron $electron, commit $(git rev-parse HEAD)"
+info "Nibbler-NG $version, Electron $electron, commit $(git rev-parse HEAD)"
 info "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH ($(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %H:%M:%S UTC'))"
 
 # Electron archives: downloaded once into electron_zipped (ignored by git),
@@ -161,8 +161,8 @@ rm -rf "$dist_dir"
 info "Running builder.py"
 python3 "$script_dir/builder.py"
 
-windows=nibbler-$version-windows
-linux=nibbler-$version-linux
+windows=nibbler-ng-$version-windows
+linux=nibbler-ng-$version-linux
 
 # The engines folder of each build, next to the executable, in the order of
 # engines.lock. An archive is unpacked by python3 (zip, with the zipfile module)
@@ -170,7 +170,7 @@ linux=nibbler-$version-linux
 # engines/<folder>. Then the engines.json of the platform, whose entries must
 # all exist.
 for platform in windows linux; do
-	build=nibbler-$version-$platform
+	build=nibbler-ng-$version-$platform
 	engines_dir=$dist_dir/$build/engines
 	[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
 	mkdir "$engines_dir"
