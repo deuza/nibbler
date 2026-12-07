@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs fournis, les scripts d'installation, et comment vérifier ou construire une version. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs et le livre d'ouverture fournis, les scripts d'installation, et comment vérifier ou construire une version. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Fichiers de réglages
 
@@ -75,6 +75,7 @@ cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
 
 * **Si Nibbler-NG a déjà démarré**, il a créé ses propres fichiers : fermez-le, supprimez son dossier, puis copiez les vôtres.
 * **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation, les coordonnées, `[%eval]` et la recherche d'une nouvelle version.
+* **Le livre d'ouverture fourni** n'est proposé qu'au premier lancement, quand Nibbler-NG ne trouve pas de `config.json` : avec des réglages copiés, Jouer > Utiliser la bibliothèque fournie le charge (voir [Livre d'ouverture fourni](#livre-douverture-fourni)).
 * **Retirer Nibbler.** Nibbler-NG ne touche jamais aux réglages de Nibbler : vous pouvez garder les deux. Pour retirer Nibbler plus tard : sous Windows, supprimez son dossier ; sous Linux, après `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg` ; sous macOS, supprimez `~/Applications/Nibbler.app`.
 
 ## Un Electron à jour
@@ -235,6 +236,22 @@ Le [README](README.fr.md#moteurs-fournis) présente les moteurs fournis avec Nib
 * **Homebrew sous macOS.** Nibbler-NG cherche Lc0 et Stockfish dans `/opt/homebrew/bin` (Apple Silicon), puis dans `/usr/local/bin` (Intel). Homebrew les tient à jour, et leurs chemins ne changent pas : ils gardent donc leurs réglages.
 * **Licences et sources.** Lc0 et Stockfish sont des logiciels libres sous licence GPL v3, comme Nibbler-NG. Le dossier `stockfish` contient la licence (`Copying.txt`) et les sources complètes de Stockfish, telles que le projet Stockfish les publie. Le dossier `lc0` contient la licence de Lc0 (`COPYING`), celles des bibliothèques qui l'accompagnent (DNNL sous licence Apache 2.0, mimalloc sous licence MIT), et les sources de Lc0 0.32.1 dans `lc0/src`.
 * **Provenance.** `release.sh` vérifie les archives officielles des moteurs contre les SHA256 de `files/scripts/engines.lock`, qui donne aussi leurs adresses officielles (voir "Construire votre propre version") : ce fork garantit d'où viennent les moteurs, pas la façon dont ils ont été construits.
+
+## Livre d'ouverture fourni
+
+Le [README](README.fr.md#livre-douverture-fourni) présente le livre d'ouverture fourni avec Nibbler-NG, et la boîte qui le propose au premier lancement. Les détails :
+
+* **Où.** `books/gnuchess/book.bin`, dans le dossier de l'application : `resources/app`, à côté de `nibbler-ng.exe` sous Windows et à côté de `nibbler-ng` sous Linux (`/opt/nibbler-ng/resources/app` avec `install.sh`), et `Nibbler-NG.app/Contents/Resources/app` sous macOS. Dans ce dépôt, `files/src/books/gnuchess/` contient aussi un `README.md` sur sa provenance.
+* **Premier lancement.** Nibbler-NG propose le livre quand, à son démarrage, il ne trouve pas de `config.json` dans le dossier de réglages et trouve `book.bin`. La boîte vient après celles des limites de nœuds des moteurs fournis. Si vous fermez l'une de celles-ci avec Échap, la boîte du livre ne s'affiche pas non plus. Use this book charge le livre, coche Jouer > Recharger la bibliothèque au démarrage et écrit `config.json` aussitôt.
+* **Réglages.** Le dernier livre chargé est retenu dans `config.json` sous `book_type` et `book_path` : `polyglot` ou `pgn` avec le chemin du fichier, ou `bundled` avec un chemin vide pour le livre fourni. Au démarrage, avec Jouer > Recharger la bibliothèque au démarrage, `bundled` charge le `book.bin` de l'installation en cours. Si ce fichier manque, Nibbler-NG l'indique en rouge, comme pour un livre déplacé, et cesse de le chercher.
+* **Licence.** Domaine public. Le fichier `copyright` du paquet Debian l'indique : "This opening book is in the public domain." Stuart Cracraft et Simon Waters l'ont rassemblé et nettoyé, à partir de "FREE game collections" du serveur d'échecs de l'université de Pittsburgh, qui, selon les mots de Stuart Cracraft, "are NOT copyrighted and are PUBLIC".
+* **Provenance.** Le fichier est le `book.bin` du paquet `gnuchess-book` de Debian et d'Ubuntu, inchangé : ses versions 1.02-2.1 et 1.02-2.2 contiennent le même fichier. Le paquet le compile avec `gnuchess --addbook` à partir de `book_1.02.pgn.gz`, que le projet GNU publie avec sa signature sur <https://ftp.gnu.org/gnu/chess/>. GNU Chess ne retient que les parties dont il connaît l'un des joueurs, d'après sa liste de grands maîtres.
+* **Somme de contrôle.** 2 885 728 octets, SHA256 `4b59fd532267a3508f63780c40fd9b91ff13f7f75654abb5c934885ae36ea6a0`. Pour la comparer à celle du paquet, sous Debian ou Ubuntu :
+
+```sh
+apt-get download gnuchess-book
+dpkg-deb --fsys-tarfile gnuchess-book_*.deb | tar -xO ./usr/share/games/gnuchess/book.bin | sha256sum
+```
 
 ## Scripts d'installation
 

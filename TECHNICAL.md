@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the engines included, the installation scripts, and how to verify a release or build one. Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the engines and the opening book included, the installation scripts, and how to verify a release or build one. Menu names are those of the English menus.
 
 ## Settings files
 
@@ -75,6 +75,7 @@ Good to know:
 
 * **If Nibbler-NG has already started**, it has created its own files: close it, delete its folder, then copy yours.
 * **Your choices stay yours.** A copied `config.json` keeps its values: if the hardware acceleration of the interface was on in Nibbler, it stays on. The settings that Nibbler does not know take the defaults of Nibbler-NG: the evaluation bar, the coordinates, `[%eval]` and the check for a new version are on.
+* **The opening book included** is offered on the first start only, when Nibbler-NG finds no `config.json`: with copied settings, Play > Use the bundled book loads it (see [Opening book included](#opening-book-included)).
 * **Removing Nibbler.** Nibbler-NG never touches the settings of Nibbler, so you can keep both. To remove Nibbler later: on Windows, delete its folder; on Linux, after `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg`; on macOS, delete `~/Applications/Nibbler.app`.
 
 ## A current Electron
@@ -235,6 +236,22 @@ The [README](README.md#engines-included) lists the engines that come with Nibble
 * **Homebrew on macOS.** Nibbler-NG looks for Lc0 and Stockfish in `/opt/homebrew/bin` (Apple Silicon), then in `/usr/local/bin` (Intel). Homebrew keeps them up to date, and their paths do not change, so they keep their settings.
 * **Licences and sources.** Lc0 and Stockfish are free software under the GPL v3, like Nibbler-NG. The `stockfish` folder holds the licence (`Copying.txt`) and the complete sources of Stockfish, as the Stockfish project publishes them. The `lc0` folder holds the licence of Lc0 (`COPYING`), those of the libraries it comes with (DNNL under the Apache 2.0 licence, mimalloc under the MIT licence), and the sources of Lc0 0.32.1 in `lc0/src`.
 * **Provenance.** `release.sh` checks the official archives of the engines against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses (see "Build it yourself"): this fork vouches for where the engines come from, not for how they were built.
+
+## Opening book included
+
+The [README](README.md#opening-book-included) presents the opening book that comes with Nibbler-NG, and the box that offers it on the first start. The details:
+
+* **Where.** `books/gnuchess/book.bin`, in the folder of the application: `resources/app`, next to `nibbler-ng.exe` on Windows and next to `nibbler-ng` on Linux (`/opt/nibbler-ng/resources/app` with `install.sh`), and `Nibbler-NG.app/Contents/Resources/app` on macOS. In this repository, `files/src/books/gnuchess/` also holds a `README.md` on its provenance.
+* **First start.** Nibbler-NG offers the book when it finds no `config.json` in the settings folder as it starts, and finds `book.bin`. The box comes after the boxes of the node limits of the engines included. If you close one of those with Escape, the box of the book does not show either. Use this book loads the book, ticks Play > Reload book at startup and writes `config.json` at once.
+* **Settings.** The last book loaded is kept in `config.json` under `book_type` and `book_path`: `polyglot` or `pgn` with the path of the file, or `bundled` with an empty path for the book included. At startup, with Play > Reload book at startup, `bundled` loads the `book.bin` of the running installation. If that file is missing, Nibbler-NG says so in red, as for a book that has been moved, and stops trying.
+* **Licence.** Public domain. The `copyright` file of the Debian package says: "This opening book is in the public domain." Stuart Cracraft and Simon Waters put it together and cleaned it up, from "FREE game collections" of the University of Pittsburgh chess server which, in the words of Stuart Cracraft, "are NOT copyrighted and are PUBLIC".
+* **Provenance.** The file is the `book.bin` of the package `gnuchess-book` of Debian and Ubuntu, unchanged: its versions 1.02-2.1 and 1.02-2.2 hold the same file. The package compiles it with `gnuchess --addbook` from `book_1.02.pgn.gz`, which the GNU project publishes with its signature on <https://ftp.gnu.org/gnu/chess/>. GNU Chess only takes the games where it knows one of the players, from its list of grandmasters.
+* **Checksum.** 2,885,728 bytes, SHA256 `4b59fd532267a3508f63780c40fd9b91ff13f7f75654abb5c934885ae36ea6a0`. To compare it with that of the package, on Debian or Ubuntu:
+
+```sh
+apt-get download gnuchess-book
+dpkg-deb --fsys-tarfile gnuchess-book_*.deb | tar -xO ./usr/share/games/gnuchess/book.bin | sha256sum
+```
 
 ## Installation scripts
 

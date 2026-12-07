@@ -19,6 +19,7 @@ function NewHub() {
 	hub.engine_choices = [];							// Made by show_fast_engine_chooser() when needed.
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
+	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
 	hub.fullbox_web_link = null;						// Web link which can be clicked on in the config editor.
 	hub.pgn_choices_start = 0;							// Where we are in the PGN Chooser screen.
@@ -1839,7 +1840,7 @@ let hub_props = {
 		this.send_ack_book();
 	},
 
-	load_polyglot_book: function(filename) {
+	load_polyglot_book: function(filename, bundled = false) {		// Fork: bundled, the book that comes with Nibbler-NG
 
 		if (!config.ignore_filesize_limits && FileExceedsGigabyte(filename, 2)) {
 			alert(messages.file_too_big);
@@ -1864,12 +1865,15 @@ let hub_props = {
 			if (!err) {
 				if (BookSortedTest(data)) {
 					this.book = data;
-					config.book_path = filename;
-					config.book_type = "polyglot";
+					config.book_path = bundled ? "" : filename;			// Fork: the bundled book is found again by its type, not by its path
+					config.book_type = bundled ? "bundled" : "polyglot";
 					this.err_receive(`Loaded Polyglot book: <span class="blue">${SafeStringHTML(filename)}</span>`);
 					this.explorer_objects_cache = null;
 					this.send_ack_book();
 					this.set_special_message(`Finished loading book (moves: ${Math.floor(data.length / 16)})`, "green");
+					if (bundled) {
+						this.save_config();								// Fork: written at once, like the answers of the first start
+					}
 				} else {
 					alert(messages.bad_bin_book);
 				}
@@ -1879,6 +1883,17 @@ let hub_props = {
 		});
 
 		this.loaders.push(loader);
+	},
+
+	load_bundled_book: function() {			// Fork: Play > Use the bundled book, and the box of the first start (see bundled_book_path).
+
+		if (!fs.existsSync(bundled_book_path)) {
+			alert(`Book file not found: ${bundled_book_path}`);
+			this.send_ack_book();
+			return;
+		}
+
+		this.load_polyglot_book(bundled_book_path, true);
 	},
 
 	load_pgn_book: function(filename) {
@@ -1929,6 +1944,16 @@ let hub_props = {
 			return;
 		}
 
+		if (config.book_type === "bundled") {			// Fork: the book that comes with Nibbler-NG, wherever it is installed now
+			if (fs.existsSync(bundled_book_path)) {
+				this.load_bundled_book();
+			} else {
+				this.err_receive(`<span class="red">Book file not found, it will not be reloaded again: ${SafeStringHTML(bundled_book_path)}</span>`);
+				config.book_type = "";
+			}
+			return;
+		}
+
 		if (typeof config.book_path !== "string" || config.book_path === "") {
 			return;
 		}
@@ -1951,8 +1976,16 @@ let hub_props = {
 		let msg = false;
 		if (this.book) {
 			msg = this.book instanceof Buffer ? "polyglot" : "pgn";
+			if (config.book_type === "bundled") {			// Fork: Play > Use the bundled book is checked instead
+				msg = "bundled";
+			}
 		}
 		ipcRenderer.send("ack_book", msg);
+	},
+
+	set_book_reload_at_startup: function(val) {		// Fork: Play > Reload book at startup, set by the box of the bundled book
+		config.book_reload_at_startup = val ? true : false;
+		ipcRenderer.send("ack_book_reload_at_startup", config.book_reload_at_startup);
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -2751,6 +2784,24 @@ let hub_props = {
 			}
 			return;
 		}
+
+		// Fork: the box of the bundled book (first start)...
+
+		if (EventPathString(event, "bundled_book_yes") !== null) {
+			if (event.button !== 2) {
+				this.hide_fullbox();
+				this.set_book_reload_at_startup(true);
+				this.load_bundled_book();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "bundled_book_no") !== null) {
+			if (event.button !== 2) {
+				this.hide_fullbox();
+			}
+			return;
+		}
 	},
 
 	promotiontable_click: function(event) {
@@ -3492,7 +3543,7 @@ let hub_props = {
 		// Fork: on the first start, the node limit of the engines that came with Nibbler and are not running is asked in
 		// turn, one box per engine (see start_bundled_engine()). A click in a box shows the next one; closing a box
 		// without a click ends the sequence (see hide_fullbox()). The entry is made when its box shows, as engine_start()
-		// does for a new engine, so that closing the box keeps 1, as the box says.
+		// does for a new engine, so that closing the box keeps 1, as the box says. The box of the bundled book comes last.
 
 		while (this.node_limit_queue.length > 0) {
 			let filepath = this.node_limit_queue.shift();
@@ -3504,7 +3555,39 @@ let hub_props = {
 			}
 		}
 
+		if (this.bundled_book_question) {
+			this.show_bundled_book_box();
+			return;
+		}
+
 		this.hide_fullbox();
+	},
+
+	show_bundled_book_box: function() {
+
+		// Fork: the last box of the first start, after the node limit boxes, if any (see show_next_node_limit_chooser() and
+		// 99_start.js): whether to use the opening book that comes with Nibbler-NG. Yes loads it and checks Play > Reload book
+		// at startup. No, or closing the box (Escape), leaves Nibbler-NG without a book. Play > Use the bundled book loads it
+		// at any time. Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+
+		this.bundled_book_question = false;
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Opening book</div>`);
+
+		divs.push(`<div class="infoline">Nibbler-NG comes with the opening book of GNU Chess, in the public domain.<br>` +
+				  `When the engine plays (Play > Play this colour, Play > Start self-play), it plays the moves<br>` +
+				  `of the book first, up to Play > Book depth limit. Display > Book frequency arrows shows them.</div>`);
+
+		divs.push(`<div class="infoline">Use it? It will then be loaded at each start (Play > Reload book at startup).<br>` +
+				  `You can change this at any time in the Play menu.</div>`);
+
+		divs.push(`<div class="enginechooser" id="bundled_book_yes">Use this book</div>`);
+		divs.push(`<div class="enginechooser" id="bundled_book_no">No book</div>`);
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -3539,6 +3622,7 @@ let hub_props = {
 		this.fullbox_config_item = null;
 		this.fullbox_web_link = null;
 		this.node_limit_queue = [];				// Fork: closing a box ends the node limit boxes of the first start
+		this.bundled_book_question = false;		// Fork: and the box of the bundled book that follows them
 		this.lichess_games_type = null;
 		fullbox.style.display = "none";
 	},

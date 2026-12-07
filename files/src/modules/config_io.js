@@ -146,7 +146,7 @@ exports.defaults = {
 	"book_depth": 10,
 	"book_reload_at_startup": false,
 	"book_path": "",		// Last successfully loaded book, used by book_reload_at_startup.
-	"book_type": "",		// Either "polyglot" or "pgn".
+	"book_type": "",		// Either "polyglot", "pgn" or (fork) "bundled", the book that comes with Nibbler-NG, then found again by its type.
 
 	"save_enabled": false,
 	"override_piece_directory": null,
