@@ -347,7 +347,7 @@ Le script a besoin de `git`, `curl`, `sha256sum`, `python3`, `zip`, de GNU `tar`
 
 ## Lancer depuis les sources
 
-Pour lancer Nibbler-NG directement depuis les sources, installez Electron 45.6.1 (par exemple `npm install -g electron@45.6.1`), puis lancez `electron .` dans `files/src`. Nibbler-NG n'a alors pas de dossier `engines`, mais il a le livre d'ouverture, qui fait partie des sources. Il utilise le même dossier de réglages qu'un Nibbler-NG installé : sous Linux, donnez à `XDG_CONFIG_HOME` un autre dossier pour les séparer. En root, Chromium demande aussi `--no-sandbox`.
+Pour lancer Nibbler-NG directement depuis les sources, installez Electron 45.6.1 (par exemple `npm install -g electron@45.6.1`), puis lancez `electron .` dans `files/src`. Nibbler-NG n'a alors pas de dossier `engines`, mais il a le livre d'ouverture, qui fait partie des sources. Il utilise le même dossier de réglages qu'un Nibbler-NG installé : sous Linux, donnez à `XDG_CONFIG_HOME` un autre dossier pour les séparer. En root, Chromium demande aussi `--no-sandbox`. Lancé de cette façon, et seulement ainsi, Nibbler-NG contrôle ses traductions au démarrage et écrit dans le terminal, pour chaque langue, les entrées que le français a et qui manquent à cette langue (`Español missing: Coordinates`, par exemple). Les entrées que Nibbler-NG ajoute aux menus ne sont traduites qu'en français : chaque autre langue les liste donc.
 
 ## Essayer une modification
 

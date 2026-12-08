@@ -347,7 +347,7 @@ The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar` and `gz
 
 ## Running from the sources
 
-To run Nibbler-NG straight from the sources, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`. Nibbler-NG then has no `engines` folder, but it has the opening book, which is part of the sources. It uses the same settings folder as an installed Nibbler-NG: on Linux, set `XDG_CONFIG_HOME` to another folder to keep them apart. As root, Chromium also needs `--no-sandbox`.
+To run Nibbler-NG straight from the sources, install Electron 45.6.1 (for instance `npm install -g electron@45.6.1`), then run `electron .` in `files/src`. Nibbler-NG then has no `engines` folder, but it has the opening book, which is part of the sources. It uses the same settings folder as an installed Nibbler-NG: on Linux, set `XDG_CONFIG_HOME` to another folder to keep them apart. As root, Chromium also needs `--no-sandbox`. Only when it is started this way, Nibbler-NG checks its translations at startup and writes in the terminal, for each language, the entries that French has and that language lacks (`Español missing: Coordinates`, for instance). The entries that Nibbler-NG adds to the menus are translated into French only, so each other language lists them.
 
 ## Testing a change
 

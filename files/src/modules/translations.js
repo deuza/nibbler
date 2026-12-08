@@ -3756,7 +3756,9 @@ function checker() {
 	}
 }
 
-checker();
+if (process.defaultApp) {		// Fork: only from the sources (electron .), as the entries of the fork are translated into French only
+	checker();
+}
 
 
 module.exports = translations;
