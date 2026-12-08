@@ -10,7 +10,7 @@ ok() {
 	printf "\033[92m OK %s\033[0m\n" "$1"
 }
 
-WORKDIR="/tmp/nibbler-install"
+WORKDIR="/tmp/nibbler-ng-install"
 VERSION="3.2.0"
 ELECTRON_VERSION="45.6.1"
 
@@ -34,12 +34,13 @@ rm -rf "$WORKDIR"
 mkdir -p "$WORKDIR"
 cd "$WORKDIR"
 
-msg "Downloading nibbler v${VERSION}..."
-curl -# -fL -O "https://github.com/deuza/nibbler/archive/refs/tags/v${VERSION}.zip"
+msg "Downloading nibbler-ng v${VERSION}..."
+curl -# -fL -O "https://github.com/deuza/nibbler-ng/archive/refs/tags/v${VERSION}.zip"
 unzip -q "v${VERSION}.zip"
-NIBBLER="nibbler-${VERSION}"
-[[ -d "$NIBBLER" ]] || { msg "Failed to fetch nibbler..."; exit 1; }
-ok "Fetched nibbler!"
+# The folder of the zip is named after the repository: nibbler-ng-X.Y.Z for the tag vX.Y.Z.
+NIBBLER="nibbler-ng-${VERSION}"
+[[ -d "$NIBBLER" ]] || { msg "Failed to fetch nibbler-ng..."; exit 1; }
+ok "Fetched nibbler-ng!"
 
 msg "Downloading electron v${ELECTRON_VERSION}..."
 ELECTRON_ZIP="electron-v${ELECTRON_VERSION}-darwin-${ELECTRON_ARCH}.zip"
@@ -57,44 +58,44 @@ unzip -q "../${ELECTRON_ZIP}"
 [[ -d "$WORKDIR/electron/Electron.app" ]] || { msg "Failed to fetch electron..."; exit 1; }
 ok "Fetched electron!"
 
-msg "Assembling Nibbler.app..."
+msg "Assembling Nibbler-NG.app..."
 APP="$WORKDIR/electron/Electron.app"
 APP_ROOT="$APP/Contents/Resources/app"
 
 rm -f "$APP/Contents/Resources/default_app.asar"
 rm -rf "$APP_ROOT"
-cp -R "$WORKDIR/nibbler-${VERSION}/files/src" "$APP_ROOT"
+cp -R "$WORKDIR/$NIBBLER/files/src" "$APP_ROOT"
 
 # No engine comes with the macOS version: this list makes Nibbler start the Lc0 or Stockfish of Homebrew,
 # if one is installed, when no engine has been chosen yet (see files/src/modules/bundled_engines.js).
-ENGINES_JSON="$WORKDIR/nibbler-${VERSION}/files/engines/macos/engines.json"
+ENGINES_JSON="$WORKDIR/$NIBBLER/files/engines/macos/engines.json"
 if [[ -f "$ENGINES_JSON" ]]; then
 	mkdir -p "$APP/Contents/Resources/engines"
 	cp "$ENGINES_JSON" "$APP/Contents/Resources/engines/engines.json"
 fi
 
 PLIST="$APP/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nibbler" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleName Nibbler" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.deuza.nibbler" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nibbler-NG" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleName Nibbler-NG" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.deuza.nibbler-ng" "$PLIST"
 
-mv "$APP" "$WORKDIR/electron/Nibbler.app"
-ok "Built Nibbler.app!"
+mv "$APP" "$WORKDIR/electron/Nibbler-NG.app"
+ok "Built Nibbler-NG.app!"
 
 APP_DIR="$WORKDIR/electron"
-APP="$APP_DIR/Nibbler.app"
+APP="$APP_DIR/Nibbler-NG.app"
 APPS_DIR="$HOME/Applications"
-APPS_APP="$APPS_DIR/Nibbler.app"
+APPS_APP="$APPS_DIR/Nibbler-NG.app"
 
-read -r -p "Move Nibbler.app to ~/Applications and overwrite any existing copy? [Y/n] " MOVE_APP
+read -r -p "Move Nibbler-NG.app to ~/Applications and overwrite any existing copy? [Y/n] " MOVE_APP
 
 msg "Nice, here you go!"
 if [[ -z "$MOVE_APP" || "$MOVE_APP" =~ ^[Yy]$ ]]; then
-	msg "Installing Nibbler.app to ~/Applications..."
+	msg "Installing Nibbler-NG.app to ~/Applications..."
 	mkdir -p "$APPS_DIR"
 	rm -rf "$APPS_APP"
 	mv "$APP" "$APPS_DIR/"
-	ok "Installed Nibbler.app to ${APPS_APP}!"
+	ok "Installed Nibbler-NG.app to ${APPS_APP}!"
 	open -R "$APPS_APP"
 else
 	open "$APP_DIR"

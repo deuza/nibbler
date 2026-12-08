@@ -1,9 +1,9 @@
 [Desktop Entry]
 Categories=Game;BoardGame;
-Comment=Nibbler is a real-time analysis GUI for Leela Chess Zero (Lc0).
-Exec=nibbler
+Comment=Nibbler-NG is a real-time analysis GUI for Leela Chess Zero (Lc0).
+Exec=nibbler-ng
 GenericName=Chess Analysis GUI
-Icon=nibbler
-Name=Nibbler
+Icon=nibbler-ng
+Name=Nibbler-NG
 Terminal=false
 Type=Application

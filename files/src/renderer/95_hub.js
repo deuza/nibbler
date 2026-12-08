@@ -2928,7 +2928,7 @@ let hub_props = {
 	},
 
 	send_title: function() {
-		let title = "Nibbler";
+		let title = "Nibbler-NG";
 		let root = this.tree.root;
 		if (root.tags && root.tags.White && root.tags.White !== "White" && root.tags.Black && root.tags.Black !== "Black") {
 			title += `: ${root.tags.White} - ${root.tags.Black}`;

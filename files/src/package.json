@@ -1,12 +1,16 @@
 {
-	"name": "Nibbler",
+	"name": "nibbler-ng",
+	"productName": "Nibbler-NG",
 	"version": "3.2.0",
-	"author": "Rooklift",
+	"author": "DeuZa <github@deuza.net>",
+	"contributors": [
+		"Rooklift"
+	],
 	"description": "Leela Chess Zero (Lc0) interface",
 	"license": "GPL-3.0",
 	"main": "main.js",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/deuza/nibbler"
+		"url": "https://github.com/deuza/nibbler-ng"
 	}
 }

@@ -5,7 +5,7 @@ zips = {
 	"linux": "scripts/electron_zipped/electron-v45.6.1-linux-x64.zip",
 }
 
-# To build Nibbler: (for info see https://electronjs.org/docs/tutorial/application-distribution)
+# To build Nibbler-NG: (for info see https://electronjs.org/docs/tutorial/application-distribution)
 #
 # Obtain the appropriate Electron asset named above, from https://github.com/electron/electron/releases
 # Create a folder at scripts/electron_zipped and place the Electron asset in it
@@ -28,7 +28,7 @@ for key, value in zips.items():
 		continue
 
 	# make build directory
-	build_dir = "scripts/dist/nibbler-{}-{}".format(version, key)
+	build_dir = "scripts/dist/nibbler-ng-{}-{}".format(version, key)
 	os.makedirs(build_dir)
 
 	# copy files
@@ -50,10 +50,10 @@ for key, value in zips.items():
 
 	# rename executable
 	if os.path.exists(os.path.join(build_dir, "electron.exe")):
-		os.rename(os.path.join(build_dir, "electron.exe"), os.path.join(build_dir, "nibbler.exe"))
+		os.rename(os.path.join(build_dir, "electron.exe"), os.path.join(build_dir, "nibbler-ng.exe"))
 	if os.path.exists(os.path.join(build_dir, "electron")):
-		os.rename(os.path.join(build_dir, "electron"), os.path.join(build_dir, "nibbler"))
+		os.rename(os.path.join(build_dir, "electron"), os.path.join(build_dir, "nibbler-ng"))
 
 	# rename the Windows Error Reporting helper too: Electron looks for it as <executable name>_wer.dll
 	if os.path.exists(os.path.join(build_dir, "electron_wer.dll")):
-		os.rename(os.path.join(build_dir, "electron_wer.dll"), os.path.join(build_dir, "nibbler_wer.dll"))
+		os.rename(os.path.join(build_dir, "electron_wer.dll"), os.path.join(build_dir, "nibbler-ng_wer.dll"))
