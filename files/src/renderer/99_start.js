@@ -1,5 +1,10 @@
 "use strict";
 
+// Fork: a start without a config.json is a first start. It ends with a box that offers the opening book that comes with
+// Nibbler-NG, after the node limit boxes of the engines that come with it, if any (see show_bundled_book_box()).
+
+let first_start = !fs.existsSync(config_io.filepath);
+
 // Upon first run, hopefully the prefs directory exists by now
 // (I think the main process makes it...)
 
@@ -12,6 +17,8 @@ Log("===========================================================================
 Log(`Nibbler startup at ${new Date().toUTCString()}`);
 
 let hub = NewHub();
+
+hub.bundled_book_question = first_start && !config.book_path && fs.existsSync(bundled_book_path);
 
 if (!config.path && bundled_engines.list().length > 0) {
 	hub.start_bundled_engine();				// Fork: no engine chosen yet, so start one that came with Nibbler.
@@ -33,6 +40,10 @@ if (load_err1) {
 }
 
 hub.reload_book_at_startup();		// After engine_start(), which clears the error log.
+
+if (hub.bundled_book_question && fullbox.style.display !== "block") {		// Fork: no node limit box shows, so the book box now
+	hub.show_bundled_book_box();
+}
 
 fenbox.value = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 

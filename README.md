@@ -30,6 +30,7 @@ Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, wi
 * **menus entirely in French**, the entries of Nibbler-NG included
 * two **fixes to the PGN export**
 * **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler-NG can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed
+* an **opening book included**, that of GNU Chess, offered on the first start
 * two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface
 * **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key
 
@@ -37,7 +38,7 @@ Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, wi
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its technical details (the settings files and how to copy those of Nibbler, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines included, the installation scripts, verifying a release, building one, running from the sources) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its technical details (the settings files and how to copy those of Nibbler, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines and the opening book included, the installation scripts, verifying a release, building one, running from the sources) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Installation
 
@@ -65,8 +66,9 @@ The menu names below are those of the English menus, which are the default.
 
 1. **Choose an engine.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, and Engine > Choose known engine... lists the others (see "Engines included"). To add another engine: Engine > Choose engine..., then select the executable of Lc0, Stockfish or any other UCI engine. Nibbler-NG remembers it in `engines.json`. For Lc0, choose the network in Engine > Weights, unless Lc0 already finds one by itself.
 2. **Choose a node limit.** Nibbler-NG asks for it the first time it starts an engine, and on the first start for each of the engines it comes with, one box per engine: Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
-3. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game; Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing.
-4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Games can also come straight from Lichess: see "Lichess".
+3. **Use the opening book, or not.** On the first start, after the node limits, Nibbler-NG offers the opening book it comes with (see "Opening book included"). Use this book loads it now and at each start. No book leaves it aside, and Play > Use the bundled book loads it later.
+4. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game. Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing.
+5. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Games can also come straight from Lichess: see "Lichess".
 
 ### What Nibbler-NG can do
 
@@ -76,7 +78,7 @@ The menu names below are those of the English menus, which are the default.
 * **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line; Auto-evaluate line, backwards (Shift+F12) goes the other way. The search limit it uses is set in Engine > Limit - auto-eval / play.
 * **Playing.** Play > Play this colour (F9) makes the engine play the side that is to move in the current position, and you play the other side; Play > Start self-play (F11) lets the engine play both sides.
 * **Games.** PGN files, PGN or FEN from the clipboard, variations, Chess960 (if the engine supports it), and File > Write PGN to clipboard (Ctrl/Cmd+K) to copy the game as PGN.
-* **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once); Play > Use Polyglot book... and Play > Use PGN book..., with the arrows of Display > Book frequency arrows.
+* **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). Play > Use the bundled book, Play > Use Polyglot book... and Play > Use PGN book..., with the arrows of Display > Book frequency arrows.
 * **Online data.** Display > Online API: ChessDB.cn evaluations and the Lichess opening explorer. See "Lichess" for the second one.
 * **Languages.** The Language menu changes the language of the menus, after a restart of Nibbler-NG. In French, all the menus are translated, including the entries added by Nibbler-NG; in the other languages, those entries stay in English.
 
@@ -101,7 +103,7 @@ Each one is a menu checkbox, and your choice is kept: you can switch it on or of
 | Board coordinates | Display > Coordinates | on |
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
 | Check for a new version | File > Check for a new version at startup | on |
-| Opening book reloaded at startup | Play > Reload book at startup | off |
+| Opening book reloaded at startup | Play > Reload book at startup | off, on if you accept the book included on the first start |
 | Lichess games, studies and puzzles | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
 
 ### Evaluation bar
@@ -122,7 +124,7 @@ With this option, each saved move keeps its evaluation in the PGN file, as a `[%
 
 ### Opening book reloaded at startup
 
-Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. Book loads are now written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
+Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. If you accept the book included on the first start, this option is switched on with it. Book loads are now written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
 
 ![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
 
@@ -208,6 +210,17 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 * **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine, as the official Nibbler does.
 * **More details**, on the first start, the `engines` folder, updates, Homebrew, licences and sources, and provenance: [Engines included](TECHNICAL.md#engines-included) in TECHNICAL.md.
 
+## Opening book included
+
+Nibbler-NG comes with the opening book of [GNU Chess](https://www.gnu.org/software/chess/), a Polyglot book in the public domain. On the first start, after the node limits of the engines, a box offers it. Use this book loads it at once and switches on Play > Reload book at startup, so that it comes back at each start. No book, or Escape, leaves it aside.
+
+* **What it is for.** A book is used when the engine plays. With Play > Play this colour (F9) or Play > Start self-play (F11), as long as the position is in the book, the engine plays one of its moves, drawn at random according to their weights in the book, up to Play > Book depth limit (10 moves by default), then it searches as usual. Display > Book frequency arrows draws the moves of the book instead of those of the engine. The analysis does not use the book.
+* **What it holds.** 149,694 positions and 180,358 moves, from games where one of the players is on the list of grandmasters of GNU Chess. In the starting position, 1. e4 and 1. d4 come first, then 1. Nf3 and 1. c4.
+* **Later.** Play > Use the bundled book loads it at any time, and a second click on that entry, or Play > Unload book / abort load, unloads it. Play > Reload book at startup decides whether it comes back at the next start. A book loaded with Play > Use Polyglot book... or Play > Use PGN book... takes its place.
+* **Settings copied from Nibbler.** The box only shows on the first start, when Nibbler-NG finds no `config.json`. If you copied the settings of Nibbler before, use Play > Use the bundled book.
+* **A new installation.** Nibbler-NG remembers that you use the book included, not where its file is, so it finds it again in the folder of a new installation.
+* **More details**, on the file, its provenance and how to check it: [Opening book included](TECHNICAL.md#opening-book-included) in TECHNICAL.md.
+
 ## Credits
 
 Questions, bug reports and suggestions: <github@deuza.net>.
@@ -215,6 +228,8 @@ Questions, bug reports and suggestions: <github@deuza.net>.
 Nibbler was created by [rooklift](https://github.com/rooklift/nibbler) and is released under the GPL-3.0 licence, like Nibbler-NG. The additions of Nibbler-NG are by DeuZa.
 
 The engines that come with Nibbler-NG are the work of their own projects, under their own licences (see [Engines included](TECHNICAL.md#engines-included)): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
+
+The opening book that comes with Nibbler-NG is that of GNU Chess, put together by Stuart Cracraft and Simon Waters, in the public domain (see [Opening book included](TECHNICAL.md#opening-book-included)).
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 

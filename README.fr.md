@@ -30,6 +30,7 @@ Nibbler-NG est un fork du Nibbler officiel, sous la même licence GPL-3.0, avec 
 * des **menus entièrement en français**, entrées de Nibbler-NG comprises
 * deux **corrections de l'export PGN**
 * des **moteurs fournis** : Lc0 et Stockfish dans l'archive Windows, Stockfish dans l'archive Linux, pour que Nibbler-NG puisse analyser dès le premier lancement ; sous macOS, les Lc0 et Stockfish de Homebrew, s'ils sont installés
+* un **livre d'ouverture fourni**, celui de GNU Chess, proposé au premier lancement
 * deux **réglages par défaut plus sûrs** : un nouveau moteur ne lance plus de recherche sans fin, et une nouvelle installation démarre sans accélération matérielle pour l'interface
 * des **versions vérifiables** : archives construites de façon reproductible, avec des sommes de contrôle signées par la clé OpenPGP du mainteneur
 
@@ -37,7 +38,7 @@ Nibbler-NG est un fork du Nibbler officiel, sous la même licence GPL-3.0, avec 
 
 *Stockfish 16 analyse la partie de l'Opéra (Morphy, Paris 1858) après 9...b5, avec la barre d'évaluation et les coordonnées activées. Le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages et copie de ceux de Nibbler, Electron, ce qui sort de votre machine, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, moteurs fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages et copie de ceux de Nibbler, Electron, ce qui sort de votre machine, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, moteurs et livre d'ouverture fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
 ## Installation
 
@@ -65,8 +66,9 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 1. **Choisir un moteur.** Au premier lancement, Nibbler-NG démarre l'un des moteurs qu'il fournit, ou sous macOS un moteur de Homebrew, et Moteur > Choisir moteur connu... affiche les autres (voir "Moteurs fournis"). Pour ajouter un autre moteur : Moteur > Choisir moteur..., puis sélectionnez l'exécutable de Lc0, de Stockfish ou de tout autre moteur UCI. Nibbler-NG le mémorise dans `engines.json`. Pour Lc0, choisissez le réseau dans Moteur > Poids, sauf si Lc0 en trouve déjà un de lui-même.
 2. **Choisir une limite de nœuds.** Nibbler-NG la demande la première fois qu'il démarre un moteur, et, au premier lancement, pour chacun des moteurs qu'il fournit, une boîte par moteur : Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Moteur > Limite - normal.
-3. **Analyser.** Analyse > Démarrer (Ctrl/Cmd+G) lance l'analyse, qui vous suit quand vous parcourez la partie ; Analyse > Arrêter (Ctrl/Cmd+H) l'arrête. Analyse > Démarrer et verrouiller le moteur (Ctrl/Cmd+Shift+G) garde le moteur sur la position qu'il analyse.
-4. **Charger une partie.** Fichier > Ouvrir PGN... (Ctrl/Cmd+O), ou déposez un fichier PGN sur la fenêtre, ou copiez un PGN ou une FEN et utilisez Fichier > Charger FEN / PGN du presse-papiers (Ctrl/Cmd+Shift+V). Les parties peuvent aussi venir directement de Lichess : voir "Lichess".
+3. **Utiliser le livre d'ouverture, ou non.** Au premier lancement, après les limites de nœuds, Nibbler-NG propose le livre d'ouverture qu'il fournit (voir "Livre d'ouverture fourni"). Use this book le charge maintenant et à chaque démarrage. No book le laisse de côté, et Jouer > Utiliser la bibliothèque fournie permet de le charger plus tard.
+4. **Analyser.** Analyse > Démarrer (Ctrl/Cmd+G) lance l'analyse, qui vous suit quand vous parcourez la partie. Analyse > Arrêter (Ctrl/Cmd+H) l'arrête. Analyse > Démarrer et verrouiller le moteur (Ctrl/Cmd+Shift+G) garde le moteur sur la position qu'il analyse.
+5. **Charger une partie.** Fichier > Ouvrir PGN... (Ctrl/Cmd+O), ou déposez un fichier PGN sur la fenêtre, ou copiez un PGN ou une FEN et utilisez Fichier > Charger FEN / PGN du presse-papiers (Ctrl/Cmd+Shift+V). Les parties peuvent aussi venir directement de Lichess : voir "Lichess".
 
 ### Ce que Nibbler-NG sait faire
 
@@ -76,7 +78,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Analyse automatique.** Analyse > Auto-évaluer la ligne (F12) évalue la position en cours, passe à la suivante, et ainsi de suite jusqu'à la fin de la ligne ; Auto-évaluer la ligne, en arrière (Shift+F12) fait le chemin inverse. La limite de recherche utilisée se règle dans Moteur > Limite - auto-éval / jeu.
 * **Jouer.** Jouer > Jouer cette couleur (F9) fait jouer au moteur le camp qui a le trait dans la position en cours, et vous jouez l'autre ; Jouer > Démarrer auto-jeu (F11) laisse le moteur jouer les deux camps.
 * **Parties.** Fichiers PGN, PGN ou FEN du presse-papiers, variantes, Chess960 (si le moteur le gère), et Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) pour copier la partie au format PGN.
-* **Tables de finales et livres.** Moteur > Choisir chemin Syzygy... (plusieurs dossiers peuvent être sélectionnés à la fois) ; Jouer > Utiliser bibliothèque Polyglot... et Jouer > Utiliser bibliothèque PGN..., avec les flèches d'Affichage > Flèches fréquence bibliothèque.
+* **Tables de finales et livres.** Moteur > Choisir chemin Syzygy... (plusieurs dossiers peuvent être sélectionnés à la fois). Jouer > Utiliser la bibliothèque fournie, Jouer > Utiliser bibliothèque Polyglot... et Jouer > Utiliser bibliothèque PGN..., avec les flèches d'Affichage > Flèches fréquence bibliothèque.
 * **Données en ligne.** Affichage > API en ligne : évaluations de ChessDB.cn et explorateur d'ouvertures de Lichess. Voir "Lichess" pour ce dernier.
 * **Langues.** Le menu Langue (Language en anglais) change la langue des menus, après un redémarrage de Nibbler-NG. En français, tous les menus sont traduits, y compris les entrées ajoutées par Nibbler-NG ; dans les autres langues, ces entrées restent en anglais.
 
@@ -101,7 +103,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | Coordonnées | Affichage > Coordonnées | activées |
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | activé |
 | Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | activée |
-| Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé |
+| Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivé, activé si vous acceptez le livre fourni au premier lancement |
 | Parties, études et problèmes Lichess | Fichier > Charger mes parties Lichess, Fichier > Charger une partie Lichess du presse-papiers | commandes (la première a besoin d'un jeton d'API Lichess) |
 
 ### Barre d'évaluation
@@ -122,7 +124,7 @@ Avec cette option, chaque coup enregistré garde son évaluation dans le fichier
 
 ### Livre d'ouverture rechargé au démarrage
 
-Nibbler-NG oublie le livre d'ouverture à chaque fermeture. Avec cette option, le dernier livre chargé avec succès, Polyglot ou PGN, est rechargé au démarrage. Les chargements de livre sont désormais inscrits dans le journal, et si le fichier a été déplacé ou supprimé, Nibbler-NG l'indique en rouge et cesse de le chercher.
+Nibbler-NG oublie le livre d'ouverture à chaque fermeture. Avec cette option, le dernier livre chargé avec succès, Polyglot ou PGN, est rechargé au démarrage. Si vous acceptez le livre fourni au premier lancement, cette option est activée avec lui. Les chargements de livre sont désormais inscrits dans le journal, et si le fichier a été déplacé ou supprimé, Nibbler-NG l'indique en rouge et cesse de le chercher.
 
 ![Messages du journal quand le livre est rechargé, puis quand le fichier a disparu](files/misc/screenshots/fork-book-reload.png)
 
@@ -208,6 +210,17 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puiss
 * **macOS.** Aucun moteur n'est fourni avec la version macOS. Si [Homebrew](https://brew.sh/) a installé Lc0 ou Stockfish (`brew install lc0 stockfish`), Nibbler-NG le démarre au premier lancement, Lc0 d'abord, et affiche les deux dans Moteur > Choisir moteur connu... Sans eux, Nibbler-NG démarre sans moteur, comme le Nibbler officiel.
 * **Plus de détails**, sur le premier lancement, le dossier `engines`, les mises à jour, Homebrew, les licences et les sources, et la provenance : [Moteurs fournis](TECHNICAL.fr.md#moteurs-fournis) dans TECHNICAL.fr.md.
 
+## Livre d'ouverture fourni
+
+Nibbler-NG est fourni avec le livre d'ouverture de [GNU Chess](https://www.gnu.org/software/chess/), un livre Polyglot dans le domaine public. Au premier lancement, après les limites de nœuds des moteurs, une boîte vous le propose. Use this book le charge aussitôt et active Jouer > Recharger la bibliothèque au démarrage, pour qu'il revienne à chaque démarrage. No book, ou Échap, le laisse de côté.
+
+* **À quoi il sert.** Un livre sert quand le moteur joue. Avec Jouer > Jouer cette couleur (F9) ou Jouer > Démarrer auto-jeu (F11), tant que la position est dans le livre, le moteur joue l'un de ses coups, tiré au hasard selon leurs poids dans le livre, jusqu'à Jouer > Limite profondeur bibliothèque (10 coups par défaut), puis il cherche comme d'habitude. Affichage > Flèches fréquence bibliothèque trace les coups du livre à la place de ceux du moteur. L'analyse n'utilise pas le livre.
+* **Ce qu'il contient.** 149 694 positions et 180 358 coups, tirés de parties dont l'un des joueurs figure sur la liste de grands maîtres de GNU Chess. Dans la position de départ, 1. e4 et 1. d4 viennent en tête, puis 1. Cf3 et 1. c4.
+* **Plus tard.** Jouer > Utiliser la bibliothèque fournie le charge à tout moment, et un second clic sur cette entrée, ou Jouer > Décharger biblio / annuler chargement, le décharge. Jouer > Recharger la bibliothèque au démarrage décide s'il revient au démarrage suivant. Un livre chargé avec Jouer > Utiliser bibliothèque Polyglot... ou Jouer > Utiliser bibliothèque PGN... prend sa place.
+* **Réglages copiés de Nibbler.** La boîte ne s'affiche qu'au premier lancement, quand Nibbler-NG ne trouve pas de `config.json`. Si vous avez copié les réglages de Nibbler auparavant, utilisez Jouer > Utiliser la bibliothèque fournie.
+* **Une nouvelle installation.** Nibbler-NG retient que vous utilisez le livre fourni, pas l'emplacement de son fichier : il le retrouve donc dans le dossier d'une nouvelle installation.
+* **Plus de détails**, sur le fichier, sa provenance et sa vérification : [Livre d'ouverture fourni](TECHNICAL.fr.md#livre-douverture-fourni) dans TECHNICAL.fr.md.
+
 ## Crédits
 
 Questions, signalements de bogues et suggestions : <github@deuza.net>.
@@ -215,6 +228,8 @@ Questions, signalements de bogues et suggestions : <github@deuza.net>.
 Nibbler a été créé par [rooklift](https://github.com/rooklift/nibbler) et est publié sous licence GPL-3.0, tout comme Nibbler-NG. Les ajouts de Nibbler-NG sont de DeuZa.
 
 Les moteurs fournis avec Nibbler-NG sont l'œuvre de leurs propres projets, sous leurs propres licences (voir [Moteurs fournis](TECHNICAL.fr.md#moteurs-fournis)) : Lc0 par le projet Leela Chess Zero, Stockfish par les développeurs de Stockfish.
+
+Le livre d'ouverture fourni avec Nibbler-NG est celui de GNU Chess, constitué par Stuart Cracraft et Simon Waters, dans le domaine public (voir [Livre d'ouverture fourni](TECHNICAL.fr.md#livre-douverture-fourni)).
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 

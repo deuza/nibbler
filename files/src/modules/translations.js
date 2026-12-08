@@ -202,6 +202,7 @@ let translations = {
 			"Start self-play": "Démarrer auto-jeu",
 			"Use Polyglot book...": "Utiliser bibliothèque Polyglot...",
 			"Use PGN book...": "Utiliser bibliothèque PGN...",
+			"Use the bundled book": "Utiliser la bibliothèque fournie",
 			"Unload book / abort load": "Décharger biblio / annuler chargement",
 			"Reload book at startup": "Recharger la bibliothèque au démarrage",
 			"Book depth limit": "Limite profondeur bibliothèque",

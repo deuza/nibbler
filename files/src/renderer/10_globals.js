@@ -49,6 +49,11 @@ const stringify = require("./modules/stringify");
 const translate = require("./modules/translate");
 const util = require("util");
 
+// Fork: the opening book that comes with Nibbler-NG (see books/gnuchess/README.md). It is inside the folder of the application,
+// so it moves with each new installation: once loaded, it is remembered as the book type "bundled", not by its path.
+
+const bundled_book_path = path.join(__dirname, "books", "gnuchess", "book.bin");
+
 // From v44 electron.clipboard is no longer available in the renderer process. We only used it for
 // writeText(). Now it's no longer used; we'll just send text to the main process and let it do it.
 

@@ -214,6 +214,11 @@ function startup() {
 	electron.ipcMain.on("ack_book", (event, msg) => {
 		set_one_check(msg === "polyglot", "Play", "Use Polyglot book...");
 		set_one_check(msg === "pgn", "Play", "Use PGN book...");
+		set_one_check(msg === "bundled", "Play", "Use the bundled book");			// Fork
+	});
+
+	electron.ipcMain.on("ack_book_reload_at_startup", (event, msg) => {		// Fork: set by the box of the bundled book
+		set_one_check(msg ? true : false, "Play", "Reload book at startup");
 	});
 
 	electron.ipcMain.on("ack_node_limit", (event, msg) => {
@@ -4160,6 +4165,15 @@ function menu_build() {
 						} else {
 							win.webContents.send("call", "send_ack_book");		// Force an ack IPC to fix our menu check state.
 						}
+					}
+				},
+				{
+					label: translate.t("Use the bundled book"),		// Fork: the opening book that comes with Nibbler-NG
+					type: "checkbox",
+					checked: false,
+					click: () => {
+						win.webContents.send("call", "toggle_bundled_book");		// A click while it is in use unloads it.
+						// Will receive an ack IPC which sets menu checks.
 					}
 				},
 				{
