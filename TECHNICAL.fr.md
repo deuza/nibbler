@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages, l'Electron avec lequel il est construit, ce qu'il envoie à Lichess et ses messages d'erreur, les corrections de l'export PGN, les moteurs fournis, et comment vérifier ou construire une version. Les libellés de menus sont ceux des menus en anglais.
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs fournis, les scripts d'installation, et comment vérifier ou construire une version. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Fichiers de réglages
 
@@ -14,24 +14,68 @@ Nibbler-NG range ses réglages dans un dossier à lui, qui porte le nom de l'app
 | Linux | `~/.config/Nibbler-NG`, ou `$XDG_CONFIG_HOME/Nibbler-NG` si `XDG_CONFIG_HOME` est définie |
 | macOS | `~/Library/Application Support/Nibbler-NG` |
 
-Dev > Show config.json et Dev > Show engines.json ouvrent ce dossier dans le gestionnaire de fichiers. Il contient :
+Dev > Afficher config.json et Dev > Afficher engines.json ouvrent ce dossier dans le gestionnaire de fichiers. Il contient :
 
 * `config.json` : les réglages des menus et de la fenêtre, jeton d'API Lichess compris. Nibbler-NG le réécrit en entier, avec toutes ses clés, chaque fois qu'il l'enregistre (au plus tard à la fermeture), et donne sa valeur par défaut à une clé absente. Ne le modifiez que lorsque Nibbler-NG est fermé : sinon Nibbler-NG écrase vos modifications.
-* `engines.json` : une entrée par moteur, sous le chemin de son exécutable : ses arguments, ses options UCI et ses limites de nœuds. Dev > Reload engines.json (and restart engine) le relit.
-* `scripts` : les scripts proposés dans Engine > Custom scripts, des commandes UCI brutes à envoyer au moteur (voir Engine > Custom scripts > How to add scripts).
-* les autres fichiers et dossiers appartiennent à Chromium, le moteur de navigateur d'Electron (des caches, par exemple) : ils ne contiennent aucun réglage de Nibbler-NG.
+* `engines.json` : une entrée par moteur, sous le chemin de son exécutable : ses arguments, ses options UCI et ses limites de nœuds. Dev > Recharger engines.json (et redémarrer moteur) le relit. Toute option UCI que le menu Moteur ne propose pas se place dans `options`, dans l'entrée du moteur : Nibbler-NG les envoie au moteur quand il le démarre.
+* `scripts` : les scripts proposés dans Moteur > Scripts personnalisés, des commandes UCI brutes à envoyer au moteur (voir Moteur > Scripts personnalisés > Comment ajouter des scripts).
+* Les autres fichiers et dossiers appartiennent à Chromium, le moteur de navigateur d'Electron (des caches, par exemple) : ils ne contiennent aucun réglage de Nibbler-NG.
 
-Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient donc tels quels (voir [Reprendre vos réglages de Nibbler](README.fr.md#reprendre-vos-réglages-de-nibbler)) ; une clé que le Nibbler officiel ne connaît pas manque à ses fichiers, et prend sa valeur par défaut. Les réglages que Nibbler-NG ajoute, ou dont il change la valeur par défaut :
+Lc0 lit aussi un fichier `lc0.config` placé dans le même dossier que son exécutable, qui contient des options de ligne de commande, une par ligne (`#` commence un commentaire).
+
+Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient donc tels quels (voir [Reprendre les réglages de Nibbler](#reprendre-les-réglages-de-nibbler)) ; une clé que le Nibbler officiel ne connaît pas manque à ses fichiers, et prend sa valeur par défaut. Les réglages que Nibbler-NG ajoute, ou dont il change la valeur par défaut :
 
 | Réglage | Où | Clé de `config.json` | Par défaut |
 | --- | --- | --- | --- |
-| Barre d'évaluation | Display > Evaluation bar | `eval_bar` | `true` |
-| Coordonnées | Display > Coordinates | `coordinates` | `true` |
-| `[%eval]` dans le PGN enregistré, relu à l'ouverture | File > PGN saved statistics > [%eval] (restored on load) | `pgn_eval_command` | `false` |
-| Livre d'ouverture rechargé au démarrage | Play > Reload book at startup | `book_reload_at_startup` | `false` |
-| Pas d'accélération matérielle pour l'interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
+| Barre d'évaluation | Affichage > Barre d'évaluation | `eval_bar` | `true` |
+| Coordonnées | Affichage > Coordonnées | `coordinates` | `true` |
+| `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) | `pgn_eval_command` | `true` |
+| Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | `check_new_version` | `true` |
+| Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | `book_reload_at_startup` | `false` |
+| Pas d'accélération matérielle pour l'interface | Dev > Désactiver accélération matérielle GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
 
-Le jeton d'API Lichess est rangé sous `lichess_token` (voir [Le jeton d'API Lichess](#le-jeton-dapi-lichess)), et le choix de Display > Online API sous `looker_api`.
+Le jeton d'API Lichess est rangé sous `lichess_token` (voir [Le jeton d'API Lichess](#le-jeton-dapi-lichess)), et le choix d'Affichage > API en ligne sous `looker_api`.
+
+### Reprendre les réglages de Nibbler
+
+Nibbler-NG démarre sans les réglages de Nibbler, puisque son dossier de réglages porte un autre nom. Pour garder les vôtres, copiez-les dans le dossier de Nibbler-NG avant de lancer Nibbler-NG pour la première fois :
+
+| Système | Réglages de Nibbler | Réglages de Nibbler-NG |
+| --- | --- | --- |
+| Windows | `%APPDATA%\Nibbler` | `%APPDATA%\Nibbler-NG` |
+| Linux | `~/.config/Nibbler` | `~/.config/Nibbler-NG` |
+| macOS | `~/Library/Application Support/Nibbler` | `~/Library/Application Support/Nibbler-NG` |
+
+Copiez `config.json`, `engines.json` et le dossier `scripts` : ils contiennent tous vos réglages, et leur format n'a pas changé. Les autres fichiers du dossier appartiennent au moteur de navigateur et ne servent pas. Sous Linux, si `XDG_CONFIG_HOME` est définie, les deux dossiers se trouvent dans `$XDG_CONFIG_HOME` au lieu de `~/.config`.
+
+Windows, dans PowerShell :
+
+```powershell
+New-Item -ItemType Directory "$env:APPDATA\Nibbler-NG"
+Copy-Item "$env:APPDATA\Nibbler\config.json", "$env:APPDATA\Nibbler\engines.json" "$env:APPDATA\Nibbler-NG"
+Copy-Item -Recurse "$env:APPDATA\Nibbler\scripts" "$env:APPDATA\Nibbler-NG"
+```
+
+Linux :
+
+```bash
+mkdir -p ~/.config/Nibbler-NG
+cp -R ~/.config/Nibbler/config.json ~/.config/Nibbler/engines.json ~/.config/Nibbler/scripts ~/.config/Nibbler-NG/
+```
+
+macOS :
+
+```bash
+cd ~/Library/Application\ Support
+mkdir -p Nibbler-NG
+cp -R Nibbler/config.json Nibbler/engines.json Nibbler/scripts Nibbler-NG/
+```
+
+À savoir :
+
+* **Si Nibbler-NG a déjà démarré**, il a créé ses propres fichiers : fermez-le, supprimez son dossier, puis copiez les vôtres.
+* **Vos choix restent les vôtres.** Un `config.json` copié garde ses valeurs : si l'accélération matérielle de l'interface était active dans Nibbler, elle le reste. Les réglages que Nibbler ne connaît pas prennent les valeurs par défaut de Nibbler-NG, qui active la barre d'évaluation, les coordonnées, `[%eval]` et la recherche d'une nouvelle version.
+* **Retirer Nibbler.** Nibbler-NG ne touche jamais aux réglages de Nibbler : vous pouvez garder les deux. Pour retirer Nibbler plus tard : sous Windows, supprimez son dossier ; sous Linux, après `install.sh`, `sudo rm -r /opt/nibbler /usr/local/bin/nibbler /usr/local/share/applications/nibbler.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler.png /usr/local/share/icons/hicolor/scalable/apps/nibbler.svg` ; sous macOS, supprimez `~/Applications/Nibbler.app`.
 
 ## Un Electron à jour
 
@@ -50,9 +94,23 @@ Electron 45 demande un système 64 bits (x64 ou arm64), macOS 13 (Ventura) ou pl
 
 Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne une nouvelle version de Nibbler-NG et incrémente le troisième numéro de sa version (4.0.1, 4.0.2, ...) ; une version qui apporte des fonctionnalités incrémente le deuxième (4.1.0). Le premier numéro ne change que si les réglages cessent d'être lus ou si la configuration minimale du système est relevée : la 4.0.0 renomme l'application, et avec elle le dossier de ses réglages (voir [Fichiers de réglages](#fichiers-de-réglages)).
 
+## Ce qui sort de votre machine
+
+| Quand | Hôte | Ce qui est envoyé |
+| --- | --- | --- |
+| Charger mes parties Lichess, les sept types de parties | [`lichess.org`](https://lichess.org) | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées dans [Charger mes parties Lichess](#charger-mes-parties-lichess), sauf pour Favoris et Importées |
+| Charger mes parties Lichess > Études | [`lichess.org`](https://lichess.org) | le jeton et votre nom d'utilisateur |
+| Charger mes parties Lichess > Problèmes | [`lichess.org`](https://lichess.org) | le jeton et le nombre de problèmes que vous avez demandés |
+| Charger une partie Lichess du presse-papiers | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
+| Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), et le jeton s'il est enregistré |
+| Évals ChessDB.cn, une fois choisies | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
+| Recherche d'une nouvelle version, au démarrage | `api.github.com` | rien qui vous concerne : ni le jeton, ni aucun réglage |
+
+Chaque requête porte aussi ce que porte toute requête d'un navigateur, comme votre adresse IP et le user agent d'Electron, qui nomme Nibbler-NG et sa version. L'interface n'a le droit de se connecter qu'aux trois hôtes de Lichess et de ChessDB.cn (politique de sécurité de contenu de la page). La recherche d'une nouvelle version est faite par le processus principal d'Electron, hors de la page, et le code de Nibbler-NG n'ouvre aucune autre connexion.
+
 ## Lichess
 
-Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG utilise Lichess, et comment s'en servir. Ce chapitre donne ce qu'ils conservent et envoient, et les messages d'erreur qu'ils affichent.
+Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG utilise Lichess, et comment s'en servir. Ce chapitre en donne les détails et les messages d'erreur ; ce qu'ils envoient est dans [Ce qui sort de votre machine](#ce-qui-sort-de-votre-machine).
 
 ### Le jeton d'API Lichess
 
@@ -60,28 +118,70 @@ Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG uti
 
 **Le protéger.** Traitez-le comme un mot de passe. Nibbler-NG ne restreint pas les droits de `config.json` : avec l'umask habituel (022), le fichier est créé en mode 644, ce qui permet aux autres comptes d'une machine Linux ou macOS de le lire, sauf si son dossier est protégé. Si d'autres personnes utilisent la machine, faites un `chmod 600` dessus ; Nibbler-NG réécrit le fichier sur place, donc les droits restent. Ne partagez pas `config.json`. Si vous pensez que le jeton a fuité, révoquez-le sur la page de Lichess où vous l'avez créé, <https://lichess.org/account/oauth/token>.
 
-**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Load my Lichess games et avec les requêtes de l'explorateur d'ouvertures, jamais avec Load Lichess game from clipboard, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Load my Lichess games, avec "Lichess rejected the API token.". Corrigez-le dans Set Lichess API token, ou videz-le.
+**Permissions.** Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission. Études demande la permission `study:read` ("Lire les études privées et les diffusions"), Problèmes la permission `puzzle:read` ("Lire l'activité des problèmes"). Le lien de la boîte Définir le jeton API Lichess ouvre `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, la page de Lichess qui crée un jeton, avec le nom Nibbler-NG et ces deux permissions déjà cochées. Quand le jeton n'a pas la permission, Lichess répond HTTP 403 avec `Missing scope` : Nibbler-NG ouvre alors la boîte du jeton, avec ce lien et une explication, au lieu d'un message d'erreur. Lichess ne permet pas d'ajouter une permission à un jeton : créez-en un nouveau, puis supprimez l'ancien.
 
-### Ce qui sort de votre machine
+**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess, ses neuf entrées, et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
 
-| Quand | Hôte | Ce qui est envoyé |
+### Charger mes parties Lichess
+
+| Entrée | Ce que Nibbler-NG demande à Lichess | Ce que Nibbler-NG garde |
 | --- | --- | --- |
-| Load my Lichess games | [`lichess.org`](https://lichess.org) | le jeton, le type et le nombre de parties que vous avez demandés, et le nom de l'ouverture ; aussi votre nom d'utilisateur et les cadences listées dans le [README](README.fr.md#load-my-lichess-games), sauf pour Bookmarked et Imported |
-| Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
-| Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), le jeton s'il est enregistré, et le user agent `Nibbler` |
-| ChessDB.cn evals, une fois choisi | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
+| Toutes | vos dernières parties | toutes |
+| Évaluées | vos dernières parties classées | toutes |
+| Victoires | vos dernières victoires (un filtre que la documentation de l'API de Lichess ne liste pas) | les parties dont le résultat est une victoire pour vous |
+| Défaites | vos dernières défaites (même remarque) | les parties dont le résultat est une défaite pour vous |
+| Nulles | vos dernières parties : Lichess n'a pas de filtre pour les nulles | les nulles seulement, donc moins de parties que demandé |
+| Favoris | les parties que vous avez mises en favori, les plus récemment ajoutées d'abord | toutes |
+| Importées | toutes les parties que vous avez importées sur Lichess, les plus récemment importées d'abord : Lichess n'offre aucune limite | autant que vous en avez demandé |
+| Études | tous les chapitres de toutes vos études, publiques, non listées ou privées, dans l'ordre de Lichess | tous |
+| Problèmes | votre activité de problèmes : les problèmes que vous avez joués, les plus récents d'abord | tous, sauf un problème que Nibbler-NG ne sait pas lire |
 
-Chaque requête porte aussi ce que porte toute requête d'un navigateur, comme votre adresse IP. L'interface n'a le droit de se connecter qu'à ces trois hôtes (politique de sécurité de contenu de la page), et le code de Nibbler-NG n'ouvre aucune autre connexion.
+* **Au plus autant que demandé.** Ni Nibbler-NG ni Lichess ne fixent de limite, en dehors de ce que le compte contient. Lichess envoie au plus 60 de vos propres parties par seconde (1 000 parties prennent environ 17 secondes), 30 parties en favori, 20 parties importées, 20 chapitres de vos études et 20 problèmes par seconde, et moins à travers un VPN ou Tor. Pour Importées, Lichess envoie toutes vos parties importées, quel que soit le nombre demandé : 1 000 d'entre elles prennent environ 50 secondes. Il en vient moins quand le compte en a moins, ou après les filtres décrits ici ; aucune donne "No data found.".
+* **Cadences habituelles et Chess960 seulement.** Nibbler-NG demande les parties en ultraBullet, bullet, blitz, rapid, classical, correspondence et Chess960. Les autres variantes (Crazyhouse, Antichess, Atomic, Horde, King of the Hill, Racing Kings, Three-check) sont écartées, y compris de vos favoris, de vos parties importées et des chapitres de vos études.
+* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : Nibbler-NG écarte donc les parties qui se jouent encore. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
+* **Ni pendules ni analyse de Lichess pour les parties.** Nibbler-NG demande le nom de l'ouverture, mais ni les temps de pendule ni les évaluations de l'ordinateur de Lichess : les parties ne portent aucun `[%eval]`. Pour obtenir des évaluations, analysez la partie dans Nibbler-NG et enregistrez-la. Les parties importées arrivent telles que vous les avez importées. Les chapitres d'études arrivent sans pendules, mais un chapitre que Lichess a analysé (analyse par ordinateur demandée dans l'étude) arrive avec ses commentaires `[%eval]`, que l'option [%eval] (relu au chargement) lit.
+* **Les dates de la liste.** Pour une partie, son début (pour une partie importée : la date de son PGN, sinon celle de l'import) ; pour un chapitre, sa création, ou la date de la partie qu'il contient ; pour un problème, le moment où vous l'avez joué.
+* **Les problèmes en PGN.** Chaque problème devient une partie : son `Event` donne son identifiant, sa cote et `solved` ou `failed`, son `Site` sa page sur Lichess (`https://lichess.org/training/<id>`), sa `FEN` la position où vous deviez jouer (celle que donne Lichess, après le coup de l'adversaire), et ses coups la solution.
+
+### Charger une partie Lichess du presse-papiers
+
+Acceptés :
+
+* `lichess.org/<id>` et `lichess.org/game/<id>`, avec ou sans `https://` ou `http://`, `www.`, `/white`, `/black`, un `/` final, un suffixe `?...` ou `#...`, et avec des espaces ou des retours à la ligne autour
+* l'identifiant seul, qui compte 8 lettres ou chiffres
+
+À savoir :
+
+* Ce qui suit `?` ou `#` est ignoré : un numéro de demi-coup après `#` ne déplace pas la partie, qui s'ouvre toujours à sa première position.
+* Dans une adresse, un identifiant de 12 caractères est coupé à ses 8 premiers ; seul, il faut exactement 8 caractères.
+* Le domaine et le schéma doivent être en minuscules ; un sous-domaine (`fr.lichess.org`), un port, plusieurs adresses ou un autre texte autour de l'adresse sont refusés, avec "The clipboard does not contain the URL or the ID of a Lichess game.".
+* Sept pages de Lichess ont un nom qui a la forme d'un identifiant : `analysis`, `features`, `insights`, `practice`, `streamer`, `timeline` et `training`. Seules ou dans une adresse ([`lichess.org/analysis`](https://lichess.org/analysis)), elles sont refusées comme tout autre texte. Toute autre adresse dont la première partie fait 8 lettres ou chiffres est prise pour un identifiant de partie : si Lichess n'a aucune partie de ce nom, vous obtenez "Lichess says: not found.".
+
+Autres points :
+
+* **Aucun jeton.** La commande ne l'envoie jamais : un jeton enregistré que Lichess refuse ne la gêne donc pas.
+* **Aucune partie en cours.** Lichess interdit toute aide extérieure pendant une partie : une partie qui se joue encore est refusée, avec "This game is still being played. Nibbler does not load Lichess games in progress.". Utilisez la commande une fois la partie terminée. Une partie que vous avez importée sur Lichess sans résultat n'est pas concernée.
+* **Variantes.** Une partie isolée n'est pas filtrée. Une partie Chess960 s'ouvre, et Nibbler-NG vous prévient si le moteur ne gère pas Chess960. Une partie d'une autre variante peut ne pas se charger, avec une boîte d'erreur qui nomme le coup que Nibbler-NG n'a pas pu lire.
+
+### Explorateur d'ouvertures
+
+Le choix d'Affichage > API en ligne est enregistré dans `config.json` (`looker_api`).
+
+* Dès qu'un explorateur Lichess est choisi, Nibbler-NG interroge explorer.lichess.org sur la position en cours au démarrage et à chaque changement de position, pour les échecs standard seulement et jusqu'au coup 25 (Affichage > Autoriser API après coup 25 lève cette limite). Les réponses sont gardées pendant la session. C'est la seule fonction Lichess qui contacte Lichess sans que vous fassiez quoi que ce soit, dès qu'elle est choisie.
+* Dans la ligne de l'infobox, le nombre de parties est arrondi : 12.3k signifie environ 12 300.
+* Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) a besoin d'un des deux explorateurs Lichess : sinon la barre d'état affiche "Lichess frequency arrows only! (API not selected)". Ce réglage n'est pas enregistré, et il désactive Flèches fréquence bibliothèque.
+* Si Lichess répond "429 Too Many Requests", Nibbler-NG affiche ce message en rouge quelques secondes et cesse de demander pendant 60 secondes. Les autres erreurs sont silencieuses : l'infobox affiche `API: ?`.
+* Sans jeton, Nibbler-NG vous prévient, quand vous choisissez un explorateur, que cela ne marchera probablement pas.
 
 ### Messages d'erreur
 
-Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en anglais dans toutes les langues.
+Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en anglais dans toutes les langues. Quand le jeton n'a pas la permission d'Études ou de Problèmes, aucun message ne s'affiche : Nibbler-NG ouvre la boîte du jeton, qui l'explique (voir [Le jeton d'API Lichess](#le-jeton-dapi-lichess)).
 
 | Message | Signification |
 | --- | --- |
-| `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games a besoin d'un jeton et aucun n'est enregistré |
+| `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Charger mes parties Lichess a besoin d'un jeton et aucun n'est enregistré |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | ce que vous avez copié n'est pas l'une des formes acceptées |
-| `This game is still being played. Nibbler does not load Lichess games in progress.` | Load Lichess game from clipboard : la partie n'est pas terminée |
+| `This game is still being played. Nibbler does not load Lichess games in progress.` | Charger une partie Lichess du presse-papiers : la partie n'est pas terminée |
 | `Could not reach Lichess.` | la requête a échoué : pas de réseau, problème de DNS ou de pare-feu |
 | `Lichess rejected the API token.` | HTTP 401 : le jeton est erroné, expiré ou révoqué |
 | `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie) |
@@ -91,8 +191,26 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
 | `Lichess sent a reply that Nibbler cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
-| `No data found.` | Lichess n'a envoyé aucune partie que Nibbler-NG puisse utiliser, ou aucune du type choisi |
+| `No data found.` | Lichess n'a envoyé aucune partie, aucun chapitre ni aucun problème que Nibbler-NG puisse utiliser, ou aucun du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler-NG ne sait pas jouer par exemple |
+
+## Recherche d'une nouvelle version
+
+Avec Fichier > Rechercher une nouvelle version au démarrage coché (`check_new_version`, activé par défaut), Nibbler-NG envoie une seule requête à chaque démarrage, une fois sa fenêtre prête : `https://api.github.com/repos/deuza/nibbler-ng/releases/latest`, sans jeton. Cette adresse de l'API de GitHub donne la dernière version publiée, jamais un brouillon ni une préversion. Nibbler-NG compare son tag (`v4.1.0`, par exemple) à sa propre version : si le tag est plus récent, il affiche la boîte ; sinon, rien.
+
+* **Muette en cas d'échec.** Sans réseau, quand GitHub est injoignable ou répond par une erreur (comme la limite de 60 requêtes par heure de son API sans jeton), ou quand sa réponse est illisible, rien ne s'affiche : Nibbler-NG écrit seulement une ligne dans la console de son processus principal.
+* **Hors de la page.** La requête est faite par le processus principal d'Electron, pas par l'interface : la politique de sécurité de contenu de la page n'a pas à autoriser GitHub.
+* **Rien n'est téléchargé.** Open the download page ouvre `https://github.com/deuza/nibbler-ng/releases/latest` dans votre navigateur, et Later ferme la boîte. Nibbler-NG ne télécharge et n'installe jamais rien : pour mettre à jour, installez la nouvelle version comme vous avez installé celle-ci.
+
+## Évaluations dans le PGN
+
+Avec Fichier > Statistiques PGN sauvegardées > [%eval] (relu au chargement) coché (`pgn_eval_command`, activé par défaut), chaque coup enregistré reçoit une commande `[%eval]` dans son commentaire, du point de vue des Blancs, en pions (`#N` ou `#-N` pour un mat forcé) :
+
+```text
+1. e4 {[%eval 0.36]} 1... e5 {[%eval 0.35]} 2. Nf3 {[%eval 0.37]} 2... d6 {[%eval 0.59]}
+```
+
+Quand un fichier PGN est ouvert avec l'option activée, Nibbler-NG lit la commande `[%eval]` de chaque commentaire et place sa valeur sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Une valeur lue dans le fichier et non retouchée depuis est réécrite à l'identique au prochain enregistrement. Les autres statistiques PGN (EV, CP, N, WDL...) fonctionnent comme avant et peuvent être combinées avec elle. Avec l'option désactivée, les commandes `[%eval]` d'un fichier sont ignorées, et aucune n'est écrite.
 
 ## Corrections de l'export PGN
 
@@ -111,10 +229,17 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 
 Le [README](README.fr.md#moteurs-fournis) présente les moteurs fournis avec Nibbler-NG, et ce qui se passe au premier lancement. Les détails :
 
-* **Où.** Le dossier `engines` se trouve à côté de `nibbler-ng.exe` sous Windows, et à côté de `nibbler-ng` sous Linux (`/opt/nibbler-ng/engines` avec `install.sh`). Son propre `engines.json` décrit les moteurs au format de l'`engines.json` du dossier de réglages, avec des chemins relatifs au dossier `engines` et un nom (`name`), affiché dans Engine > Choose known engine...
+* **Premier lancement.** Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler-NG demande ces limites la première fois que vous choisissez ces moteurs.
+* **Où.** Le dossier `engines` se trouve à côté de `nibbler-ng.exe` sous Windows, et à côté de `nibbler-ng` sous Linux (`/opt/nibbler-ng/engines` avec `install.sh`). Son propre `engines.json` décrit les moteurs au format de l'`engines.json` du dossier de réglages, avec des chemins relatifs au dossier `engines` et un nom (`name`), affiché dans Moteur > Choisir moteur connu...
 * **Mises à jour.** Seules les versions stables des moteurs sont fournies, jamais une version candidate ni une version de développement. Nibbler-NG ne met jamais à jour les moteurs qu'il fournit : une nouvelle version d'un moteur arrive avec une nouvelle version de ce fork. Les dossiers ne portent pas de numéro de version : un moteur garde donc ses réglages d'une version à l'autre quand la nouvelle version est installée au même endroit, comme le fait `install.sh`.
+* **Homebrew sous macOS.** Nibbler-NG cherche Lc0 et Stockfish dans `/opt/homebrew/bin` (Apple Silicon), puis dans `/usr/local/bin` (Intel). Homebrew les tient à jour, et leurs chemins ne changent pas : ils gardent donc leurs réglages.
 * **Licences et sources.** Lc0 et Stockfish sont des logiciels libres sous licence GPL v3, comme Nibbler-NG. Le dossier `stockfish` contient la licence (`Copying.txt`) et les sources complètes de Stockfish, telles que le projet Stockfish les publie. Le dossier `lc0` contient la licence de Lc0 (`COPYING`), celles des bibliothèques qui l'accompagnent (DNNL sous licence Apache 2.0, mimalloc sous licence MIT), et les sources de Lc0 0.32.1 dans `lc0/src`.
 * **Provenance.** `release.sh` vérifie les archives officielles des moteurs contre les SHA256 de `files/scripts/engines.lock`, qui donne aussi leurs adresses officielles (voir "Construire votre propre version") : ce fork garantit d'où viennent les moteurs, pas la façon dont ils ont été construits.
+
+## Scripts d'installation
+
+* **`install.sh`** (Linux) télécharge la dernière version, vérifie l'archive contre la liste `SHA256SUMS` de cette version, et l'installe dans `/opt/nibbler-ng`, avec la commande `nibbler-ng` et une entrée de menu ; il a besoin de `sudo`. Il ne vérifie pas la signature OpenPGP de cette liste : voir [Vérifier une version](#vérifier-une-version). L'entrée de menu qu'il crée lance Nibbler-NG avec `--no-sandbox`, une option de Chromium qui désactive le bac à sable du moteur de navigateur.
+* **`install_mac.sh`** (macOS) construit `Nibbler-NG.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, dont il vérifie l'archive contre la liste des sommes de contrôle d'Electron.
 
 ## Vérifier une version
 
@@ -173,10 +298,10 @@ awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
 
 `files/scripts/release.sh` ensuite :
 
-* télécharge les archives officielles d'Electron indiquées dans `files/scripts/builder.py`, et les vérifie contre la liste des sommes de contrôle d'Electron ;
-* refuse de construire si `files/src`, `files/res`, `files/engines` ou `files/scripts/engines.lock` diffèrent en quoi que ce soit du commit ;
-* vérifie les archives des moteurs contre les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'une manque ou diffère ;
-* lance `builder.py`, range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0 récupérées par git au commit indiqué dans `engines.lock`, puis crée les archives et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
+* Télécharge les archives officielles d'Electron indiquées dans `files/scripts/builder.py`, et les vérifie contre la liste des sommes de contrôle d'Electron.
+* Refuse de construire si `files/src`, `files/res`, `files/engines` ou `files/scripts/engines.lock` diffèrent en quoi que ce soit du commit.
+* Vérifie les archives des moteurs contre les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'une manque ou diffère.
+* Lance `builder.py`, range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0 récupérées par git au commit indiqué dans `engines.lock`, puis crée les archives et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
 
 Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archives sont identiques aux archives publiées, octet pour octet : les deux fichiers `SHA256SUMS` sont donc identiques eux aussi. Si vos versions de ces outils produisent une archive différente, comparez plutôt les contenus, qui doivent être identiques quels que soient les outils :
 

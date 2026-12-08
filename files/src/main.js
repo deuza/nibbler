@@ -178,6 +178,10 @@ function startup() {
 				args: [filename]
 			});
 		}
+
+		if (config.check_new_version) {				// Fork: once per start, never again until the next one.
+			check_new_version();
+		}
 	});
 
 	electron.ipcMain.on("alert", (event, msg) => {
@@ -347,6 +351,66 @@ function startup() {
 	);
 }
 
+// Fork: once per start, ask GitHub for the latest release of Nibbler-NG, and offer its download page if it is newer than this
+// version. Nothing is downloaded. Silent if anything goes wrong (no network, rate limit of GitHub, unexpected reply...): the
+// user didn't ask for anything, so there is nothing to report. GitHub's "latest release" is never a draft or a pre-release.
+
+const latest_release_api = "https://api.github.com/repos/deuza/nibbler-ng/releases/latest";
+const latest_release_page = "https://github.com/deuza/nibbler-ng/releases/latest";
+
+function version_numbers(s) {						// "4.1.0" or "v4.1.0" gives [4, 1, 0]. Anything else gives null.
+	let m = (typeof s === "string") ? s.match(/^v?(\d+)\.(\d+)\.(\d+)$/) : null;
+	return m ? [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)] : null;
+}
+
+function version_is_newer(a, b) {					// Whether a is a newer version than b (both from version_numbers).
+	for (let i = 0; i < 3; i++) {
+		if (a[i] !== b[i]) {
+			return a[i] > b[i];
+		}
+	}
+	return false;
+}
+
+function check_new_version() {
+
+	let current = version_numbers(electron.app.getVersion());
+
+	if (!current) {
+		return;
+	}
+
+	// net.fetch uses the network stack of Chromium (system proxy included) and can only be used once the app is ready,
+	// which it is by the time the renderer says it is ready.
+
+	electron.net.fetch(latest_release_api, {headers: {"Accept": "application/vnd.github+json"}}).then(response => {
+		if (!response.ok) {
+			throw new Error(`HTTP status ${response.status}`);
+		}
+		return response.json();
+	}).then(release => {
+		let latest = (release && typeof release === "object") ? version_numbers(release.tag_name) : null;
+		if (!latest || !version_is_newer(latest, current) || !win || win.isDestroyed()) {
+			return;
+		}
+		return electron.dialog.showMessageBox(win, {
+			type: "info",
+			message: `${electron.app.getName()} ${latest.join(".")} is available.`,
+			detail: `You have version ${current.join(".")}. Nothing is downloaded: the download page opens in your browser.`,
+			buttons: ["Open the download page", "Later"],
+			defaultId: 0,
+			cancelId: 1,
+			noLink: true
+		}).then(result => {
+			if (result.response === 0) {
+				electron.shell.openExternal(latest_release_page);
+			}
+		});
+	}).catch(err => {
+		console.log(`Check for a new version: ${err}`);
+	});
+}
+
 function menu_build() {
 
 	const million = 1000 * 1000;
@@ -364,6 +428,17 @@ function menu_build() {
 						let s = `${electron.app.getName()} ${electron.app.getVersion()} in Electron ${process.versions.electron}\n\n`;
 						s += `Engine: ${loaded_engine}\nWeights: ${loaded_weights || loaded_evalfile || "<auto>"}`;
 						alert(win, s);
+					}
+				},
+				{
+					label: translate.t("Check for a new version at startup"),
+					type: "checkbox",
+					checked: config.check_new_version,
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle",
+							args: ["check_new_version"],
+						});
 					}
 				},
 				{
@@ -498,6 +573,27 @@ function menu_build() {
 								win.webContents.send("call", {
 									fn: "load_lichess_games",
 									args: ["imported"]
+								});
+							}
+						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Studies"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["studies"]
+								});
+							}
+						},
+						{
+							label: translate.t("Puzzles"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["puzzles"]
 								});
 							}
 						},
@@ -1676,8 +1772,8 @@ function menu_build() {
 							label: translate.t("Set Lichess API token"),
 							click : () => {
 								win.webContents.send("call", {
-									fn: "show_config_item_editor",
-									args: ["lichess_token", "https://lichess.org/account/oauth/token/create", "Acquire a token here (no need for specific permissions)"]
+									fn: "show_lichess_token_box",
+									args: []
 								});
 							}
 						},

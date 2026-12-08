@@ -29,6 +29,7 @@ exports.defaults = {
 	"options_unused": null,
 
 	"disable_hw_accel": true,			// Fork: true by default, the official default is false.
+	"check_new_version": true,			// Fork: asks GitHub once per start whether a newer release exists. On by default.
 
 	"width": 1280,
 	"height": 835,
@@ -119,7 +120,7 @@ exports.defaults = {
 	"pgn_s": false,
 	"pgn_m": false,
 	"pgn_wdl": false,
-	"pgn_eval_command": false,				// Write [%eval] into saved PGN, and read it back when loading
+	"pgn_eval_command": true,				// Write [%eval] into saved PGN, and read it back when loading. Fork: on by default since Nibbler-NG.
 
 	"pgn_dialog_folder": "",
 	"engine_dialog_folder": "",
