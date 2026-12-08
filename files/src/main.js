@@ -20,7 +20,7 @@ if (config.disable_hw_accel) {
 	try {
 		electron.app.disableHardwareAcceleration();
 		actually_disabled_hw_accel = true;
-		console.log("Hardware acceleration for Nibbler (GUI, not engine) disabled by config setting.");
+		console.log("Hardware acceleration for Nibbler-NG (GUI, not engine) disabled by config setting.");
 	} catch (err) {
 		console.log("Failed to disable hardware acceleration.");
 	}
@@ -799,7 +799,7 @@ function menu_build() {
 							type: "separator"
 						},
 						{
-							label: translate.t("[%eval] (restored on load)"),
+							label: translate.t("Evaluation"),
 							type: "checkbox",
 							checked: config.pgn_eval_command,
 							click: () => {

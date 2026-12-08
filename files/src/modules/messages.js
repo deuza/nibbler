@@ -20,7 +20,7 @@ generation.`;
 exports.save_not_enabled = `Save is disabled until you read the following \
 warning.
 
-Nibbler does not append to PGN files, nor does it save collections. It only \
+Nibbler-NG does not append to PGN files, nor does it save collections. It only \
 writes the current game to file. When you try to save, you will be prompted with \
 a standard "Save As" dialog. If you save to a file that already exists, that \
 file will be DESTROYED and REPLACED with a file containing only the current \
@@ -55,11 +55,11 @@ author how you made this happen.`;
 
 
 exports.about_sizes = `You can get more fine-grained control of font, board, \
-graph, and window sizes via Nibbler's config file (which can be found via the \
+graph, and window sizes via Nibbler-NG's config file (which can be found via the \
 Dev menu).`;
 
 
-exports.about_hashes = `You can set the Hash value directly via Nibbler's \
+exports.about_hashes = `You can set the Hash value directly via Nibbler-NG's \
 ${engineconfig_io.filename} file (which can be found via the Dev menu).`;
 
 
@@ -71,7 +71,7 @@ If no tick is present in this menu, the default is being used, which is probably
 what you want.`;
 
 
-exports.adding_scripts = `Nibbler has a scripts folder, inside which you can \
+exports.adding_scripts = `Nibbler-NG has a scripts folder, inside which you can \
 place scripts of raw input to send to the engine. A small example file is \
 provided. This is for advanced users and devs who understand the UCI protocol.
 
@@ -110,7 +110,7 @@ valid Polyglot book.`;
 
 
 exports.file_too_big = `Sorry, this file is probably too large to be safely \
-loaded in Nibbler. If you want, you can suppress this warning in the Dev menu, \
+loaded in Nibbler-NG. If you want, you can suppress this warning in the Dev menu, \
 and try to load the file anyway.`;
 
 

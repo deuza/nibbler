@@ -16,47 +16,36 @@
 
 **English** | [Français](README.fr.md)
 
-Nibbler-NG is a real-time analysis GUI for chess engines. It runs [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) in the background and constantly shows what the engine thinks of the current position, and it also works with traditional engines such as [Stockfish](https://stockfishchess.org/). You can load and analyse games, make the engine look at chosen moves, play against it, and let it play against itself.
-
-Nibbler-NG is a fork of the official Nibbler, under the same GPL-3.0 licence, with its own name, its own releases and its own documentation, which you are reading. It keeps the keyboard shortcuts of Nibbler and the format of its settings files, and adds:
-
-* a **current Electron**: 45.6.1, where the official builds still ship Electron 9.4.4, out of support since March 2021
-* an **evaluation bar** next to the board
-* **board coordinates**
-* **evaluations that survive saving and reopening a PGN** (`[%eval]`)
-* the **opening book reloaded at startup**
-* **your Lichess games, studies and puzzles**, loaded with your Lichess API token, or a single game from its URL or its ID
-* a **check for a new version** at startup
-* **menus entirely in French**, the entries of Nibbler-NG included
-* two **fixes to the PGN export**
-* **engines included**: Lc0 and Stockfish in the Windows archive, Stockfish in the Linux archive, so that Nibbler-NG can analyse from the first start; on macOS, the Lc0 and Stockfish of Homebrew, if they are installed
-* an **opening book included**, that of GNU Chess, offered on the first start
-* two **safe defaults**: a new engine no longer starts an endless search, and a new installation starts without hardware acceleration for the interface
-* **releases you can verify**: archives built in a reproducible way, with checksums signed by the maintainer's OpenPGP key
+Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see "To download yourself"). You can load and analyse games, make the engine look at chosen moves, play against it, and let it play against itself.
 
 ![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its technical details (the settings files and how to copy those of Nibbler, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines and the opening book included, the installation scripts, verifying a release, building one, running from the sources) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its technical details (the settings files, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines and the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Installation
 
 The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 3.2.0:
 
 * **Windows**: `nibbler-ng-3.2.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`.
-* **Linux**: `nibbler-ng-3.2.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-3.2.0-linux.tar.gz` and run `nibbler-ng-3.2.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler-ng` with a menu entry (it needs `sudo`; see [Installation scripts](TECHNICAL.md#installation-scripts)).
+* **Linux**: `nibbler-ng-3.2.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-3.2.0-linux.tar.gz` and run `nibbler-ng-3.2.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler-ng` with a menu entry (it needs `sudo`, see [Installation scripts](TECHNICAL.md#installation-scripts)).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
 The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included".
 
-Nibbler-NG needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux; the Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
+Nibbler-NG is built on Electron 45.6.1, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
-## Keep your settings from Nibbler
+Each release comes with the list of the checksums of its archives, signed by the OpenPGP key of the maintainer ([Verifying a release](TECHNICAL.md#verifying-a-release)), and its archives can be rebuilt identical from the sources ([Build it yourself](TECHNICAL.md#build-it-yourself)).
 
-Nibbler-NG keeps its settings in a folder of its own, so it starts without the settings of Nibbler. To keep yours, copy `config.json`, `engines.json` and the `scripts` folder from the settings folder of Nibbler into that of Nibbler-NG, before you start Nibbler-NG for the first time: [Keeping the settings of Nibbler](TECHNICAL.md#keeping-the-settings-of-nibbler) gives both folders and the commands for Windows, Linux and macOS.
+### Your Lichess API token (optional)
 
-Nibbler stays installed: Nibbler-NG installs next to it and never touches its settings, so you can keep both.
+Load my Lichess games needs a personal API token of Lichess, and the opening explorer of Lichess likely will not work without one (see "Lichess"). If you do not use them, skip this step.
+
+1. **Open the box** Display > Online API > Set Lichess API token. Its link opens the page of Lichess that creates a token, with two permissions already ticked: "Read private studies and broadcasts" and "Read puzzle activity". Only Studies and Puzzles need them: untick them if you do not use those two entries. The games and the opening explorer need no permission.
+2. **Create the token** on that page, then copy it at once: Lichess shows it only once.
+3. **Paste it** in the box of Nibbler-NG, then click Save. To remove it later, empty the box and click Save: there is no confirmation.
+4. Nibbler-NG does not test the token when you save it. The first command that uses it tells you if Lichess rejects it.
 
 ## Using Nibbler-NG
 
@@ -64,27 +53,37 @@ The menu names below are those of the English menus, which are the default.
 
 ### First steps
 
-1. **Choose an engine.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, and Engine > Choose known engine... lists the others (see "Engines included"). To add another engine: Engine > Choose engine..., then select the executable of Lc0, Stockfish or any other UCI engine. Nibbler-NG remembers it in `engines.json`. For Lc0, choose the network in Engine > Weights, unless Lc0 already finds one by itself.
-2. **Choose a node limit.** Nibbler-NG asks for it the first time it starts an engine, and on the first start for each of the engines it comes with, one box per engine: Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
-3. **Use the opening book, or not.** On the first start, after the node limits, Nibbler-NG offers the opening book it comes with (see "Opening book included"). Use this book loads it now and at each start. No book leaves it aside, and Play > Use the bundled book loads it later.
-4. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game. Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing.
-5. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). Games can also come straight from Lichess: see "Lichess".
+1. **Set the node limits.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, then asks for the node limit of each of them, one box per engine (see "Engines included"). Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
+2. **Use the opening book, or not.** After the node limits, Nibbler-NG offers the opening book it comes with (see "Opening book included"). Use this book loads it now and at each start. No book leaves it aside, and Play > Use the bundled book loads it later.
+3. **Choose the language.** The menus are in English at first. The Language menu offers 18 languages: choose yours, then restart Nibbler-NG, as it asks you to.
+4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). A file of several games opens as a list: click a game to load it, and Tree > Show PGN games list (Ctrl/Cmd+P) shows the list again. Games can also come straight from Lichess: see "Lichess".
+5. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game. Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing, and Analysis > Return to locked position brings you back to it.
+6. **Move through the game.** The Left and Right arrow keys go back and forward, Up and Down to the previous and next variation, Home and End to the start of the game and the end of the line. A click on a move of the move list takes you there. To play a move, drag the piece, or click it and then the square it goes to: a move that differs from the game starts a variation.
+7. **Play against the engine.** Play > Play this colour (F9) makes the engine play the side to move, and you play the other one. Play > Start self-play (F11) lets it play both sides. Play > Halt stops the engine. It plays each move when it reaches the limit of Engine > Limit - auto-eval / play.
+8. **Save.** File > Save this game... (Ctrl/Cmd+S) writes the game, with its variations, in a PGN file. The first time, Nibbler-NG shows a warning instead: it saves the current game only, and a file you save over is replaced, with all its games. Once you have read it, Dev > Permanently enable save allows saving. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game.
 
 ### What Nibbler-NG can do
 
-* **Live analysis.** The best moves of the engine are drawn on the board as arrows, with their evaluations and lines in the panel on the right, and a graph follows the evaluation through the game.
-* **Statistics.** Display > Infobox stats shows, for each move and as far as the engine reports them: nodes (N), policy (P), static evaluation (V), evaluation (Q), uncertainty (U), search priority (S), moves left (M) and win / draw / loss (WDL).
-* **Focus on chosen moves.** Analysis > Show focus (searchmoves) buttons lets you pick one or more moves for the engine to concentrate on (the UCI `searchmoves` command), useful when it neglects a move you care about.
-* **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line; Auto-evaluate line, backwards (Shift+F12) goes the other way. The search limit it uses is set in Engine > Limit - auto-eval / play.
-* **Playing.** Play > Play this colour (F9) makes the engine play the side that is to move in the current position, and you play the other side; Play > Start self-play (F11) lets the engine play both sides.
-* **Games.** PGN files, PGN or FEN from the clipboard, variations, Chess960 (if the engine supports it), and File > Write PGN to clipboard (Ctrl/Cmd+K) to copy the game as PGN.
-* **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). Play > Use the bundled book, Play > Use Polyglot book... and Play > Use PGN book..., with the arrows of Display > Book frequency arrows.
-* **Online data.** Display > Online API: ChessDB.cn evaluations and the Lichess opening explorer. See "Lichess" for the second one.
-* **Languages.** The Language menu changes the language of the menus, after a restart of Nibbler-NG. In French, all the menus are translated, including the entries added by Nibbler-NG; in the other languages, those entries stay in English.
+* **Live analysis.** The best moves of the engine are drawn on the board as arrows, with their evaluations and lines in the panel on the right, the infobox. The evaluation bar, next to the board, and a graph follow the evaluation through the game. Analysis > Forget all analysis (Ctrl/Cmd+.) clears all that the engine has computed.
+* **Statistics.** Display > Infobox stats shows, for each move and as far as the engine reports them: centipawns (Ctrl/Cmd+T), nodes (N), depth, policy (P), static evaluation (V), evaluation (Q), uncertainty (U), search priority (S), moves left (M) and win / draw / loss (WDL). Analysis > Winrate POV, Analysis > Centipawn POV and Analysis > Win / draw / loss POV choose the side they are given for. Analysis > Write infobox to clipboard copies the panel.
+* **Focus on chosen moves.** Analysis > Show focus (searchmoves) buttons lets you pick one or more moves for the engine to concentrate on (the UCI `searchmoves` command), useful when it neglects a move you care about. Analysis > Invert focus (Ctrl/Cmd+I) swaps the chosen moves and the others, and Analysis > Clear focus forgets the choice.
+* **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line. Analysis > Auto-evaluate line, backwards (Shift+F12) goes the other way. Each position gets the limit of Engine > Limit - auto-eval / play.
+* **The choices of the engine.** Tree > Play engine choice plays its first to fourth choice (F1 to F4). Analysis > PV clicks sets what a click on a line of the infobox does: nothing, going to its position, or adding it to the game as a variation.
+* **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu returns to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file of several games shows them by pages of 100. A saved game keeps the evaluations of the engine (`[%eval]`), which come back onto the graph and the evaluation bar when you open it again.
+* **Playing.** Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis.
+* **Engines.** Lc0 and Stockfish come with Nibbler-NG (see "Engines included"), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see "Engine options"). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
+* **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
+* **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...).
+* **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
+* **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, and File > Load Lichess game from clipboard a single game from its address (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
+* **Languages.** The Language menu offers 18 languages. In French, all the menus are translated. In the other languages, the entries that are not translated yet stay in English. The messages and boxes are in English in every language.
+* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself.
+* **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
+* **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
 
 ### Engine options
 
-The Engine menu covers the common settings: threads, hash, MultiPV, the Syzygy path, the weights file (Lc0 WeightsFile, Stockfish EvalFile), the backend and the node limits. For a traditional engine such as Stockfish, set MultiPV to 1, and set Threads and Hash (more is better), for maximum strength.
+The Engine menu covers the common settings: threads, hash, MultiPV, the Syzygy path, the weights file (Lc0 WeightsFile, Stockfish EvalFile), the backend and the other options of Lc0, such as Contempt and Score Type, and the limits. Engine > Limit - normal is that of the analysis (Ctrl/Cmd+U for unlimited), Engine > Limit - auto-eval / play that of automatic analysis and play, in nodes or, with Engine > Limit by time instead of nodes, in milliseconds. For a traditional engine such as Stockfish, set MultiPV to 1, and set Threads and Hash (more is better), for maximum strength. With a graphics card, 2 threads are usually enough for Lc0, and more can make it weaker.
 
 Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files).
 
@@ -93,18 +92,43 @@ Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#s
 * An engine loses part of what it has computed when the position changes. Display > Draw PV on mouseover (Ctrl/Cmd+D) lets you hover a line of the panel on the right to see it played on the board without changing the position being analysed. You may want to halt the engine while you look, so that the lines do not change under your cursor.
 * Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
+## To download yourself
+
+Nibbler-NG comes with what it needs to analyse and to play. These work with it too, but you download them yourself.
+
+### Other engines
+
+Any UCI engine works: Engine > Choose engine..., then its executable. A few free ones, under the GPL v3 licence:
+
+* [Rodent IV](https://chessengeria.eu/post/final-rodent-review), in its final version, for Windows, Linux and macOS: its personalities play in the style of famous players (Tal, Morphy, Petrosian...)
+* [Texel](https://github.com/peterosterlund2/texel), ready-built for Windows and Linux
+* [Berserk](https://github.com/jhonnold/berserk), one of the strongest, ready-built for Windows
+
+To find others, the [CCRL](https://www.computerchess.org.uk/ccrl/4040/) rating list ranks the engines it has tested.
+
+### Networks and builds of Lc0
+
+The Lc0 included runs on the processor. The project lists its [best networks](https://lczero.org/play/networks/bestnets/) by size: choose the largest that your hardware supports, knowing that only the medium and small ones suit a processor, then Engine > Weights > Lc0 WeightsFile... With a graphics card, the [releases of Lc0](https://github.com/LeelaChessZero/lc0/releases) offer Windows builds that use it: `gpu-nvidia-cuda` for NVIDIA cards, and `onnx-dml` for any card that supports DirectX 12.
+
+### Syzygy tablebases
+
+[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download, with a script for PowerShell and one for sh. They take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. Then choose their folder in Engine > Choose Syzygy path...
+
+### Other opening books
+
+Play > Use Polyglot book... loads any book in the Polyglot format (`.bin`), such as the freeware books of the page [Polyglot opening books](https://rebel13.nl/download/polyglot.html) of the site of the engine ProDeo, which also offers POLY, a tool to build them. Play > Use PGN book... builds a book from a PGN file of up to about 20 MB (Dev > Hacks and kludges > Accept any file size lifts the limit). For a larger collection, such as a month of the [Lichess Elite Database](https://database.nikonoel.fr/), games of the strongest players of Lichess, build a Polyglot book with `polyglot`, packaged by Debian and Ubuntu: `polyglot make-book -pgn games.pgn -bin book.bin -max-ply 20`.
+
 ## Optional features
 
-Each one is a menu checkbox, and your choice is kept: you can switch it on or off at any time. The Lichess entries are commands, which do nothing until you run one.
+Each one is a menu checkbox, and your choice is kept: you can switch it on or off at any time.
 
 | Feature | Where to switch it on or off | By default |
 | --- | --- | --- |
 | Evaluation bar | Display > Evaluation bar | on |
 | Board coordinates | Display > Coordinates | on |
-| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > [%eval] (restored on load) | on |
+| `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > Evaluation | on |
 | Check for a new version | File > Check for a new version at startup | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off, on if you accept the book included on the first start |
-| Lichess games, studies and puzzles | File > Load my Lichess games, File > Load Lichess game from clipboard | commands (the first one needs a Lichess API token) |
 
 ### Evaluation bar
 
@@ -116,7 +140,7 @@ Files are written along the bottom edge and ranks up the left edge, in the corne
 
 ### Evaluations kept in the PGN (`[%eval]`)
 
-With this option, each saved move keeps its evaluation in the PGN file, as a `[%eval]` command, the one that Lichess writes in its exports. When you open the file again, the evaluations go back onto the graph and the evaluation bar, without running the engine; as soon as the engine analyses a position again, its own evaluation takes over. Without the option, the evaluations Nibbler-NG computes are lost once you close it. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
+The entry File > PGN saved statistics > Evaluation, checked by default, keeps the evaluation of each saved move in the PGN file, as a `[%eval]` command, the one that Lichess writes in its exports. When you open the file again, the evaluations go back onto the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. When this entry is unchecked, Nibbler-NG writes no `[%eval]` command and ignores those of the files it opens. The other entries of that menu, such as EV and Centipawns, write the statistics of the engine as text, which Nibbler-NG does not read back. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
 
 ![The graph and the evaluation bar filled from a PGN file, with the engine halted](files/misc/screenshots/fork-pgn-eval.png)
 
@@ -124,7 +148,7 @@ With this option, each saved move keeps its evaluation in the PGN file, as a `[%
 
 ### Opening book reloaded at startup
 
-Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. If you accept the book included on the first start, this option is switched on with it. Book loads are now written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
+Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. If you accept the book included on the first start, this option is switched on with it. Book loads are written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
 
 ![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
 
@@ -132,30 +156,22 @@ Nibbler-NG forgets the opening book every time it closes. With this option, the 
 
 At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If it is newer than yours, a box says so and offers Open the download page, which opens the page of that release in your browser, or Later. Nothing is downloaded or installed. Without an Internet connection, or if GitHub does not answer, nothing is shown. To stop this request, untick File > Check for a new version at startup. Details: [Check for a new version](TECHNICAL.md#check-for-a-new-version).
 
-### Lichess games, studies and puzzles
-
-Two entries of the File menu load your Lichess games, studies and puzzles, or a single game, directly into Nibbler-NG, with no PGN file to download first. They are described, with everything else that connects Nibbler-NG to Lichess, in the next chapter.
-
 ## Lichess
 
-Nibbler-NG uses Lichess in four places. The first two are the commands of Nibbler-NG; the other two come from the official Nibbler, which does not document them.
+Nibbler-NG uses Lichess in four places.
 
 | Function | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
 | Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
 | Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
-| Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one; Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
+| Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one, and Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
 
 They share one setting, the Lichess API token, described next. What each of them sends to Lichess, and the error messages, are described in [TECHNICAL.md](TECHNICAL.md#lichess).
 
 ### The Lichess API token
 
-A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games, studies and puzzles to load, and it also sends it with the requests of the opening explorer.
-
-1. **Create it** on Lichess. The box of Display > Online API > Set Lichess API token has a link to the page of Lichess that creates a token, with two permissions already ticked: "Read private studies and broadcasts" and "Read puzzle activity". Only Studies and Puzzles need them: untick them if you do not use those two entries. The games and the opening explorer need no permission.
-2. **Set it** in Nibbler-NG: Display > Online API > Set Lichess API token, paste the token, Save. To remove it, empty the box and click Save: there is no confirmation.
-3. Nibbler-NG does not test the token when you save it. The first command that uses it tells you if Lichess rejects it.
+A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games, studies and puzzles to load, and it also sends it with the requests of the opening explorer. To create it and set it in Nibbler-NG: [Your Lichess API token](#your-lichess-api-token-optional), in "Installation".
 
 **Adding a permission.** Lichess cannot change a token. If yours lacks the permission that Studies or Puzzles needs, Nibbler-NG opens the box of the token and says so: create a new token with the link of the box, paste it, Save, then delete the old one on Lichess.
 
@@ -165,7 +181,7 @@ A personal API token tells Lichess which account a request comes from. Nibbler-N
 
 File > Load my Lichess games is a submenu of nine entries: the seven types of games of the game tabs of a Lichess profile (All, Rated, Wins, Losses, Draws, Bookmarked and Imported), then Studies and Puzzles. Each one needs the token: without one, Nibbler-NG says so and sends nothing.
 
-1. For games and puzzles, Nibbler-NG asks how many to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter; anything else is refused in red under the box. Cancel closes the box and sends nothing. Studies does not ask: you get every chapter of every study of yours.
+1. For games and puzzles, Nibbler-NG asks how many to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter. Anything else is refused in red under the box. Cancel closes the box and sends nothing. Studies does not ask: you get every chapter of every study of yours.
 2. Nibbler-NG asks Lichess to whom the token belongs, then for the games, the chapters or the puzzles of that account.
 3. It shows them in a list, each line starting with a date, in the time zone of your computer. Click a line to load it. Until the list has arrived, the status bar says "Loading games from Lichess..." (or studies, or puzzles).
 
@@ -184,15 +200,15 @@ Copy the address of a Lichess game, or its ID of 8 letters or digits, then run F
 
 ### Opening explorer and frequency arrows
 
-These come from the official Nibbler. Display > Online API offers None (the default), ChessDB.cn evals, Lichess results (masters) and Lichess results (plebs). With a Lichess explorer, each move of the infobox gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games. Display > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. Details: [Opening explorer](TECHNICAL.md#opening-explorer).
+Display > Online API offers None (the default), ChessDB.cn evals, Lichess results (masters) and Lichess results (plebs). With a Lichess explorer, each move of the infobox gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games. Display > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. Details: [Opening explorer](TECHNICAL.md#opening-explorer).
 
 ## Safe defaults
 
-These two are not features you switch on: they change what a new installation, or a new engine, starts with. The values you already have are not changed.
+These two are not features you switch on: they set what a new installation, or a new engine, starts with. The values you already have are not changed.
 
-**A new engine does not start an endless search.** In the official Nibbler, a new engine has no limit: the first search never ends by itself, and the engine keeps using the CPU until you halt it. In Nibbler-NG, a new engine starts with a limit of 1 node, so that a search stops at once, and Nibbler-NG asks for the limit as soon as you add the engine (Engine > Choose engine...), and on the first start for each of the engines it comes with (see "Engines included"): click a value, or Unlimited to get the official behaviour. Your choice is saved at once. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
+**A new engine does not start an endless search.** A new engine starts with a limit of 1 node, so that its first search stops at once instead of using the processor until you halt it. Nibbler-NG asks for the limit as soon as you add the engine (Engine > Choose engine...), and on the first start for each of the engines it comes with (see "Engines included"): click a value, or Unlimited for a search that never stops by itself. Your choice is saved at once. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
 
-**Hardware acceleration of the interface is off on a new installation**, so that Nibbler-NG can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To get the official behaviour back, untick Dev > Disable hardware acceleration for GUI and restart Nibbler-NG. A `config.json` copied from Nibbler keeps its own value.
+**Hardware acceleration of the interface is off on a new installation**, so that Nibbler-NG can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To use it, untick Dev > Disable hardware acceleration for GUI and restart Nibbler-NG.
 
 ## Engines included
 
@@ -200,14 +216,14 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 | Archive | Engines | In the `engines` folder |
 | --- | --- | --- |
-| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556; Stockfish 19 | `lc0`, `stockfish` |
+| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556, and Stockfish 19 | `lc0`, `stockfish` |
 | Linux | Stockfish 19 | `stockfish` |
 
 * **First start.** When no engine has been chosen yet, Nibbler-NG starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see "Safe defaults"): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine you have chosen is never replaced.
-* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), whose permanent link to the latest x64 version is <https://aka.ms/vc14/vc_redist.x64.exe>; once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
+* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), whose permanent link to the latest x64 version is <https://aka.ms/vc14/vc_redist.x64.exe>. Once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
 * **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
-* **Your own engines and networks** work as before: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler-NG, as for any other engine, but that engine stays in the list.
-* **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine, as the official Nibbler does.
+* **Your own engines and networks** work too: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler-NG, as for any other engine, but that engine stays in the list.
+* **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
 * **More details**, on the first start, the `engines` folder, updates, Homebrew, licences and sources, and provenance: [Engines included](TECHNICAL.md#engines-included) in TECHNICAL.md.
 
 ## Opening book included
@@ -217,7 +233,7 @@ Nibbler-NG comes with the opening book of [GNU Chess](https://www.gnu.org/softwa
 * **What it is for.** A book is used when the engine plays. With Play > Play this colour (F9) or Play > Start self-play (F11), as long as the position is in the book, the engine plays one of its moves, drawn at random according to their weights in the book, up to Play > Book depth limit (10 moves by default), then it searches as usual. Display > Book frequency arrows draws the moves of the book instead of those of the engine. The analysis does not use the book.
 * **What it holds.** 149,694 positions and 180,358 moves, from games where one of the players is on the list of grandmasters of GNU Chess. In the starting position, 1. e4 and 1. d4 come first, then 1. Nf3 and 1. c4.
 * **Later.** Play > Use the bundled book loads it at any time, and a second click on that entry, or Play > Unload book / abort load, unloads it. Play > Reload book at startup decides whether it comes back at the next start. A book loaded with Play > Use Polyglot book... or Play > Use PGN book... takes its place.
-* **Settings copied from Nibbler.** The box only shows on the first start, when Nibbler-NG finds no `config.json`. If you copied the settings of Nibbler before, use Play > Use the bundled book.
+* **Settings you already had.** The box only shows on the first start, when Nibbler-NG finds no `config.json` in its settings folder. If you start with a `config.json` of your own, use Play > Use the bundled book.
 * **A new installation.** Nibbler-NG remembers that you use the book included, not where its file is, so it finds it again in the folder of a new installation.
 * **More details**, on the file, its provenance and how to check it: [Opening book included](TECHNICAL.md#opening-book-included) in TECHNICAL.md.
 
@@ -225,7 +241,7 @@ Nibbler-NG comes with the opening book of [GNU Chess](https://www.gnu.org/softwa
 
 Questions, bug reports and suggestions: <github@deuza.net>.
 
-Nibbler was created by [rooklift](https://github.com/rooklift/nibbler) and is released under the GPL-3.0 licence, like Nibbler-NG. The additions of Nibbler-NG are by DeuZa.
+Nibbler-NG started as a fork of [Nibbler](https://github.com/rooklift/nibbler), created by rooklift, and shares its GPL-3.0 licence. Nibbler-NG is developed by DeuZa.
 
 The engines that come with Nibbler-NG are the work of their own projects, under their own licences (see [Engines included](TECHNICAL.md#engines-included)): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
 
