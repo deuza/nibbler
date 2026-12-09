@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Electron 45.6.2 on all platforms, instead of 45.6.1. Chromium (156.0.8078.129) and Node.js (24.23.0) do not change. Electron fixes two bugs: on Windows, the console programs started by an application launched detached ignored Ctrl+C, and scripts loaded slowly from the V8 code cache. The system requirements are unchanged.
+
 ### Fixed
 
 - `install.sh` removes its temporary folder when it ends, even after an error, a refusal or Ctrl-C. Each run left the downloaded archive there, about 200 MB, and a run that stopped before installing, after a no to replacing an existing installation for instance, also left the extracted application, about 400 MB more. Where `/tmp` is held in memory (tmpfs), as by default on Debian 13, these files took up memory until the next restart at the latest. Earlier runs left their files in folders named `/tmp/tmp.` followed by 10 random characters: `ls -d /tmp/tmp.*/nibbler*` finds them.
