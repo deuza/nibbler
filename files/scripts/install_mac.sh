@@ -95,6 +95,9 @@ if [[ -z "$MOVE_APP" || "$MOVE_APP" =~ ^[Yy]$ ]]; then
 	mkdir -p "$APPS_DIR"
 	rm -rf "$APPS_APP"
 	mv "$APP" "$APPS_DIR/"
+	# Nothing in the work folder is needed any more: leave it, then remove it.
+	cd /
+	rm -rf "$WORKDIR"
 	ok "Installed Nibbler-NG.app to ${APPS_APP}!"
 	open -R "$APPS_APP"
 else
