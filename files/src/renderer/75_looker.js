@@ -17,6 +17,7 @@ function NewLooker() {
 	looker.pending = null;
 	looker.all_dbs = Object.create(null);
 	looker.bans = Object.create(null);			// db --> time of last rate-limit
+	looker.held = () => false;					// Fork: replaced by NewHub(). While true, nothing is asked nor looked up.
 	Object.assign(looker, looker_props);
 	return looker;
 }
@@ -31,6 +32,10 @@ let looker_props = {
 	add_to_queue: function(board) {
 
 		if (!config.looker_api || !board.normalchess) {
+			return;
+		}
+
+		if (this.held()) {						// Fork: see NewLooker().
 			return;
 		}
 
@@ -113,6 +118,10 @@ let looker_props = {
 
 		// Return the full entry for a position. When repeatedly called with the same params, this should
 		// return the same object (unless it changes of course). Returns null if not available.
+
+		if (this.held()) {						// Fork: see NewLooker(). The infobox sorts the moves by these figures.
+			return null;
+		}
 
 		let db = this.get_db(db_name);
 		if (db) {								// Remember get_db() can return null.

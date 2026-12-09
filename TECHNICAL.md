@@ -107,6 +107,7 @@ Electron is updated regularly. Each update of Electron is a new release of Nibbl
 | Load my Lichess games > Studies | [`lichess.org`](https://lichess.org) | the token and your user name |
 | Load my Lichess games > Puzzles | [`lichess.org`](https://lichess.org) | the token and the number of puzzles you asked for |
 | Load Lichess game from clipboard | [`lichess.org`](https://lichess.org) | the 8-character ID of the game. Never the token, and nothing else from the clipboard |
+| Load Lichess puzzle of the day | [`lichess.org`](https://lichess.org) | nothing of yours: neither the token nor any setting |
 | Lichess explorer, once chosen | `explorer.lichess.org` | the position (piece placement, side to move, castling rights and en passant square, without move numbers), and the token if one is saved |
 | ChessDB.cn evals, once chosen | `www.chessdb.cn` | the same positions. Never the token |
 | Check for a new version, at startup | `api.github.com` | nothing of yours: neither the token nor any setting |
@@ -115,7 +116,7 @@ Every request also carries what any request from a browser carries, such as your
 
 ## Lichess
 
-The [README](README.md#lichess) describes the four places where Nibbler-NG uses Lichess, and how to use them. This chapter gives their details and the error messages they show. What they send is in [What leaves your machine](#what-leaves-your-machine).
+The [README](README.md#lichess) describes the five places where Nibbler-NG uses Lichess, and how to use them. This chapter gives their details and the error messages they show. What they send is in [What leaves your machine](#what-leaves-your-machine).
 
 ### The Lichess API token
 
@@ -125,7 +126,7 @@ The [README](README.md#lichess) describes the four places where Nibbler-NG uses 
 
 **Permissions.** The games and the opening explorer need no permission. Studies needs the permission `study:read` ("Read private studies and broadcasts"), Puzzles the permission `puzzle:read` ("Read puzzle activity"). The link of the box Set Lichess API token opens `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, the page of Lichess that creates a token, with the name Nibbler-NG and these two permissions already ticked. When the token lacks the permission, Lichess answers HTTP 403 with `Missing scope`: Nibbler-NG then opens the box of the token, with that link and an explanation, instead of an error message. Lichess cannot add a permission to a token: create a new one, then delete the old one.
 
-**Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games, all nine entries, and with the requests of the opening explorer, never with Load Lichess game from clipboard, which does not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
+**Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games, all nine entries, and with the requests of the opening explorer, never with Load Lichess game from clipboard or Load Lichess puzzle of the day, which do not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
 
 ### Load my Lichess games
 
@@ -171,6 +172,19 @@ Other points:
 * **The request.** `https://lichess.org/game/export/<id>?pgnInJson=true&clocks=false&evals=false`, in JSON, which says whether the game is over. The game becomes a list of one game, titled Lichess, with its date: Tree > Show PGN games list (Ctrl/Cmd+P) shows it, in place of the list of a PGN file opened before.
 * **Variants.** A single game is not filtered. A Chess960 game opens, and Nibbler-NG warns you if the engine does not support Chess960. A game of another variant can fail to load, with an error box that names the move Nibbler-NG could not read.
 
+### Load Lichess puzzle of the day
+
+* **The request.** `https://lichess.org/api/puzzle/daily`, in JSON, never with the token: a saved token that Lichess rejects does not affect it. As with the other commands that load from Lichess, one request at a time, and none for 60 seconds after an HTTP 429.
+* **The game.** Lichess sends the moves of the game, from its start up to the move of the opponent that sets the puzzle, then the solution. Nibbler-NG plays the moves of the game on a board, checks that the position reached is the one of the puzzle (pieces, side to move and castling rights), and opens the game at that position, where it ends. The game becomes a list of one game, titled Lichess: Tree > Show PGN games list (Ctrl/Cmd+P) shows it, in place of the list of a PGN file opened before, and a click on its line opens the game again at its first position. The engine is halted, as with any game loaded.
+* **The solution.** Nibbler-NG keeps it apart, in memory, until it closes or loads another puzzle of the day: neither the move list, nor the arrow keys, nor File > Save this game... and File > Write PGN to clipboard show it. File > Show puzzle solution plays it from the position of the puzzle (see below), makes that line the main line, and goes back to the position of the puzzle: the right arrow then plays the solution. This ends the puzzle (see below). The moves already played at that position are kept: those that start the solution become its first moves, the others stay as variations. Run again, it doubles nothing. It asks nothing of Lichess. If no position of the game that is open is the one of the puzzle, after New game for instance, it gives "Load the Lichess puzzle of the day first.".
+* **The position of the puzzle.** The one where the game loaded stops, as long as that game is open. Once the game has been replaced, as after a click in the games list or a saved game opened again, Nibbler-NG looks for that position in the game that is open: the last one in its main line (the game may have reached it before), else the first one in its variations.
+* **Your moves.** As on Lichess, Nibbler-NG judges the moves you play from the position of the puzzle along its solution: the first one, then each one after a right move and its reply, until the puzzle ends. A line that leaves the solution is not judged any further, even if it comes back to the position of the puzzle. A right move becomes the main line, the status bar says "Correct, keep going." in green, and 500 ms later Nibbler-NG plays the reply of the solution, also as the main line. A wrong move gets "Not the move, try again." in red and is taken back 500 ms later, but it stays in the tree: if it was the first move played at that position, the move list shows it as the main line until the right move takes its place. A move that gives checkmate always solves the puzzle, even if it is not the one of the solution. The last move of the solution, or such a checkmate, gets "Puzzle solved!" in green. Nothing is played or taken back if the cursor moves within these 500 ms. These messages are in English in every language, and the status bar shows them, as its other short messages, even while the engine is starting.
+* **No engine while you solve.** As on Lichess, the engine does not start until the puzzle ends, on any position of its game: Analysis > Go, Analysis > Go and lock engine, Play > Play this colour, Play > Start self-play, Analysis > Auto-evaluate line and Analysis > Auto-evaluate line, backwards are refused, and the status bar says "Solve the puzzle first, or show its solution." in yellow. Display > Online API asks nothing and shows nothing either, not even figures already received, since the infobox sorts the moves by them. This holds as long as the game of the puzzle is open, also after a click in the games list or a saved game opened again, and stops with New game or another game.
+* **The end of the puzzle.** "Puzzle solved!" or File > Show puzzle solution ends the puzzle, as in the "view" mode of Lichess: the engine and the online API are free again, and your moves are no longer judged. Loading the puzzle of the day again starts it over. The state of the puzzle is kept in memory only: after Nibbler-NG restarts, a saved game of the puzzle is an ordinary game.
+* **Its tags.** `Event` gives `Lichess puzzle of the day`, then the ID and the rating of the puzzle, `Site` its page on Lichess (`https://lichess.org/training/<id>`), `White` and `Black` the players of the game, also shown in the title of the window, and `Date` the day you load it, in the time zone of your computer (Lichess does not give the date of the game). A name that does not have the form of a Lichess user name becomes `?`, and a rating that is not a whole number is left out.
+* **If the game does not match.** If a move of the game cannot be read, or if the position reached is not the one of the puzzle, the puzzle opens alone, at its position, with no moves, and its solution is kept apart in the same way. A solution that cannot be played gives "Lichess sent a reply that Nibbler-NG cannot read.".
+* **A new puzzle about every 24 hours.** Lichess picks a new puzzle of the day when the current one is more than 24 hours old, so it does not change at a fixed time. Until then, the command loads the same puzzle.
+
 ### Opening explorer
 
 The choice of Display > Online API is saved in `config.json` (`looker_api`).
@@ -190,19 +204,20 @@ Errors are shown in a box titled "Alert". The messages are in English in every l
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Load my Lichess games needs a token and none is saved |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | what you copied is not one of the accepted forms |
 | `This game is still being played. Nibbler-NG does not load Lichess games in progress.` | Load Lichess game from clipboard: the game is not over |
+| `Load the Lichess puzzle of the day first.` | Show puzzle solution: no puzzle of the day loaded since Nibbler-NG started, or the game that is open does not reach its position |
 | `Could not reach Lichess.` | the request failed: no network, DNS or firewall problem |
 | `Lichess rejected the API token.` | HTTP 401: the token is wrong, expired or revoked |
-| `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game) |
-| `Lichess says: too many requests. Please wait a minute.` | HTTP 429: the two commands then send nothing to Lichess for 60 seconds |
-| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | one of the two commands got HTTP 429 less than 60 seconds ago: nothing is sent |
-| `Nibbler-NG is already waiting for Lichess. Please wait.` | the other command has not finished: Lichess asks for one request at a time |
+| `Lichess says: not found.` | HTTP 404: no such game (wrong ID, deleted game, or an address that is not a game), or no puzzle of the day |
+| `Lichess says: too many requests. Please wait a minute.` | HTTP 429: the three commands that load from Lichess (Load my Lichess games, Load Lichess game from clipboard and Load Lichess puzzle of the day) then send nothing to Lichess for 60 seconds |
+| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | one of the three commands got HTTP 429 less than 60 seconds ago: nothing is sent |
+| `Nibbler-NG is already waiting for Lichess. Please wait.` | one of the three commands has not finished: Lichess asks for one request at a time |
 | `Lichess replied with HTTP status <n>.` | any other error status |
 | `Lichess sent a reply that Nibbler-NG cannot read.` | an answer of Lichess was not what Lichess normally sends |
 | `Lichess did not say who the API token belongs to.` | the answer to the first request had no user name |
 | `No data found.` | Lichess sent no game, no chapter and no puzzle that Nibbler-NG can use, or none of the type you chose |
 | `"<move>" -- <error>` | a game arrived but one of its moves cannot be read, a variant Nibbler-NG cannot play for instance |
 
-The 60 seconds after an HTTP 429 follow the rule of Lichess, which asks to wait a full minute. Nibbler-NG sets no time limit of its own on a request: if Lichess never answered, the two commands would keep giving "Nibbler-NG is already waiting for Lichess. Please wait." until the request fails or Nibbler-NG is restarted.
+The 60 seconds after an HTTP 429 follow the rule of Lichess, which asks to wait a full minute. Nibbler-NG sets no time limit of its own on a request: if Lichess never answered, the three commands would keep giving "Nibbler-NG is already waiting for Lichess. Please wait." until the request fails or Nibbler-NG is restarted.
 
 ## Check for a new version
 

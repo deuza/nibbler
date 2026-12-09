@@ -605,6 +605,18 @@ function menu_build() {
 					]
 				},
 				{
+					label: translate.t("Load Lichess puzzle of the day"),		// Fork: outside the submenu above, as it needs no token.
+					click: () => {
+						win.webContents.send("call", "load_lichess_daily_puzzle");
+					}
+				},
+				{
+					label: translate.t("Show puzzle solution"),					// Fork: the solution of that puzzle, kept apart.
+					click: () => {
+						win.webContents.send("call", "show_lichess_daily_solution");
+					}
+				},
+				{
 					type: "separator"
 				},
 				{

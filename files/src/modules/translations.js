@@ -39,6 +39,8 @@ let translations = {
 				"Imported": "Importées",
 				"Studies": "Études",
 				"Puzzles": "Problèmes",
+			"Load Lichess puzzle of the day": "Charger le problème du jour Lichess",
+			"Show puzzle solution": "Afficher la solution du problème",
 			"Save this game...": "Sauvegarder cette partie...",
 			"Write PGN to clipboard": "Copier PGN dans le presse-papiers",
 			"PGN saved statistics": "Statistiques PGN sauvegardées",
