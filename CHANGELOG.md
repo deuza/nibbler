@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `install.sh` removes its temporary folder when it ends, even after an error, a refusal or Ctrl-C. Each run left the downloaded archive there, about 200 MB, and a run that stopped before installing, after a no to replacing an existing installation for instance, also left the extracted application, about 400 MB more. Where `/tmp` is held in memory (tmpfs), as by default on Debian 13, these files took up memory until the next restart at the latest. Earlier runs left their files in folders named `/tmp/tmp.` followed by 10 random characters: `ls -d /tmp/tmp.*/nibbler*` finds them.
+
 ## [4.0.0] - 2026-12-08
 
 This release renames the application Nibbler-NG, with a settings folder of its own. The settings of a 3.x version are no longer read, which is why the first number of the version changes. `TECHNICAL.md` says how to copy them, in "Keeping the settings of Nibbler".

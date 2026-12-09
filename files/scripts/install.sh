@@ -29,6 +29,8 @@ SUMS_URL="${BASE_URL}/releases/download/${VERSION}/SHA256SUMS"
 
 # create and enter temp dir
 TEMP_DIR=$(mktemp -d)
+# remove it when the script ends, whatever the outcome (error, "n", Ctrl-C)
+trap 'rm -rf "${TEMP_DIR}"' EXIT
 cd "${TEMP_DIR}"
 
 # download
