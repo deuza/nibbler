@@ -26,10 +26,10 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techni
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.0.0 :
+Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.0.1 :
 
-* **Windows** : `nibbler-ng-4.0.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`.
-* **Linux** : `nibbler-ng-4.0.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.0.0-linux.tar.gz` et lancez `nibbler-ng-4.0.0-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe dans `/opt/nibbler-ng` avec une entrée de menu (il a besoin de `sudo`, voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
+* **Windows** : `nibbler-ng-4.0.1-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`.
+* **Linux** : `nibbler-ng-4.0.1-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.0.1-linux.tar.gz` et lancez `nibbler-ng-4.0.1-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe dans `/opt/nibbler-ng` avec une entrée de menu (il a besoin de `sudo`, voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler-NG.app` sur votre Mac à partir des sources de la version et de l'Electron officiel (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 
 Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler-NG utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis".

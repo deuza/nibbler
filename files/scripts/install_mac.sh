@@ -11,7 +11,7 @@ ok() {
 }
 
 WORKDIR="/tmp/nibbler-ng-install"
-VERSION="4.0.0"
+VERSION="4.0.1"
 ELECTRON_VERSION="45.6.2"
 
 ARCH="$(uname -m)"
