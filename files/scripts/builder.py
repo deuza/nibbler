@@ -1,8 +1,8 @@
 import json, os, shutil, zipfile
 
 zips = {
-	"windows": "scripts/electron_zipped/electron-v45.6.1-win32-x64.zip",
-	"linux": "scripts/electron_zipped/electron-v45.6.1-linux-x64.zip",
+	"windows": "scripts/electron_zipped/electron-v45.6.2-win32-x64.zip",
+	"linux": "scripts/electron_zipped/electron-v45.6.2-linux-x64.zip",
 }
 
 # To build Nibbler-NG: (for info see https://electronjs.org/docs/tutorial/application-distribution)
