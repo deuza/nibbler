@@ -88,14 +88,14 @@ Nibbler-NG est une application Electron : Electron embarque le moteur de navigat
 
 | | Nibbler officiel (Windows, Linux) | Nibbler-NG |
 | --- | --- | --- |
-| Electron | 9.4.4 | 45.6.2 |
+| Electron | 9.4.4 | 45.7.0 |
 | Chromium | 83.0.4103.122 | 156.0.8078.129 |
 | Node.js | 12.14.1 | 24.23.0 |
 | Support | [terminé le 3 mars 2021](https://releases.electronjs.org/release/v9.4.4) | Branche Electron 45 [maintenue jusqu'au 27 avril 2027](https://endoflife.date/electron) |
 
-Electron 9 ne reçoit plus aucune correction, y compris de sécurité. Dans Nibbler-NG, `builder.py` construit les versions Windows et Linux avec Electron 45.6.2. Cette version a été testée avec Lc0 et Stockfish sous Windows 11, Debian Trixie et macOS sur Apple Silicon. Fichier > À propos donne la version de Nibbler-NG et celle de l'Electron qui le fait tourner (`Nibbler-NG <version> in Electron <version>`).
+Electron 9 ne reçoit plus aucune correction, y compris de sécurité. Dans Nibbler-NG, `builder.py` construit les versions Windows et Linux avec Electron 45.7.0. Cette version a été testée avec Lc0 et Stockfish sous Windows 11, Debian Trixie et macOS sur Apple Silicon. Fichier > À propos donne la version de Nibbler-NG et celle de l'Electron qui le fait tourner (`Nibbler-NG <version> in Electron <version>`).
 
-Electron 45 demande un système 64 bits (x64 ou arm64), macOS 13 (Ventura) ou plus récent et Windows 10 ou plus récent ([plateformes prises en charge par Electron 45](https://github.com/electron/electron/blob/v45.6.2/README.md#platform-support), [Electron et Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)). Sous Windows et Linux, les archives de Nibbler-NG sont construites pour les processeurs x64 uniquement, et Electron sur arm64 n'a pas été testé avec Nibbler-NG.
+Electron 45 demande un système 64 bits (x64 ou arm64), macOS 13 (Ventura) ou plus récent et Windows 10 ou plus récent ([plateformes prises en charge par Electron 45](https://github.com/electron/electron/blob/v45.7.0/README.md#platform-support), [Electron et Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)). Sous Windows et Linux, les archives de Nibbler-NG sont construites pour les processeurs x64 uniquement, et Electron sur arm64 n'a pas été testé avec Nibbler-NG.
 
 Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne une nouvelle version de Nibbler-NG et incrémente le troisième numéro de sa version (4.0.1, 4.0.2, ...). Une version qui apporte des fonctionnalités incrémente le deuxième (4.1.0). Le premier numéro ne change que si les réglages cessent d'être lus ou si la configuration minimale du système est relevée : la 4.0.0 renomme l'application, et avec elle le dossier de ses réglages (voir [Fichiers de réglages](#fichiers-de-réglages)).
 
@@ -362,7 +362,7 @@ Le script a besoin de `git`, `curl`, `sha256sum`, `python3`, `zip`, de GNU `tar`
 
 ## Lancer depuis les sources
 
-Pour lancer Nibbler-NG directement depuis les sources, installez Electron 45.6.2 (par exemple `npm install -g electron@45.6.2`), puis lancez `electron .` dans `files/src`. Nibbler-NG n'a alors pas de dossier `engines`, mais il a le livre d'ouverture, qui fait partie des sources. Il utilise le même dossier de réglages qu'un Nibbler-NG installé : sous Linux, donnez à `XDG_CONFIG_HOME` un autre dossier pour les séparer. En root, Chromium demande aussi `--no-sandbox`. Lancé de cette façon, et seulement ainsi, Nibbler-NG contrôle ses traductions au démarrage et écrit dans le terminal, pour chaque langue, les entrées que le français a et qui manquent à cette langue (`Español missing: Coordinates`, par exemple). Les entrées que Nibbler-NG ajoute aux menus ne sont traduites qu'en français : chaque autre langue les liste donc.
+Pour lancer Nibbler-NG directement depuis les sources, installez Electron 45.7.0 (par exemple `npm install -g electron@45.7.0`), puis lancez `electron .` dans `files/src`. Nibbler-NG n'a alors pas de dossier `engines`, mais il a le livre d'ouverture, qui fait partie des sources. Il utilise le même dossier de réglages qu'un Nibbler-NG installé : sous Linux, donnez à `XDG_CONFIG_HOME` un autre dossier pour les séparer. En root, Chromium demande aussi `--no-sandbox`. Lancé de cette façon, et seulement ainsi, Nibbler-NG contrôle ses traductions au démarrage et écrit dans le terminal, pour chaque langue, les entrées que le français a et qui manquent à cette langue (`Español missing: Coordinates`, par exemple). Les entrées que Nibbler-NG ajoute aux menus ne sont traduites qu'en français : chaque autre langue les liste donc.
 
 ## Essayer une modification
 

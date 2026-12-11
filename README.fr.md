@@ -7,7 +7,7 @@
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler-ng?style=plastic)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler-ng?style=plastic)
 
-![Electron](https://img.shields.io/badge/Electron-45.6.2-47848F?style=plastic&logo=electron&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-45.7.0-47848F?style=plastic&logo=electron&logoColor=white)
 [![Lc0](https://img.shields.io/badge/Lc0-0.32.1-blue?style=plastic)](https://lczero.org)
 [![Stockfish](https://img.shields.io/badge/Stockfish-19-blue?style=plastic)](https://stockfishchess.org)
 [![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
@@ -34,7 +34,7 @@ Les archives sont jointes à chaque version, dans la section [Releases](https://
 
 Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler-NG utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis".
 
-Nibbler-NG est construit sur Electron 45.6.2, une version toujours maintenue, et demande un système 64 bits : Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux. Les archives Windows et Linux sont construites pour les processeurs x64. Voir [Un Electron à jour](TECHNICAL.fr.md#un-electron-à-jour).
+Nibbler-NG est construit sur Electron 45.7.0, une version toujours maintenue, et demande un système 64 bits : Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux. Les archives Windows et Linux sont construites pour les processeurs x64. Voir [Un Electron à jour](TECHNICAL.fr.md#un-electron-à-jour).
 
 Chaque version est accompagnée de la liste des sommes de contrôle de ses archives, signée par la clé OpenPGP du mainteneur ([Vérifier une version](TECHNICAL.fr.md#vérifier-une-version)), et ses archives peuvent être reconstruites à l'identique depuis les sources ([Construire votre propre version](TECHNICAL.fr.md#construire-votre-propre-version)).
 
