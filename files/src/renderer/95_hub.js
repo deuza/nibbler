@@ -37,9 +37,11 @@ function NewHub() {
 	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
 	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
+	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
+	hub.looker.held = () => hub.lichess_daily_solving();	// Fork: no online API while solving the puzzle of the day.
 	return hub;
 }
 
@@ -193,6 +195,11 @@ let hub_props = {
 	},
 
 	set_behaviour: function(s) {
+
+		if (s !== "halt" && this.lichess_daily_solving()) {		// Fork: no engine while solving the puzzle of the day, as on Lichess.
+			this.set_special_message("Solve the puzzle first, or show its solution.", "yellow", 5000);
+			s = "halt";
+		}
 
 		if (!this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
 			s = "halt";
@@ -1622,6 +1629,7 @@ let hub_props = {
 
 		this.tree.make_move(s);
 		this.position_changed();
+		this.lichess_daily_judge();						// Fork: says whether a move of the puzzle of the day is right.
 		return true;
 	},
 
@@ -2259,6 +2267,204 @@ let hub_props = {
 		this.load_lichess_game(id);
 	},
 
+	load_lichess_daily_puzzle: function() {			// Fork: for the menu item. The puzzle of the day, after the moves of its game.
+
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		this.lichess_start("Loading the puzzle of the day from Lichess...");
+
+		// A public route, so the token is not sent (lila serves it as anonymous). The game opens at the position of the puzzle,
+		// after the move of the opponent, as on Lichess. Its solution is kept apart, for show_lichess_daily_solution(), so
+		// that neither the move list nor the arrow keys give it away.
+
+		this.lichess_fetch("https://lichess.org/api/puzzle/daily", "application/json", false).then(text => {
+
+			let o = this.lichess_parse(text, false, o => o.game !== null && typeof o.game === "object" &&
+				o.puzzle !== null && typeof o.puzzle === "object")[0];
+			let made = this.lichess_daily_puzzle_pgn(o);
+
+			if (!made) {
+				throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
+			}
+
+			this.lichess_end();
+
+			// Loaded at once, not by load_pgn_from_string(), whose loader answers too late to move the cursor. As there, a PGN
+			// that is still loading is stopped, so that it can't replace this game.
+
+			for (let loader of this.loaders) {
+				if (loader.type === "pgn") {
+					loader.shutdown();
+				}
+			}
+
+			let pgndata = new_pgndata(Buffer.from(made.pgn), [0]);		// A list of one game, as for the other Lichess commands.
+			pgndata.source = "Lichess";
+			pgndata.show_dates = false;
+			pgndata.show_events = true;
+
+			if (this.load_pgn_object(pgndata.getrecord(0))) {
+				this.pgndata = pgndata;
+				this.pgn_choices_start = 0;
+				let end = this.tree.root.get_end();				// The game ends at the position of the puzzle.
+				this.lichess_daily_solution = {key: end.board.fen(false, true), moves: made.solution, node: end, over: false};
+				this.looker.clear_queue();						// Nothing more is asked while solving: see lichess_daily_solving().
+				if (this.tree.goto_end()) {
+					this.position_changed(false, true);
+				}
+			}
+
+		}).catch(err => {
+			this.lichess_end();
+			alert(err.message);
+		});
+	},
+
+	show_lichess_daily_solution: function() {		// Fork: for the menu item. The solution kept by load_lichess_daily_puzzle().
+
+		// It goes to the position of the puzzle (see lichess_daily_node()) and becomes the main line there: the moves already
+		// played that belong to it are kept, the others stay as variations. The cursor goes back to the position of the puzzle,
+		// so that the arrow keys play the solution from there. Nothing is asked of Lichess. The puzzle is then over, as when it
+		// is solved (see lichess_daily_solving()).
+
+		let solution = this.lichess_daily_solution;
+		let node = this.lichess_daily_node();
+
+		if (!node) {
+			alert("Load the Lichess puzzle of the day first.");
+			return;
+		}
+
+		solution.over = true;
+		this.tree.set_node(node);
+		this.tree.make_move_sequence(solution.moves);
+		this.tree.promote_to_main_line();
+		this.tree.set_node(node);
+		this.position_changed(false, true);
+	},
+
+	lichess_daily_node: function() {				// Fork: the node of the position of the puzzle of the day in the open game, or undefined.
+
+		// The node where the game loaded stops, while that game is open. Otherwise, as after a click in the games list or a saved
+		// game opened again, the last node of the main line with that position (the game may have reached it before), else the
+		// first one in the variations. The list of get_ordered_nodes() also holds the brackets of the variations, as strings.
+
+		let solution = this.lichess_daily_solution;
+
+		if (!solution) {
+			return undefined;
+		}
+		if (!solution.node.destroyed && solution.node.get_root() === this.tree.root) {
+			return solution.node;
+		}
+
+		let is_puzzle = n => typeof n !== "string" && n.board.fen(false, true) === solution.key;
+		let main = this.tree.root.future_node_history().filter(is_puzzle);
+
+		return main.length > 0 ? main[main.length - 1] : get_ordered_nodes(this.tree.root).find(is_puzzle);
+	},
+
+	lichess_daily_solving: function() {			// Fork: true while the puzzle of the day is open, neither solved nor given up.
+
+		// Meanwhile, as on Lichess, the engine does not start (see set_behaviour()) and the online API is neither asked nor shown
+		// (see NewHub()). Once the puzzle is over, solved or its solution shown, the engine is free and your moves are no longer
+		// judged, as in the "view" mode of Lichess. Loading the puzzle again starts it over.
+
+		let solution = this.lichess_daily_solution;
+		return Boolean(solution && !solution.over && this.lichess_daily_node());
+	},
+
+	lichess_daily_judge: function() {				// Fork: called by move(). Judges the move just made, as Lichess does, if it is one of
+													// yours in the puzzle of the day kept by load_lichess_daily_puzzle().
+
+		// Only your moves are judged, those played from the position of the puzzle (see lichess_daily_node()) along its solution,
+		// until the puzzle is over (see lichess_daily_solving()), and only while the engine does not play itself (Play this colour,
+		// self play). A right move becomes the main line, then the reply of the solution is played. A wrong one is taken back and
+		// stays in the tree. A move that gives checkmate always solves the puzzle. The delays check that the cursor has not moved
+		// meanwhile, nor the engine started to play.
+
+		let solution = this.lichess_daily_solution;
+		let judging = () => ["halt", "analysis_free", "analysis_locked"].includes(config.behaviour);
+
+		if (!solution || solution.over || !judging()) {
+			return;
+		}
+
+		let node = this.tree.node;
+		let near = false;							// First a quick test, as this runs after every move: the position nearby.
+
+		for (let n = node.parent, i = 0; n && i < solution.moves.length; n = n.parent, i++) {
+			if (n.board.fen(false, true) === solution.key) {
+				near = true;
+				break;
+			}
+		}
+
+		if (!near) {
+			return;
+		}
+
+		let puzzle = this.lichess_daily_node();
+		let start = node;
+		let line = [];								// The moves from the position of the puzzle to this one.
+
+		while (start !== puzzle && start.parent && line.length < solution.moves.length) {
+			line.unshift(start.move);
+			start = start.parent;
+		}
+
+		if (start !== puzzle || line.length % 2 === 0) {
+			return;									// Not from the position of the puzzle, or a move of the opponent.
+		}
+
+		let n = line.length - 1;					// Where this move is in the solution.
+
+		for (let i = 0; i < n; i++) {
+			if (line[i] !== solution.moves[i]) {
+				return;								// Somewhere off the solution: nothing to judge.
+			}
+		}
+
+		if (line[n] !== solution.moves[n] && !(node.board.no_moves() && node.board.king_in_check())) {
+			this.set_special_message("Not the move, try again.", "red", 3000);
+			setTimeout(() => {
+				if (this.tree.node === node && judging() && this.tree.set_node(node.parent)) {
+					this.position_changed(false, true);
+				}
+			}, 500);
+			return;
+		}
+
+		this.tree.promote_to_main_line();
+
+		if (n + 1 >= solution.moves.length || line[n] !== solution.moves[n]) {
+			this.lichess_daily_solved(solution);
+			return;
+		}
+
+		this.set_special_message("Correct, keep going.", "green", 3000);
+		setTimeout(() => {
+			if (this.tree.node === node && judging()) {
+				this.tree.make_move(solution.moves[n + 1]);
+				this.tree.promote_to_main_line();	// Another move may already have been played there.
+				this.position_changed();
+				if (n + 2 >= solution.moves.length) {
+					this.lichess_daily_solved(solution);
+				}
+			}
+		}, 500);
+	},
+
+	lichess_daily_solved: function(solution) {		// Fork: called by lichess_daily_judge() when the puzzle of the day is solved.
+		solution.over = true;						// See lichess_daily_solving().
+		this.set_special_message("Puzzle solved!", "green", 5000);
+		this.looker.add_to_queue(this.tree.node.board);		// Held back until now.
+	},
+
 	lichess_type_label: function(type) {			// The label of a type of games of Load my Lichess games, as in the menu, or undefined.
 		let labels = {all: "All", rated: "Rated", wins: "Wins", losses: "Losses", draws: "Draws", bookmarked: "Bookmarked", imported: "Imported",
 			studies: "Studies", puzzles: "Puzzles"};
@@ -2533,6 +2739,100 @@ let hub_props = {
 		tags.push(`[SetUp "1"]`);
 
 		return `${tags.join("\n")}\n\n${moves.join(" ")} *`;
+	},
+
+	lichess_daily_puzzle_pgn: function(o) {		// Fork: the puzzle of the day of Lichess as {pgn, solution}, or null. The game of pgn
+												// ends at the position of the puzzle, and solution holds its moves, in the format of Nibbler.
+
+		// The game comes as moves in SAN from the start, up to the move of the opponent that sets the puzzle. Each one is played
+		// on a board, so that only legal moves go into the text, and the position reached must be the one of the puzzle (pieces,
+		// side to move, castling rights). Otherwise the puzzle opens alone, at its position. The solution is checked from the
+		// position where it will be played. Tags only get values that can't break a PGN.
+
+		let p = o.puzzle;
+		let g = o.game;
+
+		if (typeof p.id !== "string" || !/^[A-Za-z0-9]{1,16}$/.test(p.id) || typeof p.fen !== "string" ||
+			!Array.isArray(p.solution) || p.solution.length === 0) {
+			return null;
+		}
+
+		let target;
+
+		try {
+			target = LoadFEN(p.fen);
+		} catch (err) {
+			return null;
+		}
+
+		let board = LoadFEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+		let moves = [];
+
+		for (let san of (typeof g.pgn === "string" ? g.pgn.split(" ") : [])) {
+			if (san === "") {
+				continue;
+			}
+			let [s, error] = board.parse_pgn(san);
+			if (error) {
+				moves = [];
+				break;
+			}
+			if (board.active === "w") {
+				moves.push(`${board.fullmove}.`);
+			}
+			moves.push(board.nice_string(s));
+			board = board.move(s);
+		}
+
+		let key = (b) => b.fen(false, true).split(" ").slice(0, 3).join(" ");
+		let alone = moves.length === 0 || key(board) !== key(target);
+
+		if (alone) {
+			board = target;
+			moves = [];
+		}
+
+		let solution = [];
+
+		for (let s of p.solution) {
+			if (typeof s !== "string") {
+				return null;
+			}
+			s = board.c960_castling_converter(s);			// Lichess writes castling as e1g1, Nibbler as e1h1.
+			if (board.illegal(s) !== "") {
+				return null;
+			}
+			solution.push(s);
+			board = board.move(s);
+		}
+
+		let event = `Lichess puzzle of the day ${p.id}`;
+		if (Number.isSafeInteger(p.rating)) {
+			event += ` (${p.rating})`;
+		}
+
+		let tags = [
+			`[Event "${event}"]`,
+			`[Site "https://lichess.org/training/${p.id}"]`,
+			`[Date "${DateString(new Date())}"]`,		// Lichess gives no date: the day it is loaded, as for a new game (NewRoot).
+		];
+
+		for (let colour of ["White", "Black"]) {
+			let player = Array.isArray(g.players) ? g.players.find(x => x && x.color === colour.toLowerCase()) : undefined;
+			let ok = player && typeof player.name === "string" && /^[A-Za-z0-9_-]{1,30}$/.test(player.name);
+			tags.push(`[${colour} "${ok ? player.name : "?"}"]`);
+		}
+
+		tags.push(`[Result "*"]`);
+
+		if (alone) {
+			tags.push(`[FEN "${target.fen(true)}"]`);
+			tags.push(`[SetUp "1"]`);
+		}
+
+		moves.push("*");
+
+		return {pgn: `${tags.join("\n")}\n\n${moves.join(" ")}`, solution};
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------

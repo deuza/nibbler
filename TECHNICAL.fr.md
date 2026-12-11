@@ -107,6 +107,7 @@ Electron est mis à jour régulièrement. Chaque mise à jour d'Electron donne u
 | Charger mes parties Lichess > Études | [`lichess.org`](https://lichess.org) | le jeton et votre nom d'utilisateur |
 | Charger mes parties Lichess > Problèmes | [`lichess.org`](https://lichess.org) | le jeton et le nombre de problèmes que vous avez demandés |
 | Charger une partie Lichess du presse-papiers | [`lichess.org`](https://lichess.org) | l'identifiant de 8 caractères de la partie. Jamais le jeton, et rien d'autre du presse-papiers |
+| Charger le problème du jour Lichess | [`lichess.org`](https://lichess.org) | rien qui vous concerne : ni le jeton, ni aucun réglage |
 | Explorateur Lichess, une fois choisi | `explorer.lichess.org` | la position (placement des pièces, trait, droits de roque et case de prise en passant, sans numéros de coup), et le jeton s'il est enregistré |
 | Évals ChessDB.cn, une fois choisies | `www.chessdb.cn` | les mêmes positions. Jamais le jeton |
 | Recherche d'une nouvelle version, au démarrage | `api.github.com` | rien qui vous concerne : ni le jeton, ni aucun réglage |
@@ -115,7 +116,7 @@ Chaque requête porte aussi ce que porte toute requête d'un navigateur, comme v
 
 ## Lichess
 
-Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG utilise Lichess, et comment s'en servir. Ce chapitre en donne les détails et les messages d'erreur. Ce qu'ils envoient est dans [Ce qui sort de votre machine](#ce-qui-sort-de-votre-machine).
+Le [README](README.fr.md#lichess) décrit les cinq endroits où Nibbler-NG utilise Lichess, et comment s'en servir. Ce chapitre en donne les détails et les messages d'erreur. Ce qu'ils envoient est dans [Ce qui sort de votre machine](#ce-qui-sort-de-votre-machine).
 
 ### Le jeton d'API Lichess
 
@@ -125,7 +126,7 @@ Le [README](README.fr.md#lichess) décrit les quatre endroits où Nibbler-NG uti
 
 **Permissions.** Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission. Études demande la permission `study:read` ("Lire les études privées et les diffusions"), Problèmes la permission `puzzle:read` ("Lire l'activité des problèmes"). Le lien de la boîte Définir le jeton API Lichess ouvre `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, la page de Lichess qui crée un jeton, avec le nom Nibbler-NG et ces deux permissions déjà cochées. Quand le jeton n'a pas la permission, Lichess répond HTTP 403 avec `Missing scope` : Nibbler-NG ouvre alors la boîte du jeton, avec ce lien et une explication, au lieu d'un message d'erreur. Lichess ne permet pas d'ajouter une permission à un jeton : créez-en un nouveau, puis supprimez l'ancien.
 
-**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess, ses neuf entrées, et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers, qui n'en a pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
+**Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess, ses neuf entrées, et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers ni avec Charger le problème du jour Lichess, qui n'en ont pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
 
 ### Charger mes parties Lichess
 
@@ -171,6 +172,19 @@ Autres points :
 * **La requête.** `https://lichess.org/game/export/<id>?pgnInJson=true&clocks=false&evals=false`, en JSON, qui dit si la partie est terminée. La partie devient une liste d'une seule partie, intitulée Lichess, avec sa date : Arbre > Afficher la liste des parties PGN (Ctrl/Cmd+P) l'affiche, à la place de la liste d'un fichier PGN ouvert auparavant.
 * **Variantes.** Une partie isolée n'est pas filtrée. Une partie Chess960 s'ouvre, et Nibbler-NG vous prévient si le moteur ne gère pas Chess960. Une partie d'une autre variante peut ne pas se charger, avec une boîte d'erreur qui nomme le coup que Nibbler-NG n'a pas pu lire.
 
+### Charger le problème du jour Lichess
+
+* **La requête.** `https://lichess.org/api/puzzle/daily`, en JSON, jamais avec le jeton : un jeton enregistré que Lichess refuse ne la gêne pas. Comme pour les autres commandes qui chargent depuis Lichess, une requête à la fois, et aucune pendant 60 secondes après une réponse HTTP 429.
+* **La partie.** Lichess envoie les coups de la partie, depuis son début jusqu'au coup de l'adversaire qui pose le problème, puis la solution. Nibbler-NG joue les coups de la partie sur un échiquier, vérifie que la position atteinte est celle du problème (pièces, trait et droits de roque), et ouvre la partie à cette position, où elle s'arrête. La partie devient une liste d'une seule partie, intitulée Lichess : Arbre > Afficher la liste des parties PGN (Ctrl/Cmd+P) l'affiche, à la place de la liste d'un fichier PGN ouvert auparavant, et un clic sur sa ligne rouvre la partie à sa première position. Le moteur est arrêté, comme pour toute partie chargée.
+* **La solution.** Nibbler-NG la garde à part, en mémoire, jusqu'à sa fermeture ou jusqu'au chargement d'un autre problème du jour : ni la liste des coups, ni les flèches du clavier, ni Fichier > Sauvegarder cette partie... et Fichier > Copier PGN dans le presse-papiers ne la montrent. Fichier > Afficher la solution du problème la joue depuis la position du problème (voir plus bas), fait de cette ligne la ligne principale, et revient à la position du problème : la flèche droite joue alors la solution. Cela termine le problème (voir plus bas). Les coups déjà joués à cette position sont gardés : ceux qui commencent la solution en deviennent les premiers coups, les autres restent en variantes. Relancée, la commande ne double rien. Elle ne demande rien à Lichess. Si aucune position de la partie ouverte n'est celle du problème, après Nouvelle partie par exemple, elle donne "Load the Lichess puzzle of the day first.".
+* **La position du problème.** Celle où s'arrête la partie chargée, tant que cette partie est ouverte. Une fois la partie remplacée, comme après un clic dans la liste des parties ou une partie sauvegardée rouverte, Nibbler-NG cherche cette position dans la partie ouverte : la dernière de sa ligne principale (la partie a pu l'atteindre plus tôt), sinon la première de ses variantes.
+* **Vos coups.** Comme sur Lichess, Nibbler-NG juge les coups que vous jouez depuis la position du problème en suivant sa solution : le premier, puis chacun de ceux qui suivent un bon coup et sa réponse, jusqu'à la fin du problème. Une ligne qui quitte la solution n'est plus jugée, même si elle revient à la position du problème. Un bon coup passe en ligne principale, la barre d'état affiche "Correct, keep going." en vert, et 500 ms plus tard Nibbler-NG joue la réponse de la solution, elle aussi en ligne principale. Un mauvais coup reçoit "Not the move, try again." en rouge et il est repris 500 ms plus tard, mais il reste dans l'arbre : s'il était le premier coup joué à cette position, la liste des coups l'affiche en ligne principale jusqu'à ce que le bon coup prenne sa place. Un coup qui fait mat résout toujours le problème, même si ce n'est pas celui de la solution. Le dernier coup de la solution, ou un tel mat, reçoit "Puzzle solved!" en vert. Rien n'est joué ni repris si le curseur bouge pendant ces 500 ms. Ces messages sont en anglais dans toutes les langues, et la barre d'état les affiche, comme ses autres messages brefs, même pendant le démarrage du moteur.
+* **Aucun moteur pendant la résolution.** Comme sur Lichess, le moteur ne démarre pas avant la fin du problème, sur aucune position de sa partie : Analyse > Démarrer, Analyse > Démarrer et verrouiller le moteur, Jouer > Jouer cette couleur, Jouer > Démarrer auto-jeu, Analyse > Auto-évaluer la ligne et Analyse > Auto-évaluer la ligne, en arrière sont refusés, et la barre d'état affiche "Solve the puzzle first, or show its solution." en jaune. Affichage > API en ligne ne demande ni n'affiche rien non plus, pas même des valeurs déjà reçues, puisque l'infobox classe les coups selon elles. Cela vaut tant que la partie du problème est ouverte, y compris après un clic dans la liste des parties ou une partie sauvegardée rouverte, et cesse avec Nouvelle partie ou une autre partie.
+* **La fin du problème.** "Puzzle solved!" ou Fichier > Afficher la solution du problème termine le problème, comme le mode "view" de Lichess : le moteur et l'API en ligne sont de nouveau libres, et vos coups ne sont plus jugés. Charger de nouveau le problème du jour le recommence. L'état du problème n'est gardé qu'en mémoire : après un redémarrage de Nibbler-NG, une partie sauvegardée du problème est une partie ordinaire.
+* **Ses balises.** `Event` donne `Lichess puzzle of the day`, puis l'identifiant et la cote du problème, `Site` sa page sur Lichess (`https://lichess.org/training/<id>`), `White` et `Black` les joueurs de la partie, affichés aussi dans le titre de la fenêtre, et `Date` le jour où vous la chargez, dans le fuseau horaire de votre ordinateur (Lichess ne donne pas la date de la partie). Un nom qui n'a pas la forme d'un nom d'utilisateur Lichess devient `?`, et une cote qui n'est pas un nombre entier est omise.
+* **Si la partie ne correspond pas.** Si un coup de la partie est illisible, ou si la position atteinte n'est pas celle du problème, le problème s'ouvre seul, à sa position, sans coups, et sa solution est gardée à part de la même façon. Une solution qui ne peut pas être jouée donne "Lichess sent a reply that Nibbler-NG cannot read.".
+* **Un nouveau problème toutes les 24 heures environ.** Lichess choisit un nouveau problème du jour quand le courant a plus de 24 heures : il ne change donc pas à heure fixe. Jusque-là, la commande charge le même problème.
+
 ### Explorateur d'ouvertures
 
 Le choix d'Affichage > API en ligne est enregistré dans `config.json` (`looker_api`).
@@ -190,19 +204,20 @@ Les erreurs s'affichent dans une boîte intitulée "Alert". Les messages sont en
 | `Please set a Lichess API token first (Display > Online API > Set Lichess API token).` | Charger mes parties Lichess a besoin d'un jeton et aucun n'est enregistré |
 | `The clipboard does not contain the URL or the ID of a Lichess game.` | ce que vous avez copié n'est pas l'une des formes acceptées |
 | `This game is still being played. Nibbler-NG does not load Lichess games in progress.` | Charger une partie Lichess du presse-papiers : la partie n'est pas terminée |
+| `Load the Lichess puzzle of the day first.` | Afficher la solution du problème : aucun problème du jour chargé depuis le démarrage de Nibbler-NG, ou la partie ouverte n'atteint pas sa position |
 | `Could not reach Lichess.` | la requête a échoué : pas de réseau, problème de DNS ou de pare-feu |
 | `Lichess rejected the API token.` | HTTP 401 : le jeton est erroné, expiré ou révoqué |
-| `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie) |
-| `Lichess says: too many requests. Please wait a minute.` | HTTP 429 : les deux commandes n'envoient alors plus rien à Lichess pendant 60 secondes |
-| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | l'une des deux commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
-| `Nibbler-NG is already waiting for Lichess. Please wait.` | l'autre commande n'a pas fini : Lichess demande une requête à la fois |
+| `Lichess says: not found.` | HTTP 404 : cette partie n'existe pas (identifiant erroné, partie supprimée, ou adresse qui n'est pas une partie), ou pas de problème du jour |
+| `Lichess says: too many requests. Please wait a minute.` | HTTP 429 : les trois commandes qui chargent depuis Lichess (Charger mes parties Lichess, Charger une partie Lichess du presse-papiers et Charger le problème du jour Lichess) n'envoient alors plus rien à Lichess pendant 60 secondes |
+| `Lichess asked Nibbler-NG to slow down. Please wait <n> seconds.` | l'une des trois commandes a reçu un HTTP 429 il y a moins de 60 secondes : rien n'est envoyé |
+| `Nibbler-NG is already waiting for Lichess. Please wait.` | l'une des trois commandes n'a pas fini : Lichess demande une requête à la fois |
 | `Lichess replied with HTTP status <n>.` | tout autre statut d'erreur |
 | `Lichess sent a reply that Nibbler-NG cannot read.` | une réponse de Lichess n'était pas ce que Lichess envoie d'habitude |
 | `Lichess did not say who the API token belongs to.` | la réponse à la première requête ne contenait pas de nom d'utilisateur |
 | `No data found.` | Lichess n'a envoyé aucune partie, aucun chapitre ni aucun problème que Nibbler-NG puisse utiliser, ou aucun du type choisi |
 | `"<move>" -- <error>` | une partie est arrivée mais l'un de ses coups est illisible, une variante que Nibbler-NG ne sait pas jouer par exemple |
 
-Les 60 secondes qui suivent un HTTP 429 viennent de la règle de Lichess, qui demande d'attendre une minute entière. Nibbler-NG ne fixe aucun délai à une requête : si Lichess ne répondait jamais, les deux commandes continueraient d'afficher "Nibbler-NG is already waiting for Lichess. Please wait." jusqu'à l'échec de la requête ou au redémarrage de Nibbler-NG.
+Les 60 secondes qui suivent un HTTP 429 viennent de la règle de Lichess, qui demande d'attendre une minute entière. Nibbler-NG ne fixe aucun délai à une requête : si Lichess ne répondait jamais, les trois commandes continueraient d'afficher "Nibbler-NG is already waiting for Lichess. Please wait." jusqu'à l'échec de la requête ou au redémarrage de Nibbler-NG.
 
 ## Recherche d'une nouvelle version
 

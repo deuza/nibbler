@@ -43,6 +43,10 @@ function NewStatusHandler() {
 			`${config.behaviour}, ` +
 			`${SafeStringHTML(engine.last_send || "")}`;
 
+		} else if (this.special_message && performance.now() < this.special_message_timeout) {	// Fork: even with no engine ready.
+
+			statusbox.innerHTML = `<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
+
 		} else if (!engine.ever_received_uciok) {
 
 			statusbox.innerHTML = `<span class="yellow">Awaiting uciok from engine</span>`;
@@ -50,10 +54,6 @@ function NewStatusHandler() {
 		} else if (!engine.ever_received_readyok) {
 
 			statusbox.innerHTML = `<span class="yellow">Awaiting readyok from engine</span>`;
-
-		} else if (this.special_message && performance.now() < this.special_message_timeout) {
-
-			statusbox.innerHTML = `<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
 
 		} else if (engine.unresolved_stop_time && performance.now() - engine.unresolved_stop_time > 500) {
 
