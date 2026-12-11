@@ -17,15 +17,10 @@ WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/nibbler-ng-install.XXXXXXXX")"
 VERSION="4.1.0"
 ELECTRON_VERSION="45.7.0"
 
-# Remove the work folder when the script stops with an error, a refusal or Ctrl-C. A success
-# decides below: the folder goes once the application is installed, and stays for the choice 3.
-cleanup_on_failure() {
-	local exit_code="$1"
-	if [[ "$exit_code" -ne 0 ]]; then
-		rm -rf "$WORKDIR"
-	fi
-}
-trap 'cleanup_on_failure "$?"' EXIT
+# Remove the work folder whenever the script ends, as install.sh does: after an error, a refusal
+# or Ctrl-C, and after a success, which removes it below once the application is installed.
+# Whatever the exit code, which Ctrl-C can leave at 0.
+trap 'rm -rf "$WORKDIR"' EXIT
 
 ARCH="$(uname -m)"
 case "$ARCH" in
@@ -49,7 +44,6 @@ OLD_USER_APP="$HOME/Applications/Nibbler-NG.app"
 msg "Where should Nibbler-NG be installed?"
 printf "  1) for all the users of this Mac, in %s (needs sudo)\n" "$SYSTEM_DIR"
 printf "  2) for you only, in %s\n" "$USER_DIR"
-printf "  3) nowhere: leave Nibbler-NG.app in %s\n" "$WORKDIR/electron"
 while true; do
 	if ! read -r -p "Your choice [1]: " INSTALL_FOR; then
 		printf "\n"
@@ -58,8 +52,8 @@ while true; do
 	fi
 	INSTALL_FOR="${INSTALL_FOR:-1}"
 	case "$INSTALL_FOR" in
-		1 | 2 | 3) break ;;
-		*) printf "Please answer 1, 2 or 3\n" ;;
+		1 | 2) break ;;
+		*) printf "Please answer 1 or 2\n" ;;
 	esac
 done
 DEST_DIR=""
@@ -89,13 +83,11 @@ check_replaced() {
 	fi
 }
 # The folder itself is reused only when it holds Nibbler-NG: anything else there is left alone.
-if [[ "$INSTALL_FOR" != 3 && -e "$DEST_DIR" && ! -e "$DEST_DIR/Nibbler-NG.app" ]]; then
+if [[ -e "$DEST_DIR" && ! -e "$DEST_DIR/Nibbler-NG.app" ]]; then
 	msg "$DEST_DIR exists, but it is not an installation of Nibbler-NG"
 	exit 1
 fi
-if [[ "$INSTALL_FOR" != 3 ]]; then
-	check_replaced "$DEST_DIR/Nibbler-NG.app"
-fi
+check_replaced "$DEST_DIR/Nibbler-NG.app"
 if [[ "$INSTALL_FOR" == 2 ]]; then
 	check_replaced "$OLD_USER_APP"
 fi
@@ -199,39 +191,33 @@ cat >"$WEBLOC" <<'EOF'
 EOF
 
 msg "Nice, here you go!"
-if [[ "$INSTALL_FOR" != 3 ]]; then
-	DEST_APP="$DEST_DIR/Nibbler-NG.app"
-	msg "Installing Nibbler-NG.app to ${DEST_DIR}..."
-	as_installer mkdir -p "$DEST_DIR"
-	# The old copy is renamed first, and removed once the new one is in place: should macOS
-	# refuse to remove it, Nibbler-NG is installed all the same.
-	if [[ -e "$DEST_APP" ]]; then
-		as_installer mv "$DEST_APP" "$DEST_APP.old"
-	fi
-	as_installer mv -f "$APP" "$WEBLOC" "$DEST_DIR/"
-	as_installer rm -rf "$DEST_APP.old"
-	if [[ "$INSTALL_FOR" == 1 ]]; then
-		# An installation for all the users belongs to root, not to the user who ran this
-		# script; -h changes the symbolic links themselves, never the files they point to.
-		as_installer chown -R -h root:wheel "$DEST_DIR"
-	else
-		rm -rf "$OLD_USER_APP"
-	fi
-	# Nothing in the work folder is needed any more: leave it, then remove it.
-	cd /
-	rm -rf "$WORKDIR"
-	ok "Installed Nibbler-NG.app to ${DEST_APP}!"
-	# An installation of the other kind is left as it is.
-	if is_nibbler_ng "$OTHER_DIR/Nibbler-NG.app"; then
-		msg "Another installation of Nibbler-NG, in ${OTHER_DIR}, is left as it is"
-	fi
-	if [[ "$INSTALL_FOR" == 1 ]] && is_nibbler_ng "$OLD_USER_APP"; then
-		msg "Another installation of Nibbler-NG, ${OLD_USER_APP}, is left as it is"
-	fi
-	# The Finder may be out of reach, over ssh for instance: that is no error.
-	open -R "$DEST_APP" || true
-else
-	msg "IMPORTANT: Make sure to move app under Applications/ or ~/Applications!"
-	printf "Nibbler-NG.app and its link wait in %s\n" "$APP_DIR"
-	open "$APP_DIR" || true
+DEST_APP="$DEST_DIR/Nibbler-NG.app"
+msg "Installing Nibbler-NG.app to ${DEST_DIR}..."
+as_installer mkdir -p "$DEST_DIR"
+# The old copy is renamed first, and removed once the new one is in place: should macOS
+# refuse to remove it, Nibbler-NG is installed all the same.
+if [[ -e "$DEST_APP" ]]; then
+	as_installer mv "$DEST_APP" "$DEST_APP.old"
 fi
+as_installer mv -f "$APP" "$WEBLOC" "$DEST_DIR/"
+as_installer rm -rf "$DEST_APP.old"
+if [[ "$INSTALL_FOR" == 1 ]]; then
+	# An installation for all the users belongs to root, not to the user who ran this
+	# script; -h changes the symbolic links themselves, never the files they point to.
+	as_installer chown -R -h root:wheel "$DEST_DIR"
+else
+	rm -rf "$OLD_USER_APP"
+fi
+# Nothing in the work folder is needed any more: leave it, then remove it.
+cd /
+rm -rf "$WORKDIR"
+ok "Installed Nibbler-NG.app to ${DEST_APP}!"
+# An installation of the other kind is left as it is.
+if is_nibbler_ng "$OTHER_DIR/Nibbler-NG.app"; then
+	msg "Another installation of Nibbler-NG, in ${OTHER_DIR}, is left as it is"
+fi
+if [[ "$INSTALL_FOR" == 1 ]] && is_nibbler_ng "$OLD_USER_APP"; then
+	msg "Another installation of Nibbler-NG, ${OLD_USER_APP}, is left as it is"
+fi
+# The Finder may be out of reach, over ssh for instance: that is no error.
+open -R "$DEST_APP" || true
