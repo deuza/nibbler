@@ -4,6 +4,30 @@
 
 Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs et le livre d'ouverture fournis, les scripts d'installation, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
+## Sommaire
+
+* [Fichiers de réglages](#fichiers-de-réglages)
+  * [Reprendre les réglages de Nibbler](#reprendre-les-réglages-de-nibbler)
+* [Un Electron à jour](#un-electron-à-jour)
+* [Ce qui sort de votre machine](#ce-qui-sort-de-votre-machine)
+* [Lichess](#lichess)
+  * [Le jeton d'API Lichess](#le-jeton-dapi-lichess)
+  * [Charger mes parties Lichess](#charger-mes-parties-lichess)
+  * [Charger une partie Lichess du presse-papiers](#charger-une-partie-lichess-du-presse-papiers)
+  * [Charger le problème du jour Lichess](#charger-le-problème-du-jour-lichess)
+  * [Explorateur d'ouvertures](#explorateur-douvertures)
+  * [Messages d'erreur](#messages-derreur)
+* [Recherche d'une nouvelle version](#recherche-dune-nouvelle-version)
+* [Évaluations dans le PGN](#évaluations-dans-le-pgn)
+* [Corrections de l'export PGN](#corrections-de-lexport-pgn)
+* [Moteurs fournis](#moteurs-fournis)
+* [Livre d'ouverture fourni](#livre-douverture-fourni)
+* [Scripts d'installation](#scripts-dinstallation)
+* [Vérifier une version](#vérifier-une-version)
+* [Construire votre propre version](#construire-votre-propre-version)
+* [Lancer depuis les sources](#lancer-depuis-les-sources)
+* [Essayer une modification](#essayer-une-modification)
+
 ## Fichiers de réglages
 
 Nibbler-NG range ses réglages dans un dossier à lui, qui porte le nom de l'application (le `productName` de `files/src/package.json`), à l'endroit où Electron place les données d'une application sur chaque système :
@@ -120,11 +144,15 @@ Le [README](README.fr.md#lichess) décrit les cinq endroits où Nibbler-NG utili
 
 ### Le jeton d'API Lichess
 
+**À quoi il sert.** Un jeton d'API personnel indique à Lichess de quel compte provient une requête. Nibbler-NG en a besoin pour savoir de qui charger les parties, les études et les problèmes, et il l'envoie aussi avec les requêtes de l'explorateur d'ouvertures. Le [README](README.fr.md#votre-jeton-dapi-lichess-facultatif) donne les liens pour le créer, dans "Installation".
+
+**Le créer.** Les deux liens du README ouvrent la page de Lichess qui crée un jeton, avec le nom Nibbler-NG : `https://lichess.org/account/oauth/token/create?description=Nibbler-NG`, sans aucune permission cochée, et l'adresse qu'ouvre aussi le lien de la boîte Affichage > API en ligne > Définir le jeton API Lichess, avec les deux permissions d'Études et de Problèmes déjà cochées (voir "Permissions" plus bas). Décochez-les si vous ne vous servez pas de ces deux entrées. Créez le jeton sur cette page, puis copiez-le aussitôt : Lichess ne l'affiche qu'une fois. Collez-le dans la boîte Définir le jeton API Lichess, puis cliquez sur Save. Pour le supprimer plus tard, videz la boîte et cliquez sur Save : il n'y a pas de confirmation. Nibbler-NG ne teste pas le jeton quand vous l'enregistrez : la première commande qui l'utilise vous dit si Lichess le refuse.
+
 **Où il est conservé.** Le jeton est stocké en clair dans `config.json`, dans le dossier de réglages de Nibbler-NG (voir [Fichiers de réglages](#fichiers-de-réglages)), comme tous les autres réglages. Il n'est ni chiffré ni placé dans un trousseau du système. La boîte où vous le saisissez l'affiche en clair, deux fois (la ligne "Current:" et le champ de saisie) : ne partagez donc pas de capture d'écran de cette boîte. Le jeton n'arrive sur le disque que lorsque Nibbler-NG se ferme normalement : un jeton que vous venez de saisir est perdu si Nibbler-NG plante avant.
 
 **Le protéger.** Traitez-le comme un mot de passe. Nibbler-NG ne restreint pas les droits de `config.json` : avec l'umask habituel (022), le fichier est créé en mode 644, ce qui permet aux autres comptes d'une machine Linux ou macOS de le lire, sauf si son dossier est protégé. Si d'autres personnes utilisent la machine, faites un `chmod 600` dessus. Nibbler-NG réécrit le fichier sur place, donc les droits restent. Ne partagez pas `config.json`. Si vous pensez que le jeton a fuité, révoquez-le sur la page de Lichess où vous l'avez créé, <https://lichess.org/account/oauth/token>.
 
-**Permissions.** Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission. Études demande la permission `study:read` ("Lire les études privées et les diffusions"), Problèmes la permission `puzzle:read` ("Lire l'activité des problèmes"). Le lien de la boîte Définir le jeton API Lichess ouvre `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, la page de Lichess qui crée un jeton, avec le nom Nibbler-NG et ces deux permissions déjà cochées. Quand le jeton n'a pas la permission, Lichess répond HTTP 403 avec `Missing scope` : Nibbler-NG ouvre alors la boîte du jeton, avec ce lien et une explication, au lieu d'un message d'erreur. Lichess ne permet pas d'ajouter une permission à un jeton : créez-en un nouveau, puis supprimez l'ancien.
+**Permissions.** Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission. Études demande la permission `study:read` ("Lire les études privées et les diffusions"), Problèmes la permission `puzzle:read` ("Lire l'activité des problèmes"). Le lien de la boîte Définir le jeton API Lichess ouvre `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, la page de Lichess qui crée un jeton, avec le nom Nibbler-NG et ces deux permissions déjà cochées. Quand le jeton n'a pas la permission, Lichess répond HTTP 403 avec `Missing scope` : Nibbler-NG ouvre alors la boîte du jeton, avec ce lien et une explication, au lieu d'un message d'erreur. Lichess ne permet pas d'ajouter une permission à un jeton : créez-en un nouveau, par le lien de la boîte ou par le second lien du README, collez-le, Save, puis supprimez l'ancien sur Lichess.
 
 **Envoyé seulement là où il sert.** Nibbler-NG envoie le jeton avec Charger mes parties Lichess, ses neuf entrées, et avec les requêtes de l'explorateur d'ouvertures, jamais avec Charger une partie Lichess du presse-papiers ni avec Charger le problème du jour Lichess, qui n'en ont pas besoin. Un jeton que Lichess refuse (erroné, expiré ou révoqué) fait échouer Charger mes parties Lichess, avec "Lichess rejected the API token.". Corrigez-le dans Définir le jeton API Lichess, ou videz-le.
 

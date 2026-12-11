@@ -22,7 +22,37 @@ Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the 
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its technical details (the settings files, Electron, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines and the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the engines and the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+
+## Contents
+
+* [Installation](#installation)
+  * [Your Lichess API token (optional)](#your-lichess-api-token-optional)
+* [Using Nibbler-NG](#using-nibbler-ng)
+  * [First steps](#first-steps)
+  * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
+  * [Engine options](#engine-options)
+  * [Tips](#tips)
+* [To download yourself](#to-download-yourself)
+  * [Other engines](#other-engines)
+  * [Networks and builds of Lc0](#networks-and-builds-of-lc0)
+  * [Syzygy tablebases](#syzygy-tablebases)
+  * [Other opening books](#other-opening-books)
+* [Optional features](#optional-features)
+  * [Evaluation bar](#evaluation-bar)
+  * [Board coordinates](#board-coordinates)
+  * [Evaluations kept in the PGN (`[%eval]`)](#evaluations-kept-in-the-pgn-eval)
+  * [Opening book reloaded at startup](#opening-book-reloaded-at-startup)
+  * [Check for a new version](#check-for-a-new-version)
+* [Lichess](#lichess)
+  * [Load my Lichess games](#load-my-lichess-games)
+  * [Load Lichess game from clipboard](#load-lichess-game-from-clipboard)
+  * [Load Lichess puzzle of the day](#load-lichess-puzzle-of-the-day)
+  * [Opening explorer and frequency arrows](#opening-explorer-and-frequency-arrows)
+* [Safe defaults](#safe-defaults)
+* [Engines included](#engines-included)
+* [Opening book included](#opening-book-included)
+* [Credits](#credits)
 
 ## Installation
 
@@ -40,12 +70,12 @@ Each release comes with the list of the checksums of its archives, signed by the
 
 ### Your Lichess API token (optional)
 
-Load my Lichess games needs a personal API token of Lichess, and the opening explorer of Lichess likely will not work without one (see "Lichess"). If you do not use them, skip this step.
+Load my Lichess games needs a personal API token of Lichess, and the opening explorer of Lichess likely will not work without one (see "Lichess"). If you do not use them, skip this step. Otherwise, create it on Lichess with one of these two links:
 
-1. **Open the box** Display > Online API > Set Lichess API token. Its link opens the page of Lichess that creates a token, with two permissions already ticked: "Read private studies and broadcasts" and "Read puzzle activity". Only Studies and Puzzles need them: untick them if you do not use those two entries. The games and the opening explorer need no permission.
-2. **Create the token** on that page, then copy it at once: Lichess shows it only once.
-3. **Paste it** in the box of Nibbler-NG, then click Save. To remove it later, empty the box and click Save: there is no confirmation.
-4. Nibbler-NG does not test the token when you save it. The first command that uses it tells you if Lichess rejects it.
+* [Token without permission](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), for your games and the opening explorer
+* [Token with the two permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), for Studies and Puzzles as well
+
+Copy it, paste it in Display > Online API > Set Lichess API token, then click Save. Keep it as secret as a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
 
 ## Using Nibbler-NG
 
@@ -168,15 +198,7 @@ Nibbler-NG uses Lichess in five places.
 | Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one, and Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
 
-They share one setting, the Lichess API token, described next. What each of them sends to Lichess, and the error messages, are described in [TECHNICAL.md](TECHNICAL.md#lichess).
-
-### The Lichess API token
-
-A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games, studies and puzzles to load, and it also sends it with the requests of the opening explorer. To create it and set it in Nibbler-NG: [Your Lichess API token](#your-lichess-api-token-optional), in "Installation".
-
-**Adding a permission.** Lichess cannot change a token. If yours lacks the permission that Studies or Puzzles needs, Nibbler-NG opens the box of the token and says so: create a new token with the link of the box, paste it, Save, then delete the old one on Lichess.
-
-**Keep it private.** The token is stored as plain text in `config.json`, and the box where you enter it shows it in clear: treat it like a password, share neither `config.json` nor a screenshot of that box, and revoke the token on <https://lichess.org/account/oauth/token> if you think it has leaked. Nibbler-NG sends it only with Load my Lichess games and with the requests of the opening explorer. Details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
+They share one setting, the Lichess API token: to create it, see [Your Lichess API token](#your-lichess-api-token-optional), in "Installation". What each of them sends to Lichess, and the error messages, are described in [TECHNICAL.md](TECHNICAL.md#lichess).
 
 ### Load my Lichess games
 
