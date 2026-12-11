@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Electron 45.7.0 on all platforms, instead of 45.6.2. Chromium (156.0.8078.129) and Node.js (24.23.0) do not change. Electron brings 84 fixes backported from ANGLE, Chromium, Dawn, ICU, Skia, V8 and WebRTC. The system requirements are unchanged.
 - The status bar shows its short messages, such as those of the book, of the node limit, of the commands that load from Lichess and of the puzzle of the day, even while the engine is starting or when there is none. "Awaiting uciok from engine" and "Awaiting readyok from engine" come back once they are gone.
 
 ## [4.0.1] - 2026-12-09

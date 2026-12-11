@@ -12,7 +12,7 @@ ok() {
 
 WORKDIR="/tmp/nibbler-ng-install"
 VERSION="4.0.1"
-ELECTRON_VERSION="45.6.2"
+ELECTRON_VERSION="45.7.0"
 
 ARCH="$(uname -m)"
 case "$ARCH" in
