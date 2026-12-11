@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-11
+
 ### Added
 
 - File > Load Lichess puzzle of the day loads the puzzle of the day of Lichess from `https://lichess.org/api/puzzle/daily`, without the token: the game it comes from, with its players, up to the position of the puzzle, where the board opens and the game ends. The solution of Lichess is kept apart, so that neither the move list nor the arrow keys give it away. Your moves are judged as on Lichess: a right move gets "Correct, keep going." and the reply of the solution is played, a wrong one gets "Not the move, try again." and is taken back, but stays in the tree, and the last move of the solution, or any checkmate, gets "Puzzle solved!". As on Lichess, the engine and the online API stay off until the puzzle is solved or its solution shown, and your moves are no longer judged after that. To give up, File > Show puzzle solution adds the solution at the position of the puzzle, as the main line: the moves you played that start it are kept, your other tries stay as variations, and Lichess is not asked again. The engine is halted, as with any game loaded. If that game does not lead to the position of the puzzle, the puzzle opens alone, at its position. The two entries sit in File, after the submenu Load my Lichess games, whose entries all need the token. In French: Fichier > Charger le problème du jour Lichess and Fichier > Afficher la solution du problème.

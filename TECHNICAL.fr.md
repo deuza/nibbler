@@ -332,7 +332,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-ng-4.0.1-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
+`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-ng-4.1.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
 
 gpg peut ajouter un avertissement indiquant que la clé "n'est pas certifiée par une signature de confiance". Il ne concerne pas la signature, qui est valide : il signifie que rien, sur votre machine, n'atteste encore que cette clé appartient bien au mainteneur, puisque n'importe qui peut créer une clé à n'importe quel nom. C'est à cela que sert l'empreinte. Comparez celle qu'affiche gpg avec celle donnée ci-dessus, qui figure aussi dans les notes de la version. Si elles concordent et que vous avez vous-même une clé OpenPGP, vous pouvez certifier cette clé sur votre seule machine, et l'avertissement disparaît :
 
@@ -349,8 +349,8 @@ Vous n'êtes pas non plus obligé de croire les archives sur parole : vous pouve
 ```bash
 git clone https://github.com/deuza/nibbler-ng.git
 cd nibbler-ng
-git verify-tag v4.0.1
-git checkout v4.0.1
+git verify-tag v4.1.0
+git checkout v4.1.0
 sh files/scripts/release.sh
 ```
 
@@ -360,7 +360,7 @@ sh files/scripts/release.sh
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Relancez ensuite `git verify-tag v4.0.1`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
+Relancez ensuite `git verify-tag v4.1.0`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
 
 Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Depuis la racine du clone :
 
@@ -381,8 +381,8 @@ Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archiv
 
 ```bash
 mkdir publiee locale
-tar -xzf /chemin/vers/nibbler-ng-4.0.1-linux.tar.gz -C publiee
-tar -xzf files/scripts/dist/nibbler-ng-4.0.1-linux.tar.gz -C locale
+tar -xzf /chemin/vers/nibbler-ng-4.1.0-linux.tar.gz -C publiee
+tar -xzf files/scripts/dist/nibbler-ng-4.1.0-linux.tar.gz -C locale
 diff -r publiee locale && echo "Contenus identiques"
 ```
 
