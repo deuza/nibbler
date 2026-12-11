@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `install.sh` and `install_mac.sh` ask where to install Nibbler-NG: for all the users of the computer, the choice of Enter, or for you only. On Linux, an installation for all the users goes to `/opt/nibbler-ng`, as before, with `sudo`, and an installation for you only goes to `~/.local/share/nibbler-ng`, with the command `~/.local/bin/nibbler-ng`, the menu entry and the icons in your home folder, without `sudo`. On macOS, `Nibbler-NG.app` goes to `/Applications/Nibbler-NG`, with `sudo`, where it belongs to root, or to `~/Applications/Nibbler-NG`, without `sudo`.
 - On macOS, the folder of the application holds `Nibbler-NG on GitHub.webloc`, a link that opens the page of this repository.
 - `TECHNICAL.md` says how to remove Nibbler-NG, for each choice of installation, and why not to start it as root: Electron refuses to start as root without `--no-sandbox`. The README asks to run `install.sh`, and Nibbler-NG, from your own account.
+- README: a ShellCheck badge, after the one of Lichess. The three shell scripts of the repository, `install.sh`, `install_mac.sh` and `release.sh`, pass ShellCheck 0.12.0 with nothing to report.
 
 ### Changed
 
