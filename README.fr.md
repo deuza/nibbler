@@ -22,7 +22,37 @@ Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : u
 
 *Stockfish 16 analyse la partie de l'Opéra (Morphy, Paris 1858) après 9...b5, avec la barre d'évaluation et les coordonnées activées. Le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, moteurs et livre d'ouverture fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, moteurs et livre d'ouverture fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+
+## Sommaire
+
+* [Installation](#installation)
+  * [Votre jeton d'API Lichess (facultatif)](#votre-jeton-dapi-lichess-facultatif)
+* [Utiliser Nibbler-NG](#utiliser-nibbler-ng)
+  * [Premiers pas](#premiers-pas)
+  * [Ce que Nibbler-NG sait faire](#ce-que-nibbler-ng-sait-faire)
+  * [Options des moteurs](#options-des-moteurs)
+  * [Astuces](#astuces)
+* [À télécharger vous-même](#à-télécharger-vous-même)
+  * [D'autres moteurs](#dautres-moteurs)
+  * [Réseaux et versions de Lc0](#réseaux-et-versions-de-lc0)
+  * [Tables de finales Syzygy](#tables-de-finales-syzygy)
+  * [D'autres livres d'ouverture](#dautres-livres-douverture)
+* [Fonctionnalités optionnelles](#fonctionnalités-optionnelles)
+  * [Barre d'évaluation](#barre-dévaluation)
+  * [Coordonnées](#coordonnées)
+  * [Évaluations conservées dans le PGN (`[%eval]`)](#évaluations-conservées-dans-le-pgn-eval)
+  * [Livre d'ouverture rechargé au démarrage](#livre-douverture-rechargé-au-démarrage)
+  * [Recherche d'une nouvelle version](#recherche-dune-nouvelle-version)
+* [Lichess](#lichess)
+  * [Charger mes parties Lichess](#charger-mes-parties-lichess)
+  * [Charger une partie Lichess du presse-papiers](#charger-une-partie-lichess-du-presse-papiers)
+  * [Charger le problème du jour Lichess](#charger-le-problème-du-jour-lichess)
+  * [Explorateur d'ouvertures et flèches de fréquence](#explorateur-douvertures-et-flèches-de-fréquence)
+* [Réglages par défaut plus sûrs](#réglages-par-défaut-plus-sûrs)
+* [Moteurs fournis](#moteurs-fournis)
+* [Livre d'ouverture fourni](#livre-douverture-fourni)
+* [Crédits](#crédits)
 
 ## Installation
 
@@ -40,12 +70,12 @@ Chaque version est accompagnée de la liste des sommes de contrôle de ses archi
 
 ### Votre jeton d'API Lichess (facultatif)
 
-Charger mes parties Lichess a besoin d'un jeton d'API personnel de Lichess, et l'explorateur d'ouvertures de Lichess ne fonctionnera probablement pas sans (voir "Lichess"). Si vous ne vous en servez pas, passez cette étape.
+Charger mes parties Lichess a besoin d'un jeton d'API personnel de Lichess, et l'explorateur d'ouvertures de Lichess ne fonctionnera probablement pas sans (voir "Lichess"). Si vous ne vous en servez pas, passez cette étape. Sinon, créez-le sur Lichess avec l'un de ces deux liens :
 
-1. **Ouvrir la boîte** Affichage > API en ligne > Définir le jeton API Lichess. Son lien ouvre la page de Lichess qui crée un jeton, avec deux permissions déjà cochées : "Lire les études privées et les diffusions" et "Lire l'activité des problèmes". Seules Études et Problèmes en ont besoin : décochez-les si vous ne vous servez pas de ces deux entrées. Les parties et l'explorateur d'ouvertures n'ont besoin d'aucune permission.
-2. **Créer le jeton** sur cette page, puis le copier aussitôt : Lichess ne l'affiche qu'une fois.
-3. **Le coller** dans la boîte de Nibbler-NG, puis cliquer sur Save. Pour le supprimer plus tard, videz la boîte et cliquez sur Save : il n'y a pas de confirmation.
-4. Nibbler-NG ne teste pas le jeton quand vous l'enregistrez. La première commande qui l'utilise vous dit si Lichess le refuse.
+* [Jeton sans permission](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), pour vos parties et l'explorateur d'ouvertures
+* [Jeton avec les deux permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), pour Études et Problèmes en plus
+
+Copiez-le, collez-le dans Affichage > API en ligne > Définir le jeton API Lichess, puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
 
 ## Utiliser Nibbler-NG
 
@@ -168,15 +198,7 @@ Nibbler-NG utilise Lichess à cinq endroits.
 | Explorateur d'ouvertures, Résultats Lichess (maîtres) et (ordinaires) | Affichage > API en ligne | envoyé si vous en avez un, et Nibbler-NG prévient que cela ne marchera probablement pas sans | au démarrage et à chaque nouvelle position, dès que vous en avez choisi un |
 | Flèches fréquence Lichess | Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) | aucun en propre | aucune requête en propre : elle dessine les résultats de l'explorateur |
 
-Elles partagent un seul réglage, le jeton d'API Lichess, décrit ci-dessous. Ce que chacune envoie à Lichess, et les messages d'erreur, sont décrits dans [TECHNICAL.fr.md](TECHNICAL.fr.md#lichess).
-
-### Le jeton d'API Lichess
-
-Un jeton d'API personnel indique à Lichess de quel compte provient une requête. Nibbler-NG en a besoin pour savoir de qui charger les parties, les études et les problèmes, et il l'envoie aussi avec les requêtes de l'explorateur d'ouvertures. Pour le créer et le renseigner dans Nibbler-NG : [Votre jeton d'API Lichess](#votre-jeton-dapi-lichess-facultatif), dans "Installation".
-
-**Ajouter une permission.** Lichess ne permet pas de modifier un jeton. Si le vôtre n'a pas la permission qu'Études ou Problèmes demande, Nibbler-NG ouvre la boîte du jeton et vous le dit : créez un nouveau jeton par le lien de la boîte, collez-le, Save, puis supprimez l'ancien sur Lichess.
-
-**Gardez-le pour vous.** Le jeton est stocké en clair dans `config.json`, et la boîte où vous le saisissez l'affiche en clair : traitez-le comme un mot de passe, ne partagez ni `config.json` ni une capture d'écran de cette boîte, et révoquez le jeton sur <https://lichess.org/account/oauth/token> si vous pensez qu'il a fuité. Nibbler-NG ne l'envoie qu'avec Charger mes parties Lichess et avec les requêtes de l'explorateur d'ouvertures. Détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
+Elles partagent un seul réglage, le jeton d'API Lichess : pour le créer, voir [Votre jeton d'API Lichess](#votre-jeton-dapi-lichess-facultatif), dans "Installation". Ce que chacune envoie à Lichess, et les messages d'erreur, sont décrits dans [TECHNICAL.fr.md](TECHNICAL.fr.md#lichess).
 
 ### Charger mes parties Lichess
 

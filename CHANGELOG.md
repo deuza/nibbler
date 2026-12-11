@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Electron 45.7.0 on all platforms, instead of 45.6.2. Chromium (156.0.8078.129) and Node.js (24.23.0) do not change. Electron brings 84 fixes backported from ANGLE, Chromium, Dawn, ICU, Skia, V8 and WebRTC. The system requirements are unchanged.
 - The status bar shows its short messages, such as those of the book, of the node limit, of the commands that load from Lichess and of the puzzle of the day, even while the engine is starting or when there is none. "Awaiting uciok from engine" and "Awaiting readyok from engine" come back once they are gone.
+- README and `TECHNICAL.md`, in English and in French: a table of contents at the top of each. In the README, the Lichess API token comes down to what a user needs: two links to the page of Lichess that creates it, one without permission and one with the permissions of Studies and Puzzles already ticked, and where to paste it. The rest, what the token is for, how to create it step by step and how to add a permission, moves to The Lichess API token in `TECHNICAL.md`, which already said how the token is kept and protected.
 
 ## [4.0.1] - 2026-12-09
 

@@ -4,6 +4,30 @@
 
 This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the engines and the opening book included, the installation scripts, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. Menu names are those of the English menus.
 
+## Contents
+
+* [Settings files](#settings-files)
+  * [Keeping the settings of Nibbler](#keeping-the-settings-of-nibbler)
+* [A current Electron](#a-current-electron)
+* [What leaves your machine](#what-leaves-your-machine)
+* [Lichess](#lichess)
+  * [The Lichess API token](#the-lichess-api-token)
+  * [Load my Lichess games](#load-my-lichess-games)
+  * [Load Lichess game from clipboard](#load-lichess-game-from-clipboard)
+  * [Load Lichess puzzle of the day](#load-lichess-puzzle-of-the-day)
+  * [Opening explorer](#opening-explorer)
+  * [Error messages](#error-messages)
+* [Check for a new version](#check-for-a-new-version)
+* [Evaluations in the PGN](#evaluations-in-the-pgn)
+* [PGN export fixes](#pgn-export-fixes)
+* [Engines included](#engines-included)
+* [Opening book included](#opening-book-included)
+* [Installation scripts](#installation-scripts)
+* [Verifying a release](#verifying-a-release)
+* [Build it yourself](#build-it-yourself)
+* [Running from the sources](#running-from-the-sources)
+* [Testing a change](#testing-a-change)
+
 ## Settings files
 
 Nibbler-NG keeps its settings in a folder of its own, named after the application (the `productName` of `files/src/package.json`), in the place where Electron puts the data of an application on each system:
@@ -120,11 +144,15 @@ The [README](README.md#lichess) describes the five places where Nibbler-NG uses 
 
 ### The Lichess API token
 
+**What it is for.** A personal API token tells Lichess which account a request comes from. Nibbler-NG needs it to find out whose games, studies and puzzles to load, and it also sends it with the requests of the opening explorer. The [README](README.md#your-lichess-api-token-optional) gives the links to create it, in "Installation".
+
+**Creating it.** The two links of the README open the page of Lichess that creates a token, with the name Nibbler-NG: `https://lichess.org/account/oauth/token/create?description=Nibbler-NG`, with no permission ticked, and the address that the link of the box Display > Online API > Set Lichess API token also opens, with the two permissions of Studies and Puzzles already ticked (see "Permissions" below). Untick them if you do not use those two entries. Create the token on that page, then copy it at once: Lichess shows it only once. Paste it in the box Set Lichess API token, then click Save. To remove it later, empty the box and click Save: there is no confirmation. Nibbler-NG does not test the token when you save it: the first command that uses it tells you if Lichess rejects it.
+
 **Where it is kept.** The token is stored as plain text in `config.json`, in the settings folder of Nibbler-NG (see [Settings files](#settings-files)), like every other setting. It is not encrypted and it is not put in a system keychain. The box where you enter it shows it in clear, twice (the "Current:" line and the input field), so do not share a screenshot of that box. The token reaches the disk only when Nibbler-NG closes normally: a token you have just entered is lost if Nibbler-NG crashes before.
 
 **Protecting it.** Treat it like a password. Nibbler-NG does not restrict the permissions of `config.json`: with the usual umask (022) the file is created with mode 644, which lets the other accounts of a Linux or macOS machine read it, unless its folder is protected. If other people use the machine, run `chmod 600` on it. Nibbler-NG rewrites the file in place, so the permissions stay. Do not share `config.json`. If you think the token has leaked, revoke it on the page of Lichess where you created it, <https://lichess.org/account/oauth/token>.
 
-**Permissions.** The games and the opening explorer need no permission. Studies needs the permission `study:read` ("Read private studies and broadcasts"), Puzzles the permission `puzzle:read` ("Read puzzle activity"). The link of the box Set Lichess API token opens `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, the page of Lichess that creates a token, with the name Nibbler-NG and these two permissions already ticked. When the token lacks the permission, Lichess answers HTTP 403 with `Missing scope`: Nibbler-NG then opens the box of the token, with that link and an explanation, instead of an error message. Lichess cannot add a permission to a token: create a new one, then delete the old one.
+**Permissions.** The games and the opening explorer need no permission. Studies needs the permission `study:read` ("Read private studies and broadcasts"), Puzzles the permission `puzzle:read` ("Read puzzle activity"). The link of the box Set Lichess API token opens `https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read`, the page of Lichess that creates a token, with the name Nibbler-NG and these two permissions already ticked. When the token lacks the permission, Lichess answers HTTP 403 with `Missing scope`: Nibbler-NG then opens the box of the token, with that link and an explanation, instead of an error message. Lichess cannot add a permission to a token: create a new one, with the link of the box or the second link of the README, paste it, Save, then delete the old one on Lichess.
 
 **Sent only where it is needed.** Nibbler-NG sends the token with Load my Lichess games, all nine entries, and with the requests of the opening explorer, never with Load Lichess game from clipboard or Load Lichess puzzle of the day, which do not need it. A token that Lichess rejects (wrong, expired or revoked) makes Load my Lichess games fail, with "Lichess rejected the API token.". Fix it in Set Lichess API token, or empty it.
 
