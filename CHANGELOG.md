@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `install.sh` asks where to install Nibbler-NG: for all the users of the computer, the choice of Enter, or for you only. An installation for all the users goes to `/opt/nibbler-ng`, as before, with `sudo`, and an installation for you only goes to `~/.local/share/nibbler-ng`, with the command `~/.local/bin/nibbler-ng`, the menu entry and the icons in your home folder, without `sudo`.
+- `TECHNICAL.md` says how to remove Nibbler-NG, for each choice of installation, and why not to start it as root: Electron refuses to start as root without `--no-sandbox`. The README asks to run `install.sh`, and Nibbler-NG, from your own account.
+
+### Changed
+
+- `install.sh` asks whether to replace an earlier installation before it downloads anything, instead of after the download, and refuses to replace a folder that is not an installation of Nibbler-NG.
+- The menu entry that `install.sh` creates starts Nibbler-NG by its full path instead of the command `nibbler-ng`, so that it works whether the command is in the `PATH` or not.
+- `install.sh` says where it installed Nibbler-NG, when the folder of the command is not in the `PATH`, and when an installation of the other kind is left as it is.
+
+### Fixed
+
+- An installation of `install.sh` in `/opt/nibbler-ng`, with its command, menu entry and icons, belonged to the user who ran the script, who could thus change it for every other user: it now belongs to root. An earlier installation keeps its owner until the new `install.sh` replaces it.
+- `install.sh` no longer calls `sudo` when it runs as root, where `sudo` may not be installed.
+- `install.sh` ends with `Aborting` when its input ends at the question about replacing an installation, as it does at its other question, instead of stopping without a word.
+
 ## [4.1.0] - 2026-12-11
 
 ### Added
