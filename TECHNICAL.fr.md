@@ -20,6 +20,7 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
 * [Recherche d'une nouvelle version](#recherche-dune-nouvelle-version)
 * [Évaluations dans le PGN](#évaluations-dans-le-pgn)
 * [Corrections de l'export PGN](#corrections-de-lexport-pgn)
+* [Corrections de la lecture PGN](#corrections-de-la-lecture-pgn)
 * [Moteurs fournis](#moteurs-fournis)
 * [Livre d'ouverture fourni](#livre-douverture-fourni)
 * [Scripts d'installation](#scripts-dinstallation)
@@ -278,6 +279,18 @@ Après :  2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 ```
 
 **Statistiques des coups que le moteur n'a jamais signalés** (issue #274 du dépôt officiel). Un moteur comme Stockfish ne signale que ses lignes MultiPV (3 par défaut) : un coup joué en dehors de ces lignes n'avait aucun commentaire dans le PGN enregistré, alors que le graphique affichait bien une valeur. Ces coups reçoivent désormais leurs statistiques (EV, CP, WDL, profondeur, selon ce qui est coché dans le menu) depuis l'analyse de la position à laquelle ils mènent, c'est-à-dire exactement ce qu'affiche le graphique. Les coups que le moteur a signalés sont écrits comme avant.
+
+## Corrections de la lecture PGN
+
+Il s'agit là aussi d'une correction de bug : elle est donc toujours active. Elle ne modifie que la lecture des coups d'un PGN, depuis un fichier ou depuis le presse-papiers.
+
+**Roque écrit sans tous ses tirets.** Certains fichiers PGN écrivent un roque de façon approximative, comme `O-OO` pour `O-O-O`. Avant cette correction, Nibbler-NG ne connaissait que `O-O` et `O-O-O`, écrits aussi avec des zéros ou en minuscules : il prenait donc `O-OO` pour un coup ordinaire et refusait toute la partie :
+
+```text
+10. Bd2 O-OO 11. c4    ->    "O-OO" -- invalid destination
+```
+
+Nibbler-NG retire désormais les tirets d'un roque et en compte les `O`, les zéros comptant pour des `O` : deux pour `O-O`, trois pour `O-O-O`. Ainsi `O-OO`, `OO-O`, `OOO` et `0-00` valent `O-O-O`, et `OO` vaut `O-O`. Le roque lu doit toujours être légal : sinon, la partie est refusée avec `illegal castling`, comme avant. Les zéros seuls, comme `00` ou `000`, ne sont pas lus comme un roque : ils ressemblent à des numéros de coups, qui sont ignorés.
 
 ## Moteurs fournis
 
