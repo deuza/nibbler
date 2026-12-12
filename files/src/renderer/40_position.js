@@ -786,6 +786,17 @@ const position_prototype = {
 		s = ReplaceAll(s, "0-0-0", "O-O-O");
 		s = ReplaceAll(s, "0-0", "O-O");
 
+		// Fork: a castling written without all its dashes, as "O-OO" for O-O-O in some PGN files, is read by
+		// its number of O once the dashes are gone, zeroes counting as O: 2 for O-O, 3 for O-O-O...
+
+		let castling_os = ReplaceAll(ReplaceAll(s.toUpperCase(), "-", ""), "0", "O");
+
+		if (castling_os === "OO") {
+			s = "O-O";
+		} else if (castling_os === "OOO") {
+			s = "O-O-O";
+		}
+
 		if (s.toUpperCase() === "O-O") {
 
 			let mv = this.find_castling_move(false);

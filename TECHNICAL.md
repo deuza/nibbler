@@ -20,6 +20,7 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
 * [Check for a new version](#check-for-a-new-version)
 * [Evaluations in the PGN](#evaluations-in-the-pgn)
 * [PGN export fixes](#pgn-export-fixes)
+* [PGN reading fixes](#pgn-reading-fixes)
 * [Engines included](#engines-included)
 * [Opening book included](#opening-book-included)
 * [Installation scripts](#installation-scripts)
@@ -278,6 +279,18 @@ After:   2. c3 (2. d3 a6) 2... d5      1. e4 {EV: 55.5%} 1... c6
 ```
 
 **Statistics for moves the engine never reported** (upstream issue #274). An engine like Stockfish only reports its MultiPV lines (3 by default), so a move played outside them got no comment at all in the saved PGN, even though the graph showed a value for it. Such moves now get their statistics (EV, CP, WDL, depth, as selected in the menu) from the analysis of the position they lead to, which is exactly what the graph displays. Moves the engine did report are written as before.
+
+## PGN reading fixes
+
+This one is a bug fix too, so it is always active. It only changes how Nibbler-NG reads the moves of a PGN, from a file or from the clipboard.
+
+**Castling written without all its dashes.** Some PGN files write a castling sloppily, such as `O-OO` for `O-O-O`. Before this fix, Nibbler-NG knew only `O-O` and `O-O-O`, also written with zeros or in lower case, so it took `O-OO` for an ordinary move and refused the whole game:
+
+```text
+10. Bd2 O-OO 11. c4    ->    "O-OO" -- invalid destination
+```
+
+Nibbler-NG now removes the dashes of a castling and counts its `O`, zeros counting as `O`: two for `O-O`, three for `O-O-O`. So `O-OO`, `OO-O`, `OOO` and `0-00` are `O-O-O`, and `OO` is `O-O`. The castling read must still be legal: when it is not, the game is refused with `illegal castling`, as before. Zeros alone, as `00` or `000`, are not read as a castling: they look like move numbers, which are skipped.
 
 ## Engines included
 

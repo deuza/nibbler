@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `install.sh` ends with `Aborting` when its input ends at the question about replacing an installation, as it does at its other question, instead of stopping without a word.
 - When the Finder could not be reached, over ssh for instance, `install_mac.sh` stopped with an error at its last step, once the application was installed. The Finder is now optional.
 - When Ctrl-C stopped `install_mac.sh`, its work folder could stay, with what it had downloaded, until its next run removed it. It is now removed at once.
+- A PGN that writes a castling without all its dashes, such as `O-OO` for `O-O-O`, was refused whole, with `invalid destination`. Nibbler-NG now reads a castling by its number of `O` once the dashes are removed, zeros counting as `O`: two for `O-O`, three for `O-O-O`. So `O-OO` and `OO-O` are `O-O-O`, and `OO` is `O-O`. As before, a castling that is not legal is refused.
 
 ### Security
 
