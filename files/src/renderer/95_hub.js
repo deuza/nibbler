@@ -38,6 +38,11 @@ function NewHub() {
 	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart.
+	hub.play_box_return = false;						// Fork: whether the box of Play > Play against an engine... comes back after the node limit box that shows.
+	hub.play_box_level = null;							// Fork: Maia level chosen in that box, 0 for none, null before any choice.
+	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
+	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
+	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -63,6 +68,14 @@ let hub_props = {
 
 		if (reason !== "position" && reason !== "behaviour") {
 			throw "behave(): bad call";
+		}
+
+		// Fork: a search made on the other side of Play > Play against an engine... (a move of the game at its strength, or
+		// anything else at the full strength of the engine) is not the correct search, even for the same node and the same
+		// limit. Forgetting it makes the branches below start another, which gives the engine the right strength (see __go()).
+
+		if (this.engine.search_desired.node && !this.play_strength_synced()) {
+			this.__halt();
 		}
 
 		switch (config.behaviour) {
@@ -156,6 +169,7 @@ let hub_props = {
 		if (new_game_flag) {
 			this.node_to_clean = null;
 			this.leela_lock_node = null;
+			this.play_strength = null;					// Fork: the strength chosen in the box was for the game that ends here.
 			this.set_behaviour("halt");					// Will cause "stop" to be sent.
 			if (!config.suppress_ucinewgame) {
 				this.engine.send_ucinewgame();			// Must happen after "stop" is sent.
@@ -1000,7 +1014,8 @@ let hub_props = {
 			this.engine.set_search_desired(null);
 			return;
 		}
-		this.engine.set_search_desired(node, this.node_limit(), engineconfig[this.engine.filepath].limit_by_time, node.searchmoves);
+		this.sync_play_strength();					// Fork: gives the engine the strength chosen in the box, or takes it back
+		this.engine.set_search_desired(node, this.node_limit(), this.limit_is_time(), node.searchmoves);
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -1118,6 +1133,9 @@ let hub_props = {
 
 			this.set_behaviour("halt");					// Likely redundant (should be "halt" anyway), but ensures the hub is in a sane state.
 			this.engine.send_ucinewgame();				// Relies on the engine not running.
+			if (this.play_box_showing()) {
+				this.draw_play_box();					// Fork: what this engine offers is known now (Play > Play against an engine...)
+			}
 			return;
 		}
 
@@ -1166,6 +1184,17 @@ let hub_props = {
 
 		// Given the current state of the config, what is the node limit?
 		// Note that this value is used as a time limit instead, if engineconfig[this.engine.filepath].limit_by_time is set.
+		// Fork: limit_is_time() says which of the two it is, as a game at a chosen strength has its own limit.
+
+		if (this.play_strength_active()) {
+			if (this.play_strength.kind === "maia") {
+				return 1;								// A Maia network gives its move without any search.
+			}
+			if (typeof config.play_movetime === "number" && config.play_movetime >= 1) {
+				return Math.floor(config.play_movetime);
+			}
+			return config_io.defaults.play_movetime;
+		}
 
 		let cfg_value;
 
@@ -1300,6 +1329,521 @@ let hub_props = {
 
 	send_ack_limit_by_time: function() {
 		ipcRenderer.send("ack_limit_by_time", engineconfig[this.engine.filepath].limit_by_time);
+	},
+
+	limit_is_time: function() {
+
+		// Fork: whether node_limit() is a time in ms rather than a number of nodes. A game at a chosen Elo is always played
+		// by time, whatever Engine > Limit by time instead of nodes says: at any Elo, Stockfish searches all the nodes of its
+		// play limit (10,000,000 for a new engine, 12 seconds a move when tried), and Arasan ignores a limit in nodes.
+		// A Maia network needs a limit of one node.
+
+		if (this.play_strength_active()) {
+			return this.play_strength.kind === "elo";
+		}
+
+		return engineconfig[this.engine.filepath].limit_by_time;
+	},
+
+	// ---------------------------------------------------------------------------------------------------------------------
+	// Fork: Play > Play against an engine...
+	//
+	// A box asks which engine, how strong, and the colour of the user, then starts a new game. The strength is either an
+	// Elo, for an engine that announces UCI_LimitStrength and UCI_Elo, or the level of one of the Maia networks that come
+	// with Nibbler-NG, for an engine of the Lc0 family. Any other engine plays at full strength, as in Play > Play this colour.
+	//
+	// The strength belongs to the game, never to the engine: it is kept in this.play_strength, not in engines.json, and it is
+	// sent to the engine only for the searches of the game, when the engine plays its colour (see sync_play_strength()). Any
+	// other search (analysis, self-play) first takes it back, so that an analysis never comes from a weakened engine. The
+	// game ends when another one is opened (see position_changed()).
+
+	play_box_offer: function() {
+
+		// What the engine that runs can be asked for a game against it:
+		//
+		//		{kind: "noengine"}						there is no engine
+		//		{kind: "wait"}							it has not answered yet (uciok, readyok)
+		//		{kind: "elo", min, max}					it announces UCI_LimitStrength and UCI_Elo
+		//		{kind: "maia", levels}					it is of the Lc0 family, and the Maia networks are there
+		//		{kind: "none"}							nothing: it plays at full strength
+		//		{kind: "none", too_old_for_maia: true}	the same, for an engine of the Lc0 family without ClearTree
+
+		if (!this.engine.filepath) {
+			return {kind: "noengine"};
+		}
+
+		if (!this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
+			return {kind: "wait"};
+		}
+
+		if (this.engine.known("UCI_LimitStrength") && this.engine.known("UCI_Elo")) {
+
+			let info = this.engine.known_options["uci_elo"];				// Such as "type spin default 1320 min 1320 max 3190"
+			let min = / min (-?\d+)/.exec(info);
+			let max = / max (-?\d+)/.exec(info);
+
+			if (min && max && parseInt(min[1], 10) < parseInt(max[1], 10)) {
+				return {kind: "elo", min: parseInt(min[1], 10), max: parseInt(max[1], 10)};
+			}
+		}
+
+		// A Maia network is given to the engine as its WeightsFile, which must then go back to what it was. Lc0 keeps its
+		// search tree when its network changes, so that each change needs ClearTree (see send_play_network()), which
+		// Lc0 has from 0.31 and only announces with --show-hidden (see engine.setup()).
+
+		if (this.engine.leelaish && this.engine_option_baseline("WeightsFile") !== undefined) {
+			if (this.maia_levels().length > 0) {
+				if (this.engine.known("ClearTree")) {
+					return {kind: "maia", levels: this.maia_levels()};
+				}
+				return {kind: "none", too_old_for_maia: true};
+			}
+		}
+
+		return {kind: "none"};
+	},
+
+	maia_levels: function() {
+
+		// The levels of the Maia networks that come with Nibbler-NG, read from their names (maia-1100.pb.gz), in order.
+
+		let levels = [];
+
+		try {
+			for (let filename of fs.readdirSync(bundled_maia_path)) {
+				let m = /^maia-(\d+)\.pb\.gz$/.exec(filename);
+				if (m) {
+					levels.push(parseInt(m[1], 10));
+				}
+			}
+		} catch (err) {
+			// No such folder, so no levels.
+		}
+
+		levels.sort((a, b) => a - b);
+		return levels;
+	},
+
+	play_box_maia_level: function(levels) {
+
+		// The level that the box shows as chosen: the one clicked (0 for none, which is full strength), else the nearest
+		// to the strength last played against.
+
+		if (this.play_box_level === 0 || levels.includes(this.play_box_level)) {
+			return this.play_box_level;
+		}
+
+		let best = levels[0];
+
+		for (let n of levels) {
+			if (Math.abs(n - config.play_elo) < Math.abs(best - config.play_elo)) {
+				best = n;
+			}
+		}
+
+		return best;
+	},
+
+	show_play_box: function() {							// Called by the menu.
+		this.play_box_level = null;
+		this.draw_play_box();
+	},
+
+	draw_play_box: function() {
+
+		// The engine that runs, its strength, the colour of the user, then the other engines that Nibbler knows. A click on a
+		// colour starts the game (see apply_play_box()). A click on another engine starts that engine, and the box is drawn
+		// again when it has answered, since only then is its strength known (see receive_misc()).
+		// Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+
+		let offer = this.play_box_offer();
+
+		// The other engines, as in show_fast_engine_chooser()...
+
+		this.play_engine_choices = [];
+
+		let filepaths = Object.keys(engineconfig);
+
+		for (let o of bundled_engines.list()) {
+			if (filepaths.includes(o.filepath) === false) {
+				filepaths.push(o.filepath);
+			}
+		}
+
+		let others = [];
+
+		for (let filepath of filepaths) {
+
+			if (filepath === "" || filepath === this.engine.filepath) {
+				continue;
+			}
+
+			let dirname = SafeStringHTML(path.dirname(filepath));
+			let basename = SafeStringHTML(path.basename(filepath));
+
+			let name = bundled_engines.name(filepath);
+			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
+
+			others.push(`<div class="enginechooser" id="play_engine_chooser_${this.play_engine_choices.length}"><span class="gray">${dirname}</span>` +
+						`<br>    ${basename}${nm}</div>`);
+
+			this.play_engine_choices.push(filepath);				// After the above calc using length
+		}
+
+		// The box itself...
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Play against an engine</div>`);
+
+		if (offer.kind === "noengine") {
+
+			divs.push(`<div class="infoline">No engine is running. ${others.length > 0 ? "Click one below, or use" : "Choose one with"} Engine > Choose engine...</div>`);
+
+		} else {
+
+			let dirname = SafeStringHTML(path.dirname(this.engine.filepath));
+			let basename = SafeStringHTML(path.basename(this.engine.filepath));
+
+			let name = bundled_engines.name(this.engine.filepath);
+			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
+
+			divs.push(`<div class="infoline">Engine:<br><span class="gray">${dirname}</span><br>    ${basename}${nm}</div>`);
+		}
+
+		if (offer.kind === "wait") {
+
+			divs.push(`<div class="infoline yellow">Waiting for the engine...</div>`);
+
+		} else if (offer.kind === "elo") {
+
+			divs.push(`<div class="infoline">Its Elo, from ${offer.min} to ${offer.max}.<br>` +
+					  `A rough guide, not a rating: each engine has its own scale.</div>`);
+			divs.push(`<div class="infoline"><input id="play_elo_input" type="text" value=""></div>`);
+
+		} else if (offer.kind === "maia") {
+
+			let chosen = this.play_box_maia_level(offer.levels);
+
+			let spans = offer.levels.concat([0]).map(n => {
+				let text = n > 0 ? n.toString() : "full strength";
+				if (n === chosen) {
+					return `<span class="green">${text}</span>`;
+				}
+				return `<span id="play_level_chooser_${n}" class="blue">${text}</span>`;
+			});
+
+			divs.push(`<div class="infoline">Its level. A Maia network plays like Lichess players of about that rating, without searching.<br>` +
+					  `The number is a label, not the rating of the network. In green, the level chosen.</div>`);
+			divs.push(`<div class="infoline">${spans.join(" | ")}</div>`);
+
+		} else if (offer.kind === "none") {
+
+			let maia_note = offer.too_old_for_maia ? "<br>The Maia levels need Lc0 0.31 or later, and lc0 in the name of its file." : "";
+
+			divs.push(`<div class="infoline">This engine has no Elo setting (UCI_LimitStrength, UCI_Elo): it plays at full strength.${maia_note}</div>`);
+
+		}
+
+		if (offer.kind === "wait" || offer.kind === "noengine") {
+			divs.push(`<div class="infoline"><span id="play_cancel" class="red">Cancel</span></div>`);
+		} else {
+			divs.push(`<div class="infoline">You play: <span id="play_colour_w" class="blue">White</span> | ` +
+					  `<span id="play_colour_b" class="blue">Black</span> | <span id="play_colour_r" class="blue">Random</span> | ` +
+					  `<span id="play_cancel" class="red">Cancel</span></div>`);
+		}
+
+		divs.push(`<div id="play_box_message" class="infoline">&nbsp;</div>`);
+
+		if (others.length > 0) {
+			divs.push(`<div class="infoline green">${offer.kind === "noengine" ? "Click an engine to play against it:" : "Or click another engine to play against it:"}</div>`);
+			divs = divs.concat(others);
+		}
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+
+		let input = document.getElementById("play_elo_input");
+
+		if (input) {
+			let elo = typeof config.play_elo === "number" ? Math.round(config.play_elo) : config_io.defaults.play_elo;
+			input.value = Math.min(offer.max, Math.max(offer.min, elo)).toString();
+			input.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" && this.play_box_elo(offer) !== null) {		// The colour is still to choose.
+					this.play_box_message("Now click White, Black or Random.", "yellow");
+				}
+			});
+			input.focus();
+			input.select();
+		}
+	},
+
+	play_box_showing: function() {						// Whether the box on screen is this one: it alone has this Cancel.
+		return fullbox.style.display === "block" && document.getElementById("play_cancel") !== null;
+	},
+
+	play_box_message: function(s, colour) {				// The colour is a class of nibbler.css: "red", "yellow"...
+		let div = document.getElementById("play_box_message");
+		if (div) {
+			div.innerHTML = `<span class="${colour}">${SafeStringHTML(s)}</span>`;
+		}
+	},
+
+	play_box_elo: function(offer) {
+
+		// The Elo typed in the box, or null, with the reason shown in the box, if it is not a whole number that the
+		// engine accepts.
+
+		let input = document.getElementById("play_elo_input");
+		let s = input ? input.value.trim() : "";
+		let n = /^-?[0-9]+$/.test(s) ? parseInt(s, 10) : NaN;
+
+		if (!Number.isSafeInteger(n) || n < offer.min || n > offer.max) {
+			this.play_box_message(`Please enter a whole number from ${offer.min} to ${offer.max}.`, "red");
+			return null;
+		}
+
+		return n;
+	},
+
+	play_box_switch_engine: function(filepath) {
+
+		// A click on another engine in the box does what the engine chooser does, then the box comes back. An engine that
+		// Nibbler has never started gets its node limit box first (see engine_start()): the box comes back after the answer
+		// (see fullbox_click()).
+
+		this.hide_fullbox();
+		this.switch_engine(filepath);
+
+		if (fullbox.style.display === "block") {
+			this.play_box_return = true;
+		} else {
+			this.draw_play_box();
+		}
+	},
+
+	apply_play_box: function(colour) {					// The colour of the user: "w", "b", or anything else for a random one.
+
+		let offer = this.play_box_offer();
+		let strength = null;
+
+		if (offer.kind === "noengine" || offer.kind === "wait") {
+			this.play_box_message("The engine is not ready.", "red");
+			return;
+		}
+
+		if (offer.kind === "elo") {
+
+			let n = this.play_box_elo(offer);
+
+			if (n === null) {
+				return;
+			}
+
+			strength = {filepath: this.engine.filepath, kind: "elo", value: n};
+
+		} else if (offer.kind === "maia") {
+
+			let level = this.play_box_maia_level(offer.levels);
+
+			if (level > 0) {
+				strength = {filepath: this.engine.filepath, kind: "maia", value: level};
+			}
+		}
+
+		if (colour !== "w" && colour !== "b") {
+			colour = Math.random() < 0.5 ? "w" : "b";
+		}
+
+		this.hide_fullbox();
+		this.new_game();								// Which forgets the strength of the game before (see position_changed()).
+
+		if (config.flip !== (colour === "b")) {
+			this.toggle_flip();							// The user sits behind the pieces of the colour chosen.
+		}
+
+		if (strength) {
+			config.play_elo = strength.value;			// Offered again next time.
+		}
+
+		this.play_strength = strength;
+		this.set_behaviour(colour === "w" ? "play_black" : "play_white");
+	},
+
+	play_strength_active: function() {
+
+		// Whether the search to come is a move of the game that the box started, at the strength chosen there: the engine of
+		// that game, playing its colour. Not so for an analysis or a self-play, even in the middle of that game.
+
+		return this.play_strength !== null &&
+			   this.play_strength.filepath === this.engine.filepath &&
+			   (config.behaviour === "play_white" || config.behaviour === "play_black");
+	},
+
+	play_strength_label: function() {					// For the status line: "Elo 1500", "Maia 1100", or "".
+
+		if (!this.play_strength_active()) {
+			return "";
+		}
+
+		return `${this.play_strength.kind === "maia" ? "Maia" : "Elo"} ${this.play_strength.value}`;
+	},
+
+	sync_play_strength: function() {
+
+		// Called by __go() before every search: sends the engine the strength chosen in the box if the search is a move of
+		// that game, and takes it back if it is anything else. this.play_strength_sent says what the engine was last sent, and
+		// which engine it was, as one that has been restarted or replaced has its own settings again.
+		// A setoption sent during a search waits in the queue of the engine, which sends it before the next "go".
+
+		let want = this.play_strength_active() ? this.play_strength : null;
+		let sent = this.play_strength_sent;
+
+		if (sent && sent.engine !== this.engine) {
+			sent = null;
+		}
+
+		if (want && sent && want.kind === sent.kind && this.play_strength_intact(sent)) {
+
+			if (want.value !== sent.value) {				// Another game against the same engine: only the value changes.
+				if (want.kind === "elo") {
+					this.engine.setoption("UCI_Elo", want.value);
+				} else {
+					this.send_play_network(this.maia_filepath(want.value));
+				}
+			}
+
+		} else {
+
+			if (sent && (!want || want.kind !== sent.kind)) {
+				if (sent.kind === "elo") {
+					this.restore_engine_option("UCI_LimitStrength", false);
+					this.restore_engine_option("UCI_Elo");
+				} else {
+					this.send_play_network(this.engine_option_baseline("WeightsFile"));
+				}
+			}
+
+			if (want) {
+				if (want.kind === "elo") {
+					this.engine.setoption("UCI_LimitStrength", true);
+					this.engine.setoption("UCI_Elo", want.value);
+				} else {
+					this.send_play_network(this.maia_filepath(want.value));
+				}
+			}
+		}
+
+		this.play_strength_sent = want ? {engine: this.engine, kind: want.kind, value: want.value} : null;
+	},
+
+	play_strength_synced: function() {
+
+		// Whether the engine was last sent what the search to come needs: the strength of the game for one of its moves,
+		// nothing for anything else (see behave()).
+
+		let want = this.play_strength_active() ? this.play_strength : null;
+		let sent = this.play_strength_sent;
+
+		if (sent && sent.engine !== this.engine) {
+			sent = null;
+		}
+
+		if (!want || !sent) {
+			return want === sent;							// True if both are null.
+		}
+
+		return want.kind === sent.kind && want.value === sent.value;
+	},
+
+	play_strength_intact: function(sent) {
+
+		// Whether the engine still has what the box gave it. Something else may have changed it since, such as Engine >
+		// Weights > Lc0 WeightsFile... or a custom script: the strength of the game is then sent again as a whole.
+		// Nothing can be told while options wait in the queue of the engine, which is taken as intact.
+
+		if (this.engine.setoption_queue.length > 0) {
+			return true;
+		}
+
+		let o = this.engine.sent_options;					// Keys in lowercase, values as strings.
+
+		if (sent.kind === "elo") {
+			return o["uci_limitstrength"] === "true" && o["uci_elo"] === sent.value.toString();
+		}
+
+		return o["weightsfile"] === this.maia_filepath(sent.value);
+	},
+
+	maia_filepath: function(level) {
+		return path.join(bundled_maia_path, `maia-${level}.pb.gz`);
+	},
+
+	send_play_network: function(filepath) {
+
+		// Gives Lc0 a network, then has it forget its search tree. Lc0 starts a new cache when its network changes, but it
+		// keeps its tree, and a search of a position that is already in the tree answers from it: a Maia network asked for
+		// one node would play the best move of the analysis made before, and an analysis would start from the choice of
+		// the Maia network. ClearTree empties the tree at the next search.
+
+		if (filepath === undefined) {
+			return;
+		}
+
+		this.engine.setoption("WeightsFile", filepath);
+
+		if (this.engine.known("ClearTree")) {
+			this.engine.setoption("ClearTree", true);
+		}
+	},
+
+	engine_option_baseline: function(name) {
+
+		// The value that an option of the engine has when the box leaves it alone: the one that the user has set in
+		// engines.json, else the default that the engine announced. Undefined if there is neither.
+
+		let lower = name.toLowerCase();
+
+		for (let [key, value] of Object.entries(engineconfig[this.engine.filepath].options)) {
+			if (key.toLowerCase() === lower && value !== null && value !== undefined) {
+				return value;
+			}
+		}
+
+		let info = this.engine.known_options[lower];				// Such as "type string default <autodiscover>"
+
+		if (typeof info !== "string") {
+			return undefined;
+		}
+
+		let i = info.indexOf(" default ");
+
+		if (i === -1) {
+			return undefined;
+		}
+
+		let s = info.slice(i + " default ".length).trim();
+
+		if (info.startsWith("type string") === false) {				// A string runs to the end of the line, any other value is one word.
+			s = s.split(" ")[0];
+		}
+
+		return s;
+	},
+
+	restore_engine_option: function(name, fallback) {
+
+		// Gives an option of the engine the value it had before the box changed it (see engine_option_baseline()).
+
+		let value = this.engine_option_baseline(name);
+
+		if (value === undefined) {
+			value = fallback;
+		}
+
+		if (value !== undefined) {
+			this.engine.setoption(name, value);
+		}
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -3094,9 +3638,46 @@ let hub_props = {
 				} else if (engineconfig[this.node_limit_chooser_path]) {		// Fork: an engine not running, such as one that came with Nibbler
 					engineconfig[this.node_limit_chooser_path].search_nodes = n > 0 ? n : null;
 				}
+				let back_to_play_box = this.play_box_return;					// Fork: read before the box is hidden, which forgets it
 				this.save_config();												// Fork: the answer is written at once, not only at quit,
 				this.save_engineconfig();										// before the next box makes the entry of the next engine
 				this.show_next_node_limit_chooser();							// Fork: the next box of the first start, if any, else hides this one
+				if (back_to_play_box && fullbox.style.display !== "block") {
+					this.draw_play_box();										// Fork: the engine was chosen in Play > Play against an engine...
+				}
+			}
+			return;
+		}
+
+		// Fork: the box of Play > Play against an engine...
+
+		let colour = EventPathString(event, "play_colour_");
+		if (colour !== null) {
+			if (event.button !== 2) {
+				this.apply_play_box(colour);
+			}
+			return;
+		}
+
+		if (EventPathString(event, "play_cancel") !== null) {
+			this.hide_fullbox();
+			return;
+		}
+
+		n = EventPathN(event, "play_level_chooser_");
+		if (typeof n === "number") {
+			if (event.button !== 2) {
+				this.play_box_level = n;
+				this.draw_play_box();
+			}
+			return;
+		}
+
+		n = EventPathN(event, "play_engine_chooser_");
+		if (typeof n === "number") {
+			let filepath = this.play_engine_choices[n];					// The array is remade every time the box is drawn
+			if (filepath && event.button !== 2) {
+				this.play_box_switch_engine(filepath);
 			}
 			return;
 		}
@@ -3931,6 +4512,7 @@ let hub_props = {
 	show_fullbox: function() {
 		this.set_behaviour("halt");
 		this.hide_promotiontable();
+		this.play_box_return = false;			// Fork: set again by play_box_switch_engine(), for the box it has just opened
 		fullbox.style.display = "block";
 	},
 
@@ -3940,6 +4522,7 @@ let hub_props = {
 		this.node_limit_queue = [];				// Fork: closing a box ends the node limit boxes of the first start
 		this.bundled_book_question = false;		// Fork: and the box of the bundled book that follows them
 		this.lichess_games_type = null;
+		this.play_box_return = false;			// Fork: the box of Play > Play against an engine... does not come back
 		fullbox.style.display = "none";
 	},
 

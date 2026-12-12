@@ -247,8 +247,10 @@ function startup() {
 		switch (msg.key) {
 
 		case "weightsfile":
-			loaded_weights = msg.val;
-			set_one_check(msg.val ? true : false, "Engine", "Weights", "Lc0 WeightsFile...");
+			// Fork: after a game against a Maia network, Play > Play against an engine... gives Lc0 back the value it
+			// announced for an automatic choice, which is no file chosen by the user.
+			loaded_weights = msg.val === "<autodiscover>" ? "" : msg.val;
+			set_one_check(loaded_weights ? true : false, "Engine", "Weights", "Lc0 WeightsFile...");
 			break;
 
 		case "evalfile":
@@ -4102,6 +4104,12 @@ function menu_build() {
 					accelerator: "F9",
 					click: () => {
 						win.webContents.send("call", "play_this_colour");
+					}
+				},
+				{
+					label: translate.t("Play against an engine..."),		// Fork: a box asks the engine, its strength and your colour
+					click: () => {
+						win.webContents.send("call", "show_play_box");
 					}
 				},
 				{

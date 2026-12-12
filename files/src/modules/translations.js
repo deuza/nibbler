@@ -201,6 +201,7 @@ let translations = {
 			"Soft engine reset": "Réinitialisation douce moteur",
 		"Play": "Jouer",
 			"Play this colour": "Jouer cette couleur",
+			"Play against an engine...": "Jouer contre un moteur...",
 			"Start self-play": "Démarrer auto-jeu",
 			"Use Polyglot book...": "Utiliser bibliothèque Polyglot...",
 			"Use PGN book...": "Utiliser bibliothèque PGN...",

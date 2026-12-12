@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the engines and the opening book included, the installation scripts, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the game against an engine, the engines, the opening book and the Maia networks included, the installation scripts, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. Menu names are those of the English menus.
 
 ## Contents
 
@@ -21,8 +21,10 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
 * [Evaluations in the PGN](#evaluations-in-the-pgn)
 * [PGN export fixes](#pgn-export-fixes)
 * [PGN reading fixes](#pgn-reading-fixes)
+* [Play against an engine](#play-against-an-engine)
 * [Engines included](#engines-included)
 * [Opening book included](#opening-book-included)
+* [Maia networks included](#maia-networks-included)
 * [Installation scripts](#installation-scripts)
 * [Verifying a release](#verifying-a-release)
 * [Build it yourself](#build-it-yourself)
@@ -48,7 +50,7 @@ Dev > Show config.json and Dev > Show engines.json open this folder in the file 
 
 Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
 
-**A new engine.** Its entry starts with a limit of 1 node for Engine > Limit - normal (`search_nodes`) and of 10,000 nodes for Engine > Limit - auto-eval / play (`search_nodes_special`). Nibbler-NG treats an engine as Leela-like when the name it gives (UCI `id name`) contains one of the words of the `leelaish_names` key of `config.json`: Lc0, Leela and Ceres. When it starts any other engine whose entry has no MultiPV yet, it sets its MultiPV to 3 and its limit for automatic analysis and play to 10,000,000 nodes. With Engine > Limit by time instead of nodes (`limit_by_time`), both limits are milliseconds, sent to the engine as `go movetime`.
+**A new engine.** Its entry starts with a limit of 1 node for Engine > Limit - normal (`search_nodes`) and of 10,000 nodes for Engine > Limit - auto-eval / play (`search_nodes_special`). Nibbler-NG treats an engine as Leela-like when the name it gives (UCI `id name`) contains one of the words of the `leelaish_names` key of `config.json`: Lc0, Leela and Ceres. When it starts any other engine whose entry has no MultiPV yet, it sets its MultiPV to 3 and its limit for automatic analysis and play to 10,000,000 nodes. With Engine > Limit by time instead of nodes (`limit_by_time`), both limits are milliseconds, sent to the engine as `go movetime`. A game at a chosen strength has its own limit (see [Play against an engine](#play-against-an-engine)).
 
 **A file that cannot be read.** If `config.json` or `engines.json` is not valid JSON, Nibbler-NG first repairs three usual mistakes: an empty file, typographic quotes, and single backslashes, as in a Windows path typed by hand. If the file still cannot be read, Nibbler-NG shows `While loading config.json: ...` (or `engines.json`) in blue, starts with the default settings, and does not save that file, so that nothing of yours is overwritten: close Nibbler-NG and fix it. `engines.json` can also be fixed while Nibbler-NG runs, then read again with Dev > Reload engines.json (and restart engine). A file saved with a byte order mark (BOM), as some Windows tools do, cannot be read.
 
@@ -61,6 +63,8 @@ Their format is that of the official Nibbler, so the files of Nibbler can be cop
 | `[%eval]` in saved PGN, read back on load | File > PGN saved statistics > Evaluation | `pgn_eval_command` | `true` |
 | Check for a new version | File > Check for a new version at startup | `check_new_version` | `true` |
 | Opening book reloaded at startup | Play > Reload book at startup | `book_reload_at_startup` | `false` |
+| Elo or Maia level chosen last for a game against an engine | the box of Play > Play against an engine... | `play_elo` | `1500` |
+| Time per move of the engine at a chosen Elo, in milliseconds | `config.json` only | `play_movetime` | `1000` |
 | No hardware acceleration for the interface | Dev > Disable hardware acceleration for GUI | `disable_hw_accel` | `true` (official Nibbler: `false`) |
 
 The Lichess API token is kept under `lichess_token` (see [The Lichess API token](#the-lichess-api-token)), and the choice of Display > Online API under `looker_api`.
@@ -292,6 +296,24 @@ This one is a bug fix too, so it is always active. It only changes how Nibbler-N
 
 Nibbler-NG now removes the dashes of a castling and counts its `O`, zeros counting as `O`: two for `O-O`, three for `O-O-O`. So `O-OO`, `OO-O`, `OOO` and `0-00` are `O-O-O`, and `OO` is `O-O`. The castling read must still be legal: when it is not, the game is refused with `illegal castling`, as before. Zeros alone, as `00` or `000`, are not read as a castling: they look like move numbers, which are skipped.
 
+## Play against an engine
+
+The [README](README.md#play-against-an-engine) presents Play > Play against an engine... and its box. The details:
+
+* **What the box offers.** It goes by what the engine announced when it started (its UCI `option` lines). An engine that announces `UCI_LimitStrength` and `UCI_Elo` gets the Elo field, with the `min` and `max` of its `UCI_Elo`. An engine of the Lc0 family (see `leelaish_names` in [Settings files](#settings-files)) that announces `WeightsFile` and `ClearTree` gets the Maia levels (see [Maia networks included](#maia-networks-included)). Any other engine plays at full strength, as with Play > Play this colour. Until the engine has answered `uciok` and `readyok`, the box says `Waiting for the engine...`, then it is drawn again.
+* **Why these two options.** `UCI_LimitStrength` and `UCI_Elo` are the two settings that the UCI protocol itself defines to limit the strength of an engine, so one code serves every engine that follows it, with the bounds that each one announces. The other ways are each engine's own: a `Skill Level` whose scale changes from one engine to the next, personalities, an Elo under another name. Each would need code of its own, to be kept up with the versions of its engine: Nibbler-NG leaves them out.
+* **Engines tried.** On Linux, with their official builds: Stockfish 19, which accepts 1320 to 3190, and Arasan 26.1, which accepts 1000 to 3450. Lc0 0.32.1 announces neither option.
+* **An Elo is a rough guide.** The engine alone turns the number into a way of playing, on a scale of its own. The Stockfish project says of its scale: "This Elo rating has been calibrated at a time control of 120s+1s and anchored to CCRL 40/4" ([UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html)), which is a rating among engines, at their time control. A rough test of ours, a position where a knight can take a queen left hanging, tried 12 times per setting at 0.3 second a move: Stockfish 19 at 1320 and Arasan 26.1 at 1000 both took the queen 6 times. A lower number on one engine does not promise a weaker opponent than a higher one on another.
+* **What the engine is sent.** Nothing when the game starts, and nothing while the opening book gives the moves. Before its first search of the game, the engine gets `setoption name UCI_LimitStrength value true` and `setoption name UCI_Elo value 1500` (for 1500), once, and each of its moves is then asked with `go movetime 1000`. For a Maia level, it gets `setoption name WeightsFile value` followed by the file of the network, then `setoption name ClearTree value true`, and each move is asked with `go nodes 1`. To see it, Dev > Logging > Use logfile... writes the exchanges to a file, where the lines sent to the engine start with `-->`.
+* **One second per move.** At a chosen Elo, the engine plays by time, whatever Engine > Limit - auto-eval / play and Engine > Limit by time instead of nodes say. A limited Stockfish picks its weakened move at a low depth, then goes on searching up to its limit: with the 10,000,000 nodes that a new engine gets for play, it took 12.7 seconds a move at Elo 1320, on one thread. And Arasan ignores a limit in nodes. The time is the `play_movetime` key of `config.json`, in milliseconds, which no menu sets: 1000 by default, any number from 1 up.
+* **Full strength back before any other search.** The strength is for the moves that the engine plays against you in that game. Before any other search (Analysis > Go, Analysis > Go and lock engine, Analysis > Auto-evaluate line, Play > Start self-play), Nibbler-NG first gives the engine back what it had: `UCI_LimitStrength` and `UCI_Elo` return to the values of your `engines.json` if you set them there, else to `false` and to the default that the engine announced, and `WeightsFile` returns to your network, or to the default that Lc0 announced, `<autodiscover>`. The reason: at the end of a search, a limited Stockfish puts its weakened move at the head of its lines. With the limit left on, the analysis of the starting position showed 1. d4 or 1. c4 at the head, in place of 1. e4, 3 times out of 4 in our test.
+* **Never saved.** The strength is kept in memory with the game, never in `engines.json`. `config.json` only keeps the last one chosen, under `play_elo`, which the box offers again, brought within the bounds of the engine. An engine restarted during the game (Engine > Restart engine) gets the strength again at its next move.
+* **The game and its end.** The box starts the game as File > New game does, turns the board to your side as Display > Flip board does, and makes the engine play the other side as Play > Play this colour does. The strength then lasts as long as the game: after a move taken back or an analysis, Play > Play this colour (F9) plays at that strength again, for either side, and the status bar shows it. It ends when another game is opened (File > New game, a PGN, a FEN, a game or a puzzle from Lichess) or started from the box. It only holds for the engine it was chosen for: another engine chosen during the game plays at full strength, at its own limit.
+* **Options changed meanwhile.** If something else changes the same options during the game, such as Engine > Weights > Lc0 WeightsFile... or a custom script (Engine > Custom scripts), Nibbler-NG sees it before the next move of the game and sends the strength again. A network chosen in the menu is yours from then on: it is the one that comes back for the analysis.
+* **The box.** An Elo that is not a whole number within the bounds is refused in red: `Please enter a whole number from 1320 to 3190.` Enter, in the Elo field, checks the number then asks for the colour: `Now click White, Black or Random.` A click on an engine of the list does what Engine > Choose known engine... does: an engine that Nibbler-NG has never started first gets the box of its node limit, then the box of the game comes back. With no engine running, the box only lists the engines, or sends you to Engine > Choose engine... The puzzle of the day of Lichess does not block the box: the new game takes the place of the puzzle.
+* **What it does not do.** No clock, no rating of yours, no Chess960, no handicap but the strength. A game of the box is an ordinary game of Nibbler-NG, from the starting position, that you can save, analyse or leave at any time.
+* **Nothing leaves your machine.** The engine runs on your computer and the networks are files of the application: the box and the game make no request.
+
 ## Engines included
 
 The [README](README.md#engines-included) lists the engines that come with Nibbler-NG, and what happens on the first start. The details:
@@ -321,6 +343,45 @@ The [README](README.md#opening-book-included) presents the opening book that com
 ```sh
 apt-get download gnuchess-book
 dpkg-deb --fsys-tarfile gnuchess-book_*.deb | tar -xO ./usr/share/games/gnuchess/book.bin | sha256sum
+```
+
+## Maia networks included
+
+The [README](README.md#maia-networks-included) presents the Maia networks that come with Nibbler-NG, which Play > Play against an engine... offers as levels. The details:
+
+* **Where.** `networks/maia`, in the folder of the application, the one that holds the opening book (see [Opening book included](#opening-book-included)): the nine networks, `maia-1100.pb.gz` to `maia-1900.pb.gz`, their licence (`LICENSE`) and a `README.md` on their provenance. The box offers one level per file named `maia-<number>.pb.gz` that it finds there.
+* **Out of the reach of Lc0.** Left to itself, Lc0 looks for a network next to its own executable, and takes the most recent file it finds. These ones are kept in the folder of the application, where Lc0 does not look: Lc0 never loads one by itself, and only gets one for the moves of a game at a Maia level.
+* **Which Lc0.** The levels need the `ClearTree` option of Lc0, which it has had since version 0.31 and only announces when it is started with `--show-hidden`: Nibbler-NG passes that flag to an engine whose file name contains `lc0`. Lc0 0.32.1 has it: it is the version that comes with the Windows archive, and that of Homebrew in December 2026. On Linux, no Lc0 comes with Nibbler-NG, and Debian has no package of it: the levels are there for those who have their own Lc0. Without `ClearTree`, the box only offers full strength, and says `The Maia levels need Lc0 0.31 or later, and lc0 in the name of its file.`
+* **Why ClearTree.** When its network changes, Lc0 starts a new cache of evaluations but keeps its search tree, and the search of a position that is already in the tree answers from it. Without `ClearTree`, with Lc0 0.32.1, a level asked for one node played the best move of the analysis made just before, and an analysis showed the move of the level. Nibbler-NG sends `ClearTree` after each change of network that the game makes, when it gives a level and when it gives your network back.
+* **How a level plays.** At one node (`go nodes 1`), as its authors say: "a nodes limit of 1 is what we use". The network gives the move it finds the most likely, without any search, so the same position always gets the same move. The opening book varies the first moves. Play > Temperature varies the others, at some cost to their quality: at 1.0, in two series of 16 games, the level 1100 answered 1. e4 with four then five different moves, e5 most often (12 then 6 times), and at 0, with e5 in all 12 games.
+* **A label, not a rating.** The number of a level is the rating of the Lichess players whose games trained its network. The authors add: "the models are also stronger than the rating they are trained on since they make the _average_ move of a player at that rating". On Lichess, their bots `maia1`, `maia5` and `maia9` play the networks 1100, 1500 and 1900 with an opening book: on 12 December 2026, they were rated 1477, 1419 and 1618 in blitz, and 1500, 1644 and 1759 in rapid.
+* **No level under 1100.** Maia has no network for Lc0 under 1100. Maia-2 and Maia-3, the later models of the same team, are not networks for Lc0: they run with Python and PyTorch, which Nibbler-NG does not come with.
+* **Size.** The nine networks weigh 11.6 MB, in the archives as once extracted: they are already compressed.
+* **Licence.** GPL-3.0, the licence of the repository of their authors, whose `LICENSE` file is in the folder, unchanged. That repository also holds the code that trained them.
+* **Authors.** Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, who ask to be cited by their paper: [Aligning Superhuman AI with Human Behavior: Chess as a Model System](https://arxiv.org/abs/2006.01855) (KDD 2020).
+* **Provenance.** The files are those of the release v1.0 of the repository [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess), unchanged, and the same as those of its `maia_weights` folder.
+* **Checksums.** 11,573,815 bytes in all. SHA256:
+
+| File | Bytes | SHA256 |
+| --- | --- | --- |
+| `maia-1100.pb.gz` | 1,313,193 | `e1cf1cd0c96b8a4fa6a275f4b9fd54ed1ffebf9fe44641b9fceded310e9619c4` |
+| `maia-1200.pb.gz` | 1,249,692 | `ead4ba953f233ae732999ebc1e2b675378148527ebcfad2f0acbc5e4c224d98e` |
+| `maia-1300.pb.gz` | 1,244,431 | `36195f87bf4761834baa0bf87472b18509a7261a9d7d6f1a8443261369a733f2` |
+| `maia-1400.pb.gz` | 1,328,977 | `d5353ea6766356dad2d28920c6692f37a5f30963767f1a3105d33b4d0af011e8` |
+| `maia-1500.pb.gz` | 1,258,199 | `35ab6f20421d59e1df3b17c5a5016947af4c6761368ef84044a9a9c7619a9a00` |
+| `maia-1600.pb.gz` | 1,313,870 | `d2c9e5948581acf4b9fc0b1e720c5dc0fe64ce80cfc4a239d3f8a42e1176c876` |
+| `maia-1700.pb.gz` | 1,313,415 | `d277eacd792d340a30abb464dc65127254e65cac57abca17facc469889b96478` |
+| `maia-1800.pb.gz` | 1,289,431 | `0031ad7c4256b1fd09fbebd28418d644d68b26cd2a45df4967ccf5c7ec9c4965` |
+| `maia-1900.pb.gz` | 1,262,607 | `e2f565f42d7cd9f122557e6dc4eb84e5bbaedceda1d404dc485d3611c7c97a12` |
+
+To compare them with those of the authors, in an empty folder:
+
+```sh
+for n in 1100 1200 1300 1400 1500 1600 1700 1800 1900
+do
+    curl -sSLO "https://github.com/CSSLab/maia-chess/releases/download/v1.0/maia-$n.pb.gz"
+done
+sha256sum maia-*.pb.gz
 ```
 
 ## Installation scripts
@@ -429,4 +490,4 @@ To go back, delete `app` and rename `app.before-test` to `app`. To start from ne
 
 `window.fetch = nibbler_fetch` puts things back. The opening explorer goes through the same function, and the check for a new version, made by the main process, is not affected.
 
-**Under Linux without a screen.** Nibbler-NG runs under a virtual screen (`xvfb-run`), driven by Playwright (`_electron.launch`), with `--no-sandbox` as root and `XDG_CONFIG_HOME` pointing to a new folder for settings of its own. The menus are clicked from the main process (`Menu.getApplicationMenu()`), and `hub`, `config` and `engineconfig` can be read in the page. The boxes of the interface do not wrap their lines and hide what goes beyond their right edge: measure each new box at the default width of the window, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` must be 0 or less).
+**Under Linux without a screen.** Nibbler-NG runs under a virtual screen (`xvfb-run`), driven by Playwright (`_electron.launch`), with `--no-sandbox` as root and `XDG_CONFIG_HOME` pointing to a new folder for settings of its own. The menus are clicked from the main process (`Menu.getApplicationMenu()`), and `hub`, `config` and `engineconfig` can be read in the page. The boxes of the interface do not wrap their lines and hide what goes beyond their right edge: measure each new box at the default width of the window, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` must be 0 or less). To check what an engine really receives, wrap the `stdin.write` of its process (`hub.engine.exe`): a `setoption` sent while a search runs waits in a queue, and only leaves once that search has ended.

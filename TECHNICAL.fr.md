@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, les moteurs et le livre d'ouverture fournis, les scripts d'installation, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, la partie contre un moteur, les moteurs, le livre d'ouverture et les réseaux Maia fournis, les scripts d'installation, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Sommaire
 
@@ -21,8 +21,10 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
 * [Évaluations dans le PGN](#évaluations-dans-le-pgn)
 * [Corrections de l'export PGN](#corrections-de-lexport-pgn)
 * [Corrections de la lecture PGN](#corrections-de-la-lecture-pgn)
+* [Jouer contre un moteur](#jouer-contre-un-moteur)
 * [Moteurs fournis](#moteurs-fournis)
 * [Livre d'ouverture fourni](#livre-douverture-fourni)
+* [Réseaux Maia fournis](#réseaux-maia-fournis)
 * [Scripts d'installation](#scripts-dinstallation)
 * [Vérifier une version](#vérifier-une-version)
 * [Construire votre propre version](#construire-votre-propre-version)
@@ -48,7 +50,7 @@ Dev > Afficher config.json et Dev > Afficher engines.json ouvrent ce dossier dan
 
 Lc0 lit aussi un fichier `lc0.config` placé dans le même dossier que son exécutable, qui contient des options de ligne de commande, une par ligne (`#` commence un commentaire).
 
-**Un nouveau moteur.** Son entrée démarre avec une limite de 1 nœud pour Moteur > Limite - normal (`search_nodes`) et de 10 000 nœuds pour Moteur > Limite - auto-éval / jeu (`search_nodes_special`). Nibbler-NG traite un moteur comme Leela quand le nom qu'il donne (UCI `id name`) contient l'un des mots de la clé `leelaish_names` de `config.json` : Lc0, Leela et Ceres. Quand il démarre tout autre moteur dont l'entrée n'a pas encore de MultiPV, il règle son MultiPV sur 3 et sa limite pour l'analyse automatique et le jeu sur 10 000 000 de nœuds. Avec Moteur > Limiter par temps au lieu des nœuds (`limit_by_time`), les deux limites sont des millisecondes, envoyées au moteur par `go movetime`.
+**Un nouveau moteur.** Son entrée démarre avec une limite de 1 nœud pour Moteur > Limite - normal (`search_nodes`) et de 10 000 nœuds pour Moteur > Limite - auto-éval / jeu (`search_nodes_special`). Nibbler-NG traite un moteur comme Leela quand le nom qu'il donne (UCI `id name`) contient l'un des mots de la clé `leelaish_names` de `config.json` : Lc0, Leela et Ceres. Quand il démarre tout autre moteur dont l'entrée n'a pas encore de MultiPV, il règle son MultiPV sur 3 et sa limite pour l'analyse automatique et le jeu sur 10 000 000 de nœuds. Avec Moteur > Limiter par temps au lieu des nœuds (`limit_by_time`), les deux limites sont des millisecondes, envoyées au moteur par `go movetime`. Une partie à une force choisie a sa propre limite (voir [Jouer contre un moteur](#jouer-contre-un-moteur)).
 
 **Un fichier illisible.** Si `config.json` ou `engines.json` n'est pas du JSON valide, Nibbler-NG corrige d'abord trois erreurs courantes : un fichier vide, des guillemets typographiques, et des barres obliques inverses simples, comme dans un chemin Windows tapé à la main. Si le fichier reste illisible, Nibbler-NG affiche en bleu `While loading config.json: ...` (ou `engines.json`), démarre avec les réglages par défaut, et n'enregistre pas ce fichier, pour ne rien écraser de vos réglages : fermez Nibbler-NG et corrigez-le. `engines.json` peut aussi se corriger pendant que Nibbler-NG tourne, puis se relire avec Dev > Recharger engines.json (et redémarrer moteur). Un fichier enregistré avec une marque d'ordre des octets (BOM), comme le font certains outils sous Windows, est illisible.
 
@@ -61,6 +63,8 @@ Leur format est celui du Nibbler officiel : les fichiers de Nibbler se copient d
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > Évaluation | `pgn_eval_command` | `true` |
 | Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | `check_new_version` | `true` |
 | Livre d'ouverture rechargé au démarrage | Jouer > Recharger la bibliothèque au démarrage | `book_reload_at_startup` | `false` |
+| Dernier Elo ou niveau Maia choisi pour une partie contre un moteur | la boîte de Jouer > Jouer contre un moteur... | `play_elo` | `1500` |
+| Temps par coup du moteur à un Elo choisi, en millisecondes | `config.json` seulement | `play_movetime` | `1000` |
 | Pas d'accélération matérielle pour l'interface | Dev > Désactiver accélération matérielle GUI | `disable_hw_accel` | `true` (Nibbler officiel : `false`) |
 
 Le jeton d'API Lichess est rangé sous `lichess_token` (voir [Le jeton d'API Lichess](#le-jeton-dapi-lichess)), et le choix d'Affichage > API en ligne sous `looker_api`.
@@ -292,6 +296,24 @@ Il s'agit là aussi d'une correction de bug : elle est donc toujours active. Ell
 
 Nibbler-NG retire désormais les tirets d'un roque et en compte les `O`, les zéros comptant pour des `O` : deux pour `O-O`, trois pour `O-O-O`. Ainsi `O-OO`, `OO-O`, `OOO` et `0-00` valent `O-O-O`, et `OO` vaut `O-O`. Le roque lu doit toujours être légal : sinon, la partie est refusée avec `illegal castling`, comme avant. Les zéros seuls, comme `00` ou `000`, ne sont pas lus comme un roque : ils ressemblent à des numéros de coups, qui sont ignorés.
 
+## Jouer contre un moteur
+
+Le [README](README.fr.md#jouer-contre-un-moteur) présente Jouer > Jouer contre un moteur... et sa boîte. Les détails :
+
+* **Ce que la boîte propose.** Elle s'en tient à ce que le moteur a annoncé à son démarrage (ses lignes UCI `option`). Un moteur qui annonce `UCI_LimitStrength` et `UCI_Elo` reçoit le champ Elo, avec le `min` et le `max` de son `UCI_Elo`. Un moteur de la famille de Lc0 (voir `leelaish_names` dans [Fichiers de réglages](#fichiers-de-réglages)) qui annonce `WeightsFile` et `ClearTree` reçoit les niveaux Maia (voir [Réseaux Maia fournis](#réseaux-maia-fournis)). Tout autre moteur joue à pleine force, comme avec Jouer > Jouer cette couleur. Tant que le moteur n'a pas répondu `uciok` et `readyok`, la boîte affiche `Waiting for the engine...`, puis elle est redessinée.
+* **Pourquoi ces deux options.** `UCI_LimitStrength` et `UCI_Elo` sont les deux réglages que le protocole UCI lui-même définit pour limiter la force d'un moteur : un seul code sert donc tous les moteurs qui le suivent, avec les bornes que chacun annonce. Les autres façons sont propres à chaque moteur : un `Skill Level` dont l'échelle change d'un moteur à l'autre, des personnalités, un Elo sous un autre nom. Chacune demanderait son propre code, à tenir à jour avec les versions de son moteur : Nibbler-NG les laisse de côté.
+* **Moteurs essayés.** Sous Linux, dans leurs versions officielles : Stockfish 19, qui accepte de 1320 à 3190, et Arasan 26.1, qui accepte de 1000 à 3450. Lc0 0.32.1 n'annonce aucune des deux options.
+* **Un Elo est un repère approximatif.** Seul le moteur traduit le nombre en une façon de jouer, sur une échelle qui lui est propre. Le projet Stockfish dit de la sienne : "This Elo rating has been calibrated at a time control of 120s+1s and anchored to CCRL 40/4" ([UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html)), soit un classement parmi des moteurs, à leur cadence. Un essai grossier de notre part, une position où un cavalier peut prendre une dame laissée en prise, jouée 12 fois par réglage à 0,3 seconde par coup : Stockfish 19 à 1320 et Arasan 26.1 à 1000 ont tous deux pris la dame 6 fois. Un nombre plus bas sur un moteur ne promet pas un adversaire plus faible qu'un nombre plus haut sur un autre.
+* **Ce que le moteur reçoit.** Rien au début de la partie, et rien tant que le livre d'ouverture donne les coups. Avant sa première recherche de la partie, le moteur reçoit `setoption name UCI_LimitStrength value true` et `setoption name UCI_Elo value 1500` (pour 1500), une seule fois, puis chacun de ses coups lui est demandé par `go movetime 1000`. Pour un niveau Maia, il reçoit `setoption name WeightsFile value` suivi du fichier du réseau, puis `setoption name ClearTree value true`, et chaque coup lui est demandé par `go nodes 1`. Pour le voir, Dev > Journalisation > Utiliser fichier journal... écrit les échanges dans un fichier, où les lignes envoyées au moteur commencent par `-->`.
+* **Une seconde par coup.** À un Elo choisi, le moteur joue au temps, quoi que disent Moteur > Limite - auto-éval / jeu et Moteur > Limiter par temps au lieu des nœuds. Un Stockfish limité choisit son coup affaibli à faible profondeur, puis continue de chercher jusqu'à sa limite : avec les 10 000 000 de nœuds qu'un nouveau moteur reçoit pour le jeu, il a mis 12,7 secondes par coup à 1320 Elo, sur un thread. Et Arasan ignore une limite en nœuds. Le temps est la clé `play_movetime` de `config.json`, en millisecondes, qu'aucun menu ne règle : 1000 par défaut, tout nombre à partir de 1.
+* **La pleine force rendue avant toute autre recherche.** La force vaut pour les coups que le moteur joue contre vous dans cette partie. Avant toute autre recherche (Analyse > Démarrer, Analyse > Démarrer et verrouiller le moteur, Analyse > Auto-évaluer la ligne, Jouer > Démarrer auto-jeu), Nibbler-NG rend d'abord au moteur ce qu'il avait : `UCI_LimitStrength` et `UCI_Elo` reprennent les valeurs de votre `engines.json` si vous les y avez réglées, sinon `false` et la valeur par défaut que le moteur a annoncée, et `WeightsFile` reprend votre réseau, ou la valeur par défaut que Lc0 a annoncée, `<autodiscover>`. La raison : à la fin d'une recherche, un Stockfish limité place son coup affaibli en tête de ses lignes. La limite laissée active, l'analyse de la position de départ a affiché en tête 1. d4 ou 1. c4, à la place de 1. e4, 3 fois sur 4 lors de notre essai.
+* **Jamais enregistrée.** La force est gardée en mémoire avec la partie, jamais dans `engines.json`. `config.json` ne garde que la dernière choisie, sous `play_elo`, que la boîte propose de nouveau, ramenée dans les bornes du moteur. Un moteur redémarré pendant la partie (Moteur > Redémarrer moteur) reçoit de nouveau la force à son coup suivant.
+* **La partie et sa fin.** La boîte lance la partie comme le fait Fichier > Nouvelle partie, tourne l'échiquier de votre côté comme le fait Affichage > Retourner l'échiquier, et fait jouer au moteur l'autre camp comme le fait Jouer > Jouer cette couleur. La force dure ensuite autant que la partie : après un coup repris ou une analyse, Jouer > Jouer cette couleur (F9) rejoue à cette force, pour l'un ou l'autre camp, et la barre d'état l'affiche. Elle prend fin quand une autre partie est ouverte (Fichier > Nouvelle partie, un PGN, une FEN, une partie ou un problème de Lichess) ou lancée depuis la boîte. Elle ne vaut que pour le moteur pour lequel elle a été choisie : un autre moteur choisi pendant la partie joue à pleine force, à sa propre limite.
+* **Options modifiées entre-temps.** Si autre chose modifie les mêmes options pendant la partie, comme Moteur > Poids > Fichier poids Lc0... ou un script personnalisé (Moteur > Scripts personnalisés), Nibbler-NG le voit avant le coup suivant de la partie et renvoie la force. Un réseau choisi dans le menu est désormais le vôtre : c'est lui qui revient pour l'analyse.
+* **La boîte.** Un Elo qui n'est pas un nombre entier compris dans les bornes est refusé en rouge : `Please enter a whole number from 1320 to 3190.` Entrée, dans le champ Elo, vérifie le nombre puis demande la couleur : `Now click White, Black or Random.` Un clic sur un moteur de la liste fait ce que fait Moteur > Choisir moteur connu... : un moteur que Nibbler-NG n'a jamais démarré reçoit d'abord la boîte de sa limite de nœuds, puis la boîte de la partie revient. Sans moteur en service, la boîte ne fait que lister les moteurs, ou vous renvoie à Moteur > Choisir moteur... Le problème du jour de Lichess ne bloque pas la boîte : la nouvelle partie prend la place du problème.
+* **Ce qu'elle ne fait pas.** Ni pendule, ni classement du joueur, ni Chess960, ni autre handicap que la force. Une partie de la boîte est une partie ordinaire de Nibbler-NG, depuis la position de départ, que vous pouvez enregistrer, analyser ou quitter à tout moment.
+* **Rien ne sort de votre machine.** Le moteur tourne sur votre ordinateur et les réseaux sont des fichiers de l'application : ni la boîte ni la partie ne font de requête.
+
 ## Moteurs fournis
 
 Le [README](README.fr.md#moteurs-fournis) présente les moteurs fournis avec Nibbler-NG, et ce qui se passe au premier lancement. Les détails :
@@ -321,6 +343,45 @@ Le [README](README.fr.md#livre-douverture-fourni) présente le livre d'ouverture
 ```sh
 apt-get download gnuchess-book
 dpkg-deb --fsys-tarfile gnuchess-book_*.deb | tar -xO ./usr/share/games/gnuchess/book.bin | sha256sum
+```
+
+## Réseaux Maia fournis
+
+Le [README](README.fr.md#réseaux-maia-fournis) présente les réseaux Maia fournis avec Nibbler-NG, que Jouer > Jouer contre un moteur... propose comme niveaux. Les détails :
+
+* **Où.** `networks/maia`, dans le dossier de l'application, celui qui contient le livre d'ouverture (voir [Livre d'ouverture fourni](#livre-douverture-fourni)) : les neuf réseaux, `maia-1100.pb.gz` à `maia-1900.pb.gz`, leur licence (`LICENSE`) et un `README.md` sur leur provenance. La boîte propose un niveau par fichier nommé `maia-<nombre>.pb.gz` qu'elle y trouve.
+* **Hors de portée de Lc0.** Livré à lui-même, Lc0 cherche un réseau à côté de son propre exécutable, et prend le fichier le plus récent qu'il y trouve. Ceux-ci sont rangés dans le dossier de l'application, où Lc0 ne regarde pas : Lc0 n'en charge jamais un de lui-même, et n'en reçoit un que pour les coups d'une partie à un niveau Maia.
+* **Quel Lc0.** Les niveaux ont besoin de l'option `ClearTree` de Lc0, qu'il possède depuis la version 0.31 et n'annonce que lorsqu'il est lancé avec `--show-hidden` : Nibbler-NG passe cette option à un moteur dont le nom de fichier contient `lc0`. Lc0 0.32.1 la possède : c'est la version fournie dans l'archive Windows, et celle de Homebrew en décembre 2026. Sous Linux, aucun Lc0 n'est fourni avec Nibbler-NG, et Debian n'en a pas de paquet : les niveaux sont là pour qui a son propre Lc0. Sans `ClearTree`, la boîte ne propose que la pleine force, et affiche `The Maia levels need Lc0 0.31 or later, and lc0 in the name of its file.`
+* **Pourquoi ClearTree.** Quand son réseau change, Lc0 repart d'un nouveau cache d'évaluations mais garde son arbre de recherche, et la recherche d'une position déjà présente dans l'arbre y puise sa réponse. Sans `ClearTree`, avec Lc0 0.32.1, un niveau interrogé à un nœud jouait le meilleur coup de l'analyse faite juste avant, et une analyse affichait le coup du niveau. Nibbler-NG envoie `ClearTree` après chaque changement de réseau que fait la partie, quand elle donne un niveau et quand elle rend votre réseau.
+* **Comment joue un niveau.** À un nœud (`go nodes 1`), comme le disent ses auteurs : "a nodes limit of 1 is what we use". Le réseau donne le coup qu'il juge le plus probable, sans aucune recherche : la même position reçoit donc toujours le même coup. Le livre d'ouverture varie les premiers coups. Jouer > Température varie les suivants, au prix d'une partie de leur qualité : à 1.0, sur deux séries de 16 parties, le niveau 1100 a répondu à 1. e4 par quatre puis cinq coups différents, e5 le plus souvent (12 puis 6 fois), et à 0, par e5 dans les 12 parties.
+* **Une étiquette, pas un classement.** Le nombre d'un niveau est le classement des joueurs de Lichess dont les parties ont entraîné son réseau. Les auteurs ajoutent : "the models are also stronger than the rating they are trained on since they make the _average_ move of a player at that rating". Sur Lichess, leurs bots `maia1`, `maia5` et `maia9` jouent les réseaux 1100, 1500 et 1900 avec un livre d'ouverture : le 12 décembre 2026, ils étaient classés 1477, 1419 et 1618 en blitz, et 1500, 1644 et 1759 en rapide.
+* **Pas de niveau sous 1100.** Maia n'a pas de réseau pour Lc0 sous 1100. Maia-2 et Maia-3, les modèles suivants de la même équipe, ne sont pas des réseaux pour Lc0 : ils fonctionnent avec Python et PyTorch, que Nibbler-NG ne fournit pas.
+* **Taille.** Les neuf réseaux pèsent 11,6 Mo, dans les archives comme une fois décompressés : ils sont déjà compressés.
+* **Licence.** GPL-3.0, la licence du dépôt de leurs auteurs, dont le fichier `LICENSE` est dans le dossier, inchangé. Ce dépôt contient aussi le code qui les a entraînés.
+* **Auteurs.** Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg et Ashton Anderson, qui demandent à être cités par leur article : [Aligning Superhuman AI with Human Behavior: Chess as a Model System](https://arxiv.org/abs/2006.01855) (KDD 2020).
+* **Provenance.** Les fichiers sont ceux de la version publiée v1.0 du dépôt [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess), inchangés, et les mêmes que ceux de son dossier `maia_weights`.
+* **Sommes de contrôle.** 11 573 815 octets en tout. SHA256 :
+
+| Fichier | Octets | SHA256 |
+| --- | --- | --- |
+| `maia-1100.pb.gz` | 1 313 193 | `e1cf1cd0c96b8a4fa6a275f4b9fd54ed1ffebf9fe44641b9fceded310e9619c4` |
+| `maia-1200.pb.gz` | 1 249 692 | `ead4ba953f233ae732999ebc1e2b675378148527ebcfad2f0acbc5e4c224d98e` |
+| `maia-1300.pb.gz` | 1 244 431 | `36195f87bf4761834baa0bf87472b18509a7261a9d7d6f1a8443261369a733f2` |
+| `maia-1400.pb.gz` | 1 328 977 | `d5353ea6766356dad2d28920c6692f37a5f30963767f1a3105d33b4d0af011e8` |
+| `maia-1500.pb.gz` | 1 258 199 | `35ab6f20421d59e1df3b17c5a5016947af4c6761368ef84044a9a9c7619a9a00` |
+| `maia-1600.pb.gz` | 1 313 870 | `d2c9e5948581acf4b9fc0b1e720c5dc0fe64ce80cfc4a239d3f8a42e1176c876` |
+| `maia-1700.pb.gz` | 1 313 415 | `d277eacd792d340a30abb464dc65127254e65cac57abca17facc469889b96478` |
+| `maia-1800.pb.gz` | 1 289 431 | `0031ad7c4256b1fd09fbebd28418d644d68b26cd2a45df4967ccf5c7ec9c4965` |
+| `maia-1900.pb.gz` | 1 262 607 | `e2f565f42d7cd9f122557e6dc4eb84e5bbaedceda1d404dc485d3611c7c97a12` |
+
+Pour les comparer à celles des auteurs, dans un dossier vide :
+
+```sh
+for n in 1100 1200 1300 1400 1500 1600 1700 1800 1900
+do
+    curl -sSLO "https://github.com/CSSLab/maia-chess/releases/download/v1.0/maia-$n.pb.gz"
+done
+sha256sum maia-*.pb.gz
 ```
 
 ## Scripts d'installation
@@ -429,4 +490,4 @@ Pour revenir en arrière, supprimez `app` et renommez `app.avant-test` en `app`.
 
 `window.fetch = nibbler_fetch` remet tout en place. L'explorateur d'ouvertures passe par la même fonction, et la recherche d'une nouvelle version, faite par le processus principal, n'est pas touchée.
 
-**Sous Linux sans écran.** Nibbler-NG tourne sous un écran virtuel (`xvfb-run`), piloté par Playwright (`_electron.launch`), avec `--no-sandbox` en root et `XDG_CONFIG_HOME` qui pointe vers un dossier neuf, pour des réglages à part. Les menus se cliquent depuis le processus principal (`Menu.getApplicationMenu()`), et `hub`, `config` et `engineconfig` se lisent dans la page. Les boîtes de l'interface ne reviennent pas à la ligne et cachent ce qui dépasse à droite : mesurez chaque nouvelle boîte à la largeur par défaut de la fenêtre, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` doit valoir 0 ou moins).
+**Sous Linux sans écran.** Nibbler-NG tourne sous un écran virtuel (`xvfb-run`), piloté par Playwright (`_electron.launch`), avec `--no-sandbox` en root et `XDG_CONFIG_HOME` qui pointe vers un dossier neuf, pour des réglages à part. Les menus se cliquent depuis le processus principal (`Menu.getApplicationMenu()`), et `hub`, `config` et `engineconfig` se lisent dans la page. Les boîtes de l'interface ne reviennent pas à la ligne et cachent ce qui dépasse à droite : mesurez chaque nouvelle boîte à la largeur par défaut de la fenêtre, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` doit valoir 0 ou moins). Pour vérifier ce qu'un moteur reçoit réellement, enveloppez le `stdin.write` de son processus (`hub.engine.exe`) : un `setoption` envoyé pendant une recherche attend dans une file, et ne part qu'une fois cette recherche terminée.

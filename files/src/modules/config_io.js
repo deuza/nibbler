@@ -148,6 +148,9 @@ exports.defaults = {
 	"book_path": "",		// Last successfully loaded book, used by book_reload_at_startup.
 	"book_type": "",		// Either "polyglot", "pgn" or (fork) "bundled", the book that comes with Nibbler-NG, then found again by its type.
 
+	"play_elo": 1500,			// Fork: strength last chosen in Play > Play against an engine... (an Elo, or the level of a Maia network).
+	"play_movetime": 1000,		// Fork: time the engine takes for each of its moves, in ms, in a game at a chosen Elo.
+
 	"save_enabled": false,
 	"override_piece_directory": null,
 	"override_board": null,
