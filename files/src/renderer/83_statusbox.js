@@ -99,6 +99,14 @@ function NewStatusHandler() {
 				}
 			}
 
+			// Fork: the strength of the engine in a game started by Play > Play against an engine...
+
+			let strength_label = hub.play_strength_label();
+
+			if (strength_label) {
+				status_string += `<span class="blue">${SafeStringHTML(strength_label)} </span>`;
+			}
+
 			if (config.book_explorer) {
 
 				let warn = book_is_loaded ? "" : " (No book loaded)";

@@ -241,7 +241,8 @@ input[type=text]:focus {
 }
 
 #config_item_input,
-#lichess_count_input {
+#lichess_count_input,
+#play_elo_input {
 	background: #101010;
 	border: 1px solid #444444;
 	box-sizing: border-box;
@@ -253,12 +254,14 @@ input[type=text]:focus {
 }
 
 #config_item_input:focus,
-#lichess_count_input:focus {
+#lichess_count_input:focus,
+#play_elo_input:focus {
 	border-color: #444444;
 	outline: none;
 }
 
-#lichess_count_input {
+#lichess_count_input,
+#play_elo_input {
 	width: 12em;
 }
 

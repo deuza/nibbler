@@ -54,6 +54,12 @@ const util = require("util");
 
 const bundled_book_path = path.join(__dirname, "books", "gnuchess", "book.bin");
 
+// Fork: the folder of the Maia networks that come with Nibbler-NG (see networks/maia/README.md). Play > Play against an
+// engine... offers them as levels when the engine is of the Lc0 family. Like the book, they are inside the folder of the
+// application.
+
+const bundled_maia_path = path.join(__dirname, "networks", "maia");
+
 // From v44 electron.clipboard is no longer available in the renderer process. We only used it for
 // writeText(). Now it's no longer used; we'll just send text to the main process and let it do it.
 
