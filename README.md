@@ -11,6 +11,7 @@
 [![Lc0](https://img.shields.io/badge/Lc0-0.32.1-blue?style=plastic)](https://lczero.org)
 [![Stockfish](https://img.shields.io/badge/Stockfish-19-blue?style=plastic)](https://stockfishchess.org)
 [![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
+![shellcheck](https://img.shields.io/badge/shellcheck-clean-brightgreen?style=plastic)
 
 # Nibbler-NG
 
@@ -59,8 +60,8 @@ This README explains how to install and use Nibbler-NG. Its technical details (t
 The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 4.1.0:
 
 * **Windows**: `nibbler-ng-4.1.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`.
-* **Linux**: `nibbler-ng-4.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` and run `nibbler-ng-4.1.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it in `/opt/nibbler-ng` with a menu entry (it needs `sudo`, see [Installation scripts](TECHNICAL.md#installation-scripts)).
-* **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron (see [Installation scripts](TECHNICAL.md#installation-scripts)).
+* **Linux**: `nibbler-ng-4.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` and run `nibbler-ng-4.1.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
+* **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, then puts it, with a link to this repository, as you choose in `/Applications/Nibbler-NG` for all the users of the Mac, with `sudo`, or in `~/Applications/Nibbler-NG` for you only (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
 The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included".
 

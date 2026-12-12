@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `install.sh` and `install_mac.sh` ask where to install Nibbler-NG: for all the users of the computer, the choice of Enter, or for you only. On Linux, an installation for all the users goes to `/opt/nibbler-ng`, as before, with `sudo`, and an installation for you only goes to `~/.local/share/nibbler-ng`, with the command `~/.local/bin/nibbler-ng`, the menu entry and the icons in your home folder, without `sudo`. On macOS, `Nibbler-NG.app` goes to `/Applications/Nibbler-NG`, with `sudo`, where it belongs to root, or to `~/Applications/Nibbler-NG`, without `sudo`.
+- On macOS, the folder of the application holds `Nibbler-NG on GitHub.webloc`, a link that opens the page of this repository.
+- `TECHNICAL.md` says how to remove Nibbler-NG, for each choice of installation, and why not to start it as root: Electron refuses to start as root without `--no-sandbox`. The README asks to run `install.sh`, and Nibbler-NG, from your own account.
+- README: a ShellCheck badge, after the one of Lichess. The three shell scripts of the repository, `install.sh`, `install_mac.sh` and `release.sh`, pass ShellCheck 0.12.0 with nothing to report.
+
+### Changed
+
+- `install.sh` asks whether to replace an earlier installation before it downloads anything, instead of after the download, and refuses to replace a folder that is not an installation of Nibbler-NG. `install_mac.sh` does the same, and refuses a `Nibbler-NG` folder that holds no `Nibbler-NG.app`.
+- On macOS, Nibbler-NG goes into a folder of its own, `Nibbler-NG`, in `/Applications` or in `~/Applications`, instead of straight into `~/Applications`. An installation for you only removes the `~/Applications/Nibbler-NG.app` of the earlier versions once the new one is in place.
+- The menu entry that `install.sh` creates starts Nibbler-NG by its full path instead of the command `nibbler-ng`, so that it works whether the command is in the `PATH` or not.
+- `install.sh` says where it installed Nibbler-NG, when the folder of the command is not in the `PATH`, and when an installation of the other kind is left as it is. `install_mac.sh` says the same about the other installation.
+
+### Removed
+
+- `install_mac.sh` no longer leaves `Nibbler-NG.app` in its work folder for you to move, as answering no did: that folder is in a temporary folder, from which macOS may remove what has not been used for three days, and an installation for you only, in `~/Applications/Nibbler-NG`, needs no `sudo`.
+
+### Fixed
+
+- An installation of `install.sh` in `/opt/nibbler-ng`, with its command, menu entry and icons, belonged to the user who ran the script, who could thus change it for every other user: it now belongs to root. An earlier installation keeps its owner until the new `install.sh` replaces it.
+- `install.sh` no longer calls `sudo` when it runs as root, where `sudo` may not be installed.
+- `install.sh` ends with `Aborting` when its input ends at the question about replacing an installation, as it does at its other question, instead of stopping without a word.
+- When the Finder could not be reached, over ssh for instance, `install_mac.sh` stopped with an error at its last step, once the application was installed. The Finder is now optional.
+- When Ctrl-C stopped `install_mac.sh`, its work folder could stay, with what it had downloaded, until its next run removed it. It is now removed at once.
+
+### Security
+
+- The work folder of `install_mac.sh` had a fixed name, `/tmp/nibbler-ng-install`, in a folder where every account of the Mac can write. Another account that took that name first, with a folder or a link, made the script stop. One that took it between the moment the script removed that folder and the moment it created it again, a race that can be won by trying again and again, had the script build `Nibbler-NG.app` in a folder of that account, which could then change the application before it was installed, and, with the installation for all the users that this version brings, before `sudo` moved it into `/Applications`. The folder now has a name that cannot be guessed, in the temporary folder of your account, and belongs to you alone. Each run gets a new folder, removed when the script ends, and a run no longer removes what an earlier one left.
+
 ## [4.1.0] - 2026-12-11
 
 ### Added
